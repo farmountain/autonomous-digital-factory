@@ -1,0 +1,14 @@
+# act run: pull_request event, clean tree
+2026-11-09T18:08:50+08:00
+command: act pull_request -W .github/workflows/ci.yml ...
+
+[ADF CI/test]   ✅  Success - Main Checkout [76.629199ms]
+[ADF CI/test]   ✅  Success - Main Setup Python [494.171669ms]
+[ADF CI/test]   ✅  Success - Main Install dependencies [2.659967314s]
+[ADF CI/test]   ✅  Success - Main Lint [337.194151ms]
+[ADF CI/test]   ✅  Success - Main Format check [299.376043ms]
+[ADF CI/test]   | ============================== 66 passed in 0.46s ==============================
+[ADF CI/test]   ✅  Success - Main Test [1.032921254s]
+[ADF CI/test] 🏁  Job succeeded
+
+ACT_EXIT=0

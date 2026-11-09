@@ -1,0 +1,14 @@
+# act run: format-only error (negative control)
+2026-11-09T18:08:50+08:00
+mutation: new src/adf/_probe_format.py returning 'single-quoted' (lint-clean, format-dirty)
+
+[ADF CI/test]   ✅  Success - Main Checkout [78.51063ms]
+[ADF CI/test]   ✅  Success - Main Setup Python [680.194418ms]
+[ADF CI/test]   ✅  Success - Main Install dependencies [3.018021946s]
+[ADF CI/test]   ✅  Success - Main Lint [409.039741ms]
+[ADF CI/test]   | unformatted: File would be reformatted
+[ADF CI/test]   | 1 file would be reformatted, 22 files already formatted
+[ADF CI/test]   ❌  Failure - Main Format check [334.998154ms]
+[ADF CI/test] 🏁  Job failed
+
+ACT_EXIT=1

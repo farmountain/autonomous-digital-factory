@@ -17,6 +17,7 @@ that holds the raw output.
 | Ruff lint | clean | `09-ci-local-simulation-after-fix.txt` |
 | Ruff format | 22 files clean | `13b-model-conformance.txt` |
 | Workflow lint (actionlint) | exit 0 | `07-ci-workflow-lint.txt` |
+| Workflow execution (act, real runner) | push + pull_request green; 3 negative controls red | `15`-`19` |
 | Section 5 spec conformance | 4/4 clauses | `13b-model-conformance.txt` |
 | PostgreSQL | 17.11 reachable, `SELECT 1` -> `(1,)` | `05-postgres.txt` |
 | Secrets in git | 0 | `10-repo-structure.txt` + `.gitignore` |
@@ -64,6 +65,31 @@ not a model bug), and then because the checker itself used a 2-character title
 against the 3-character minimum. Both were verifier bugs; the models were
 correct throughout. `13b-model-conformance.txt` is the passing run plus the
 spec's own `import adf` check and the full suite.
+
+## CI acceptance conditions (spec section 9)
+
+Validated two ways: static analysis of the committed workflow, and execution of
+the real workflow with `act` (nektos/act v0.2.97, image
+`catthehacker/ubuntu:act-latest`, Python 3.12.16 inside the runner). `act`
+executes the same steps on the same runner image GitHub uses; it is not
+GitHub's trigger service, so the remote half is listed separately.
+
+| Spec condition | Result | Evidence |
+|---|---|---|
+| Push to `main` triggers CI | PASS locally (`act push`) / PENDING on GitHub | `15-gha-act-push-success.txt`; trigger declared in `14-gha-triggers-audit.txt` |
+| Pull request triggers CI | PASS locally (`act pull_request`) / PENDING on GitHub | `19-gha-act-pull-request.txt` |
+| Failing test fails the pipeline | PASS (exit 1, `Failure - Main Test`) | `16-gha-act-failing-test.txt` |
+| Lint error fails the pipeline | PASS (exit 1, `Failure - Main Lint`, E402) | `17-gha-act-lint-failure.txt` |
+| Format error fails the pipeline | PASS (exit 1, `Failure - Main Format check`) | `18-gha-act-format-failure.txt` |
+| Green CI not achievable by ignoring failures | PASS (0 suppression patterns; all negative runs propagate exit 1) | `14-gha-triggers-audit.txt`, `16`-`18` |
+
+Why the GitHub half is pending: the repository
+`farmountain/autonomous-digital-factory` was created empty, but the available
+token carries scopes `gist, read:org, repo` and GitHub refuses any push that
+creates `.github/workflows/ci.yml` without `workflow` scope (recorded verbatim
+in `20-gha-github-push-blocked.txt`). The Contents API enforces the same rule.
+Completing the remote run needs a token with `workflow` scope, or the file
+added once through the web UI.
 
 ## Engineering invariants
 
@@ -154,3 +180,10 @@ python scripts/week1_lab.py
 | `11-manifest.sha256` | sha256 of every tracked project artifact |
 | `13a-conformance-first-run.txt` | failed spec-conformance run (checker bugs, models correct) |
 | `13b-model-conformance.txt` | section 5 conformance 4/4, `import adf`, full suite green |
+| `14-gha-triggers-audit.txt` | `on:` block, act event mapping, 0 failure-suppression patterns |
+| `15-gha-act-push-success.txt` | act `push` run: all steps green on Python 3.12.16 |
+| `16-gha-act-failing-test.txt` | act run with failing test: exit 1, `Failure - Main Test` |
+| `17-gha-act-lint-failure.txt` | act run with lint error: exit 1, `Failure - Main Lint` |
+| `18-gha-act-format-failure.txt` | act run with format-only error: exit 1, `Failure - Main Format check` |
+| `19-gha-act-pull-request.txt` | act `pull_request` run: all steps green |
+| `20-gha-github-push-blocked.txt` | remote repo created; push rejected for missing `workflow` scope |

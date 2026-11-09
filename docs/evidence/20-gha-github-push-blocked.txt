@@ -1,0 +1,21 @@
+# GitHub remote: repo created, first push blocked by credential scope
+2026-11-09T18:08:56+08:00
+
+## repo created
+POST /user/repos -> HTTP 201
+full_name: farmountain/autonomous-digital-factory
+private: true
+default_branch: main
+
+## token scopes (x-oauth-scopes header)
+gist, read:org, repo   (workflow scope ABSENT)
+
+## git push origin main
+# Push main -> triggers CI
+2026-11-09T18:03:21+08:00
+To https://github.com/farmountain/autonomous-digital-factory.git
+ ! [remote rejected] main -> main (refusing to allow an OAuth App to create or update workflow `.github/workflows/ci.yml` without `workflow` scope)
+error: failed to push some refs to 'https://github.com/farmountain/autonomous-digital-factory.git'
+
+## contents API attempt (same restriction)
+PUT /contents/.github/workflows/ci.yml -> HTTP 404 Not Found

@@ -1,0 +1,16 @@
+# act run: push event, clean tree
+2026-11-09T18:08:50+08:00
+command: act push -W .github/workflows/ci.yml --container-architecture linux/amd64 -P ubuntu-latest=catthehacker/ubuntu:act-latest
+
+[ADF CI/test]   ✅  Success - Main Checkout [107.224197ms]
+[ADF CI/test]   ✅  Success - Main Setup Python [14.448507141s]
+[ADF CI/test]   ✅  Success - Main Install dependencies [8.814585994s]
+[ADF CI/test]   ✅  Success - Main Lint [380.341795ms]
+[ADF CI/test]   ✅  Success - Main Format check [353.141652ms]
+[ADF CI/test]   | platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+[ADF CI/test]   | Required test coverage of 90.0% reached. Total coverage: 100.00%
+[ADF CI/test]   | ============================== 66 passed in 0.55s ==============================
+[ADF CI/test]   ✅  Success - Main Test [1.375077597s]
+[ADF CI/test] 🏁  Job succeeded
+
+ACT_EXIT=0

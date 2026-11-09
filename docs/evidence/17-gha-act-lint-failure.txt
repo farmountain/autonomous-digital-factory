@@ -1,0 +1,14 @@
+# act run: lint error (negative control)
+2026-11-09T18:08:50+08:00
+mutation: mid-file `import json` appended to src/adf/core/retry.py
+
+[ADF CI/test]   ✅  Success - Main Checkout [77.374392ms]
+[ADF CI/test]   ✅  Success - Main Setup Python [565.942442ms]
+[ADF CI/test]   ✅  Success - Main Install dependencies [2.47963187s]
+[ADF CI/test]   | 15 | import json  # noqa: F401 probe
+[ADF CI/test]   | help: Move module level imports to top of file
+[ADF CI/test]   | Found 1 error.
+[ADF CI/test]   ❌  Failure - Main Lint [309.124145ms]
+[ADF CI/test] 🏁  Job failed
+
+ACT_EXIT=1

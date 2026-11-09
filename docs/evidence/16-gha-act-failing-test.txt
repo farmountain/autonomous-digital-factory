@@ -1,0 +1,16 @@
+# act run: push event with an intentionally failing test (negative control)
+2026-11-09T18:08:50+08:00
+mutation: appended `def test_ci_negative_probe(): assert 1 == 2` to tests/test_task.py
+
+[ADF CI/test]   ✅  Success - Main Checkout [87.429442ms]
+[ADF CI/test]   ✅  Success - Main Setup Python [568.48528ms]
+[ADF CI/test]   ✅  Success - Main Install dependencies [2.703849038s]
+[ADF CI/test]   ✅  Success - Main Lint [292.196126ms]
+[ADF CI/test]   ✅  Success - Main Format check [320.296541ms]
+[ADF CI/test]   | >       assert 1 == 2
+[ADF CI/test]   | E       assert 1 == 2
+[ADF CI/test]   | FAILED tests/test_task.py::test_ci_negative_probe - assert 1 == 2
+[ADF CI/test]   ❌  Failure - Main Test [1.077673146s]
+[ADF CI/test] 🏁  Job failed
+
+ACT_EXIT=1

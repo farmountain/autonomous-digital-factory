@@ -1,0 +1,23 @@
+# Workflow trigger + failure-suppression audit
+2026-11-09T18:08:48+08:00
+
+## on: block
+name: ADF CI
+
+on:
+  push:
+    branches: ["main"]
+
+  pull_request:
+    branches: ["main"]
+
+jobs:
+
+## act mapping of events to the test job
+Stage  Job ID  Job name  Workflow name  Workflow file  Events           
+0      test    test      ADF CI         ci.yml         push,pull_request
+Stage  Job ID  Job name  Workflow name  Workflow file  Events           
+0      test    test      ADF CI         ci.yml         pull_request,push
+
+## suppression patterns (continue-on-error / || true / set +e / if: always)
+none found (0 matches)
