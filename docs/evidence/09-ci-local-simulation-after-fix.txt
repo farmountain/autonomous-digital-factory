@@ -1,0 +1,28 @@
+# CI-equivalent run from a fresh clone of HEAD after the lint fix
+2026-11-09T15:50:32+08:00
+commit: b595395
+
+## step: ruff check .
+All checks passed!
+exit=0
+
+## step: ruff format --check .
+19 files already formatted
+exit=0
+
+## step: pytest --cov=adf --cov-branch --cov-report=term-missing
+Name                            Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------
+src/adf/__init__.py                 1      0      0      0   100%
+src/adf/core/__init__.py            0      0      0      0   100%
+src/adf/core/retry.py               3      0      0      0   100%
+src/adf/core/state_machine.py      26      0     10      0   100%
+src/adf/models/__init__.py          0      0      0      0   100%
+src/adf/models/artifact.py         22      0      0      0   100%
+src/adf/models/evidence.py         22      0      0      0   100%
+src/adf/models/task.py             29      0      0      0   100%
+---------------------------------------------------------------------------
+TOTAL                             103      0     10      0   100%
+Required test coverage of 90.0% reached. Total coverage: 100.00%
+============================== 65 passed in 0.13s ==============================
+exit=0

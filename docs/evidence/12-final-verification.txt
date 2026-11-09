@@ -1,0 +1,30 @@
+# Final end-to-end verification
+2026-11-09T15:51:14+08:00
+commit: b595395 (6 uncommitted changes at start)
+
+## pytest
+.................................................................        [100%]
+65 passed in 0.08s
+
+## ruff
+All checks passed!
+20 files already formatted
+
+## postgres container
+NAME           IMAGE                           COMMAND      SERVICE    CREATED         STATUS         PORTS
+adf-postgres   docker.io/library/postgres:17   "postgres"   postgres   5 minutes ago   Up 5 minutes   0.0.0.0:5432->5432/tcp
+
+## db smoke test
+Database connection successful: (1,)
+
+## integration lab
+Initial: CREATED
+-> PLANNED
+-> READY
+-> EXECUTING
+-> VERIFYING
+Final: ACCEPTED
+Task ID: 185a00b0-c06b-4bce-8b76-ce4f1f0ca1bf
+Evidence ID: 597175c8-bd70-4f91-b8ab-d59522311faa
+Evidence digest: 161cf32b398605f7b0d03606ac33122e2117e8cbb0fa6bcfd4de1cc99dfc09f7 (content only, unsigned)
+Record written: docs/evidence/06-week1-lab-task.json

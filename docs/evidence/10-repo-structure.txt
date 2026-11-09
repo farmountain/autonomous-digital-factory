@@ -1,0 +1,53 @@
+## repository tree (tracked files)
+├── .github
+│   └── workflows
+│       └── ci.yml
+├── docs
+│   ├── adr
+│   │   ├── ADR-001-unified-artifact-model.md
+│   │   └── ADR-002-evidence-gated-state-transition.md
+│   └── evidence
+│       ├── 00-environment.txt
+│       ├── 01-install.txt
+│       ├── 02-spec-deviation-replace.txt
+│       ├── 03-quality-gates.txt
+│       ├── 04-compose-config.txt
+│       ├── 05-postgres.txt
+│       ├── 06-week1-lab-task.json
+│       ├── 06-week1-lab.txt
+│       ├── 07-ci-workflow-lint.txt
+│       └── 08-ci-local-simulation.txt
+├── scripts
+│   ├── db_smoke_test.py
+│   └── week1_lab.py
+├── src
+│   └── adf
+│       ├── core
+│       │   ├── __init__.py
+│       │   ├── retry.py
+│       │   └── state_machine.py
+│       ├── models
+│       │   ├── __init__.py
+│       │   ├── artifact.py
+│       │   ├── evidence.py
+│       │   └── task.py
+│       └── __init__.py
+├── tests
+│   ├── test_adversarial.py
+│   ├── test_artifact.py
+│   ├── test_evidence.py
+│   ├── test_state_machine.py
+│   └── test_task.py
+├── .env.example
+├── .gitignore
+├── CLAUDE.md
+├── README.md
+├── docker-compose.yml
+└── pyproject.toml
+
+## git
+b595395 fix(lab): use datetime.UTC alias; record CI-equivalent run
+e5893eb feat(adf): week 1 engineering foundation
+
+tracked: 34 files
+tests: 53
