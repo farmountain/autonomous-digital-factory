@@ -1,0 +1,25 @@
+Week 1 section 5 conformance — ADF Core data models
+
+5.1 pyproject.toml
+ok    build-system / project / tool configuration matches spec
+
+5.2 Task model
+ok    Task config, fields, defaults, constraints, enums
+
+5.3 Artifact model
+ok    Artifact config, fields, SemVer, 9 kinds
+
+5.4 Evidence model
+ok    Evidence config, fields, enums, constraints
+
+4/4 clauses conform
+## spec 5.1 verification command
+ADF initialized
+
+## full suite
+src/adf/models/evidence.py         22      0      0      0   100%
+src/adf/models/task.py             29      0      0      0   100%
+---------------------------------------------------------------------------
+TOTAL                             103      0     10      0   100%
+Required test coverage of 90.0% reached. Total coverage: 100.00%
+66 passed in 0.25s

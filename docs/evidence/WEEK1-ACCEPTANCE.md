@@ -11,12 +11,13 @@ that holds the raw output.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Tests | 65 passed, 0 failed | `03-quality-gates.txt`, `09-ci-local-simulation-after-fix.txt` |
+| Tests | 66 passed, 0 failed | `03-quality-gates.txt`, `09-ci-local-simulation-after-fix.txt`, `13b-model-conformance.txt` |
 | Statement coverage | 100% (103/103) | `03-quality-gates.txt` |
 | Branch coverage | 100% (10/10) | `03-quality-gates.txt` |
 | Ruff lint | clean | `09-ci-local-simulation-after-fix.txt` |
-| Ruff format | 19 files clean | `09-ci-local-simulation-after-fix.txt` |
+| Ruff format | 22 files clean | `13b-model-conformance.txt` |
 | Workflow lint (actionlint) | exit 0 | `07-ci-workflow-lint.txt` |
+| Section 5 spec conformance | 4/4 clauses | `13b-model-conformance.txt` |
 | PostgreSQL | 17.11 reachable, `SELECT 1` -> `(1,)` | `05-postgres.txt` |
 | Secrets in git | 0 | `10-repo-structure.txt` + `.gitignore` |
 
@@ -26,9 +27,9 @@ that holds the raw output.
 |---|---|---|---|
 | 1 | Repository — directory structure, README, git init | PASS | `10-repo-structure.txt` (tree, 34 tracked files, 2 commits) |
 | 2 | Python environment — repeatable install | PASS | `01-install.txt`; `09-ci-local-simulation-after-fix.txt` installs from a fresh clone |
-| 3 | Task Model — strong typing, field constraints | PASS | `src/adf/models/task.py`; `tests/test_task.py` (9 cases) |
-| 4 | Artifact Model — >= 5 digital asset kinds | PASS | `ArtifactKind` has 9 kinds; `tests/test_artifact.py` (17 cases) |
-| 5 | Evidence Model — subject + result binding | PASS | `src/adf/models/evidence.py`; `tests/test_evidence.py` (8 cases) |
+| 3 | Task Model — strong typing, field constraints | PASS | `src/adf/models/task.py`; `tests/test_task.py` (9 cases); `13b-model-conformance.txt` clause 5.2 |
+| 4 | Artifact Model — >= 5 digital asset kinds | PASS | `ArtifactKind` has 9 kinds; `tests/test_artifact.py` (17 cases); `13b-model-conformance.txt` clause 5.3 |
+| 5 | Evidence Model — subject + result binding | PASS | `src/adf/models/evidence.py`; `tests/test_evidence.py` (8 cases); `13b-model-conformance.txt` clause 5.4 |
 | 6 | State Machine — illegal transitions rejected | PASS | 11-edge whitelist; `tests/test_state_machine.py::test_invalid_transition`, `::test_unknown_target_state_is_rejected` |
 | 7 | Acceptance Gate — no PASS evidence, no ACCEPTED | PASS | `::test_verifying_without_evidence_is_rejected`, `::test_acceptance_rejects_wrong_subject_evidence` |
 | 8 | Failure Handling — FAILED requires a reason | PASS | `::test_failure_requires_reason`, `::test_failure_rejects_blank_reason` |
@@ -41,6 +42,28 @@ Note on item 10: the workflow is committed and lints clean, and the exact job
 steps pass from a fresh clone of HEAD. It has not executed on GitHub because
 the repository has no remote; pushing is a user decision, not something this
 run can honestly claim.
+
+## Section 5 conformance detail
+
+`scripts/verify_models.py` transcribes the Week 1 section 5 clauses (not the
+implementation) and diffs them against `pyproject.toml` and live Pydantic
+introspection. `tests/test_spec_conformance.py` runs it inside the normal
+suite, so CI fails on any drift.
+
+| Clause | What is asserted | Result |
+|---|---|---|
+| 5.1 pyproject | build-backend, setuptools>=69, requires-python >=3.12, pydantic/psycopg bounds, dev extras, src layout, pytest paths, ruff 88/py312/E,F,I,B,UP, coverage source+branch, fail_under 90 | ok |
+| 5.2 Task | frozen + extra=forbid, 9 fields in spec order, field types, defaults (CREATED/MEDIUM/empty tuples), title 3..200, description <=5000, 8 TaskStatus + 4 TaskPriority values, tz-aware UTC timestamps | ok |
+| 5.3 Artifact | frozen + extra=forbid, 7 fields in spec order, 9 ArtifactKind values, SemVer accepts 0.1.0 and rejects 1.0 / v1.0.0 / 1.0.0.0 / 1.0.0-rc1 / empty, name min 2, independent specification default | ok |
+| 5.4 Evidence | frozen + extra=forbid, 8 fields in spec order, subject_id required, executor min 1, optional report_uri/integrity_hash default None, 6 EvidenceType + 3 EvidenceResult values | ok |
+
+Two checker defects were found and fixed while building this:
+`13a-conformance-first-run.txt` records run 1, which failed because the checker
+compared `tuple[uuid.UUID, ...]` against `tuple[UUID, ...]` (normalisation bug,
+not a model bug), and then because the checker itself used a 2-character title
+against the 3-character minimum. Both were verifier bugs; the models were
+correct throughout. `13b-model-conformance.txt` is the passing run plus the
+spec's own `import adf` check and the full suite.
 
 ## Engineering invariants
 
@@ -104,6 +127,7 @@ pip install -e ".[dev]"
 
 ruff check . && ruff format --check .
 pytest --cov=adf --cov-branch --cov-report=term-missing
+python scripts/verify_models.py
 
 docker compose up -d
 set -a; source .env; set +a
@@ -128,3 +152,5 @@ python scripts/week1_lab.py
 | `09-ci-local-simulation-after-fix.txt` | CI from a fresh clone at HEAD: all green |
 | `10-repo-structure.txt` | tracked tree, commits, file/test counts |
 | `11-manifest.sha256` | sha256 of every tracked project artifact |
+| `13a-conformance-first-run.txt` | failed spec-conformance run (checker bugs, models correct) |
+| `13b-model-conformance.txt` | section 5 conformance 4/4, `import adf`, full suite green |

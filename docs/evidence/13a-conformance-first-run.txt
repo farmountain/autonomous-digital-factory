@@ -1,0 +1,19 @@
+Week 1 section 5 conformance — ADF Core data models
+
+5.1 pyproject.toml
+ok    build-system / project / tool configuration matches spec
+
+5.2 Task model
+FAIL  Task config, fields, defaults, constraints, enums  (AssertionError: dependency_ids: tuple[UUID, ...])
+
+5.3 Artifact model
+FAIL  Artifact config, fields, SemVer, 9 kinds  (AssertionError: dependency_ids: tuple[UUID, ...])
+
+5.4 Evidence model
+ok    Evidence config, fields, enums, constraints
+
+2/4 clauses conform
+
+FAILURES
+ - Task config, fields, defaults, constraints, enums: AssertionError: dependency_ids: tuple[UUID, ...]
+ - Artifact config, fields, SemVer, 9 kinds: AssertionError: dependency_ids: tuple[UUID, ...]
