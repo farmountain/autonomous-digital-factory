@@ -1,0 +1,66 @@
+Obtaining file:///home/user/autonomous-digital-factory
+  Installing build dependencies: started
+  Installing build dependencies: finished with status 'done'
+  Checking if build backend supports build_editable: started
+  Checking if build backend supports build_editable: finished with status 'done'
+  Getting requirements to build editable: started
+  Getting requirements to build editable: finished with status 'done'
+  Preparing editable metadata (pyproject.toml): started
+  Preparing editable metadata (pyproject.toml): finished with status 'done'
+Collecting pydantic<3,>=2.7 (from autonomous-digital-factory==0.1.0)
+  Downloading pydantic-2.14.3-py3-none-any.whl.metadata (141 kB)
+Collecting psycopg<4,>=3.2 (from psycopg[binary]<4,>=3.2->autonomous-digital-factory==0.1.0)
+  Downloading psycopg-3.3.8-py3-none-any.whl.metadata (4.4 kB)
+Collecting pytest<10,>=8 (from autonomous-digital-factory==0.1.0)
+  Using cached pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Collecting pytest-cov<8,>=5 (from autonomous-digital-factory==0.1.0)
+  Downloading pytest_cov-7.1.0-py3-none-any.whl.metadata (32 kB)
+Collecting ruff>=0.9 (from autonomous-digital-factory==0.1.0)
+  Downloading ruff-0.17.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (20 kB)
+Collecting psycopg-binary==3.3.8 (from psycopg[binary]<4,>=3.2->autonomous-digital-factory==0.1.0)
+  Downloading psycopg_binary-3.3.8-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+Collecting annotated-types>=0.6.0 (from pydantic<3,>=2.7->autonomous-digital-factory==0.1.0)
+  Using cached annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Collecting pydantic-core==2.50.4 (from pydantic<3,>=2.7->autonomous-digital-factory==0.1.0)
+  Downloading pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Collecting typing-extensions>=4.16.0 (from pydantic<3,>=2.7->autonomous-digital-factory==0.1.0)
+  Using cached typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Collecting typing-inspection>=0.4.4 (from pydantic<3,>=2.7->autonomous-digital-factory==0.1.0)
+  Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Collecting iniconfig>=2 (from pytest<10,>=8->autonomous-digital-factory==0.1.0)
+  Using cached iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Collecting packaging>=24 (from pytest<10,>=8->autonomous-digital-factory==0.1.0)
+  Using cached packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+Collecting pluggy<2,>=1.6 (from pytest<10,>=8->autonomous-digital-factory==0.1.0)
+  Using cached pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Collecting pygments>=2.15 (from pytest<10,>=8->autonomous-digital-factory==0.1.0)
+  Using cached pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Collecting coverage>=7.10.6 (from coverage[toml]>=7.10.6->pytest-cov<8,>=5->autonomous-digital-factory==0.1.0)
+  Downloading coverage-7.17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (8.1 kB)
+Downloading psycopg-3.3.8-py3-none-any.whl (216 kB)
+Downloading psycopg_binary-3.3.8-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.3/5.3 MB 7.9 MB/s  0:00:00
+Downloading pydantic-2.14.3-py3-none-any.whl (494 kB)
+Downloading pydantic_core-2.50.4-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 6.6 MB/s  0:00:00
+Using cached pytest-9.2.0-py3-none-any.whl (411 kB)
+Using cached pluggy-1.7.0-py3-none-any.whl (27 kB)
+Downloading pytest_cov-7.1.0-py3-none-any.whl (22 kB)
+Using cached annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Downloading coverage-7.17.2-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (262 kB)
+Using cached iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Using cached packaging-26.3-py3-none-any.whl (129 kB)
+Using cached pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Downloading ruff-0.17.4-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (10.6 MB)
+   ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.6/10.6 MB 8.1 MB/s  0:00:01
+Using cached typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Building wheels for collected packages: autonomous-digital-factory
+  Building editable for autonomous-digital-factory (pyproject.toml): started
+  Building editable for autonomous-digital-factory (pyproject.toml): finished with status 'done'
+  Created wheel for autonomous-digital-factory: filename=autonomous_digital_factory-0.1.0-0.editable-py3-none-any.whl size=2145 sha256=0aba35f70749185e2c82ba0d48ec5356b9ee5d74e083bf120828dd874bd23032
+  Stored in directory: /home/user/.hermes/profiles/coding/cache/scratch/pip-ephem-wheel-cache-f5uk1_u9/wheels/45/bb/b8/cbae707e9c6db92f215564a8c6435f4d85ab569f4ee50aeda8
+Successfully built autonomous-digital-factory
+Installing collected packages: typing-extensions, ruff, pygments, psycopg-binary, psycopg, pluggy, packaging, iniconfig, coverage, annotated-types, typing-inspection, pytest, pydantic-core, pytest-cov, pydantic, autonomous-digital-factory
+
+Successfully installed annotated-types-0.8.0 autonomous-digital-factory-0.1.0 coverage-7.17.2 iniconfig-2.3.1 packaging-26.3 pluggy-1.7.0 psycopg-3.3.8 psycopg-binary-3.3.8 pydantic-2.14.3 pydantic-core-2.50.4 pygments-2.21.0 pytest-9.2.0 pytest-cov-7.1.0 ruff-0.17.4 typing-extensions-4.16.0 typing-inspection-0.4.5

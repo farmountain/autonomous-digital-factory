@@ -1,0 +1,46 @@
+# Autonomous Digital Factory (ADF)
+
+Evidence-driven engineering foundation: strong-typed models, a guarded task
+state machine, an evidence-based acceptance gate, a repeatable environment and
+automated tests.
+
+## Getting Started
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+```
+
+Run the test suite:
+
+```bash
+pytest --cov=adf --cov-branch --cov-report=term-missing
+ruff check .
+ruff format --check .
+```
+
+Bring up PostgreSQL:
+
+```bash
+docker compose up -d
+set -a; source .env; set +a
+python scripts/db_smoke_test.py
+```
+
+## Layout
+
+```
+src/adf/models/    Task, Artifact, Evidence (frozen Pydantic models)
+src/adf/core/      Finite state machine + acceptance gate
+tests/             Unit + adversarial tests
+docs/adr/          Architecture Decision Records
+docs/evidence/     Week 1 execution evidence
+scripts/           Smoke tests and the Week 1 integration lab
+```
+
+## Scope
+
+Week 1 builds the engineering foundation only. It does not run agents, does
+not integrate LangGraph/MCP, and does not claim that a passing unit test proves
+an artifact is genuinely correct — see ADR-002.

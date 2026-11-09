@@ -1,0 +1,28 @@
+{
+  "task": {
+    "id": "2b0c9b07-cc38-46f6-bff8-3aad09c5a3d1",
+    "title": "Build Expense Management API",
+    "description": "Build an API for employee expense submissions.",
+    "status": "ACCEPTED",
+    "priority": "MEDIUM",
+    "acceptance_criteria": [
+      "Employee can submit expense",
+      "Manager can approve expense",
+      "Finance can verify expense",
+      "All operations are auditable"
+    ],
+    "dependency_ids": [],
+    "created_at": "2026-11-09T07:49:14.288359Z",
+    "updated_at": "2026-11-09T07:49:14.288488Z"
+  },
+  "evidence": {
+    "id": "2844dc8b-71fb-4636-bd37-85d48e9da250",
+    "subject_id": "2b0c9b07-cc38-46f6-bff8-3aad09c5a3d1",
+    "evidence_type": "UNIT_TEST",
+    "result": "PASS",
+    "executor": "adf-test-runner",
+    "report_uri": null,
+    "integrity_hash": "6e1a2b9abc9d294818913f4d38056f286822f6377d255fb423891f414e5feaf0",
+    "observed_at": "2026-11-09T07:49:14.288482Z"
+  }
+}

@@ -1,0 +1,2 @@
+## actionlint on .github/workflows/ci.yml
+actionlint exit=0

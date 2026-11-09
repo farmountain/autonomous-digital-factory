@@ -1,0 +1,249 @@
+## pytest + coverage
+
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.7-final-0 ________________
+
+Name                            Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------
+src/adf/__init__.py                 1      0      0      0   100%
+src/adf/core/__init__.py            0      0      0      0   100%
+src/adf/core/retry.py               3      0      0      0   100%
+src/adf/core/state_machine.py      26      0     10      0   100%
+src/adf/models/__init__.py          0      0      0      0   100%
+src/adf/models/artifact.py         22      0      0      0   100%
+src/adf/models/evidence.py         22      0      0      0   100%
+src/adf/models/task.py             29      0      0      0   100%
+---------------------------------------------------------------------------
+TOTAL                             103      0     10      0   100%
+Required test coverage of 90.0% reached. Total coverage: 100.00%
+============================== 65 passed in 0.12s ==============================
+
+## ruff check
+UP017 [*] Use `datetime.UTC` alias
+  --> src/adf/core/state_machine.py:81:40
+   |
+79 |         update={
+80 |             "status": target,
+81 |             "updated_at": datetime.now(timezone.utc),
+   |                                        ^^^^^^^^^^^^
+82 |         }
+83 |     )
+   |
+help: Convert to `datetime.UTC` alias
+   |
+1  | from dataclasses import dataclass
+   - from datetime import datetime, timezone
+2  + from datetime import datetime, timezone, UTC
+3  |
+--------------------------------------------------------------------------------
+80 |             "status": target,
+   -             "updated_at": datetime.now(timezone.utc),
+81 +             "updated_at": datetime.now(UTC),
+82 |         }
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> src/adf/models/artifact.py:38:71
+   |
+36 |     dependency_ids: tuple[UUID, ...] = ()
+37 |
+38 |     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   |                                                                       ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+   - from datetime import datetime, timezone
+1  + from datetime import datetime, timezone, UTC
+2  | from enum import StrEnum
+--------------------------------------------------------------------------------
+37 |
+   -     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+38 +     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> src/adf/models/evidence.py:43:72
+   |
+41 |     integrity_hash: str | None = None
+42 |
+43 |     observed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   |                                                                        ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+   - from datetime import datetime, timezone
+1  + from datetime import datetime, timezone, UTC
+2  | from enum import StrEnum
+--------------------------------------------------------------------------------
+42 |
+   -     observed_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+43 +     observed_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> src/adf/models/task.py:49:71
+   |
+47 |     dependency_ids: tuple[UUID, ...] = ()
+48 |
+49 |     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   |                                                                       ^^^^^^^^^^^^
+50 |
+51 |     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   |
+help: Convert to `datetime.UTC` alias
+   |
+   - from datetime import datetime, timezone
+1  + from datetime import datetime, timezone, UTC
+2  | from enum import StrEnum
+--------------------------------------------------------------------------------
+48 |
+   -     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+49 +     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+50 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> src/adf/models/task.py:51:71
+   |
+49 |     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+50 |
+51 |     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+   |                                                                       ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+   - from datetime import datetime, timezone
+1  + from datetime import datetime, timezone, UTC
+2  | from enum import StrEnum
+--------------------------------------------------------------------------------
+50 |
+   -     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+51 +     updated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+   |
+
+Found 5 errors.
+[*] 5 fixable with `--fix`.
+
+## ruff format --check
+unformatted: File would be reformatted
+  --> src/adf/core/state_machine.py:59:1
+   |
+58 |     if target == TaskStatus.ACCEPTED:
+   -
+59 |         valid_evidence = [
+--------------------------------------------------------------------------------
+70 |     if target == TaskStatus.FAILED:
+   -
+71 |         if not failure_reason or not failure_reason.strip():
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_artifact.py:30:1
+   |
+29 |     with pytest.raises(ValidationError):
+   -
+30 |         Artifact(
+--------------------------------------------------------------------------------
+54 |     with pytest.raises(ValidationError):
+   -
+55 |         Artifact(
+--------------------------------------------------------------------------------
+64 |     with pytest.raises(ValidationError):
+   -
+65 |         Artifact(
+--------------------------------------------------------------------------------
+79 |     with pytest.raises(ValidationError):
+   -
+80 |         artifact.version = "9.9.9"
+--------------------------------------------------------------------------------
+85 |     with pytest.raises(ValidationError):
+   -
+86 |         Artifact(
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_evidence.py:37:1
+   |
+36 |     with pytest.raises(ValidationError):
+   -
+37 |         Evidence(
+--------------------------------------------------------------------------------
+46 |     with pytest.raises(ValidationError):
+   -
+47 |         build_evidence(executor="")
+--------------------------------------------------------------------------------
+52 |     with pytest.raises(ValidationError):
+   -
+53 |         build_evidence(result="MAYBE")
+--------------------------------------------------------------------------------
+58 |     with pytest.raises(ValidationError):
+   -
+59 |         build_evidence(evidence_type="VIBES")
+--------------------------------------------------------------------------------
+66 |     with pytest.raises(ValidationError):
+   -
+67 |         evidence.result = EvidenceResult.FAIL
+--------------------------------------------------------------------------------
+72 |     with pytest.raises(ValidationError):
+   -
+73 |         build_evidence(confidence="very")
+   |
+
+unformatted: File would be reformatted
+   --> tests/test_state_machine.py:65:1
+    |
+64  |     with pytest.raises(InvalidTransitionError):
+    -
+65  |         transition_task(
+--------------------------------------------------------------------------------
+75  |     with pytest.raises(InvalidTransitionError, match="CREATED -> READY"):
+    -
+76  |         transition_task(task, TaskStatus.READY)
+--------------------------------------------------------------------------------
+98  |     with pytest.raises(InvalidTransitionError):
+    -
+99  |         transition_task(
+--------------------------------------------------------------------------------
+112 |     with pytest.raises(MissingEvidenceError):
+    -
+113 |         transition_task(
+--------------------------------------------------------------------------------
+147 |     with pytest.raises(MissingEvidenceError):
+    -
+148 |         transition_task(
+--------------------------------------------------------------------------------
+165 |     with pytest.raises(MissingEvidenceError):
+    -
+166 |         transition_task(
+--------------------------------------------------------------------------------
+197 |     with pytest.raises(MissingFailureReasonError):
+    -
+198 |         transition_task(
+--------------------------------------------------------------------------------
+211 |     with pytest.raises(MissingFailureReasonError):
+    -
+212 |         transition_task(
+    |
+
+unformatted: File would be reformatted
+  --> tests/test_task.py:22:1
+   |
+21 |     with pytest.raises(ValidationError):
+   -
+22 |         Task(
+--------------------------------------------------------------------------------
+29 |     with pytest.raises(ValidationError):
+   -
+30 |         Task(
+--------------------------------------------------------------------------------
+41 |     with pytest.raises(ValidationError):
+   -
+42 |         task.status = TaskStatus.ACCEPTED
+--------------------------------------------------------------------------------
+47 |     with pytest.raises(ValidationError):
+   -
+48 |         Task(
+--------------------------------------------------------------------------------
+56 |     with pytest.raises(ValidationError):
+   -
+57 |         Task(
+   |
+
+5 files would be reformatted, 9 files already formatted

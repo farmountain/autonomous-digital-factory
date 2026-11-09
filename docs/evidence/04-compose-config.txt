@@ -1,0 +1,36 @@
+## docker compose config
+name: autonomous-digital-factory
+services:
+  postgres:
+    restart: unless-stopped
+    container_name: adf-postgres
+    environment:
+      POSTGRES_DB: adf
+      POSTGRES_PASSWORD: ***redacted***
+      POSTGRES_USER: adf
+    image: postgres:17
+    networks:
+      default: null
+    volumes:
+      - type: volume
+        source: adf_postgres_data
+        target: /var/lib/postgresql/data
+        volume: {}
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U adf -d adf
+      timeout: 3s
+      interval: 5s
+      retries: 10
+    ports:
+      - mode: ingress
+        target: 5432
+        published: "5432"
+        protocol: tcp
+networks:
+  default:
+    name: autonomous-digital-factory_default
+volumes:
+  adf_postgres_data:
+    name: autonomous-digital-factory_adf_postgres_data

@@ -1,0 +1,36 @@
+# Week 1 environment evidence
+2026-11-09T15:43:06+08:00
+
+## Tool versions
+os: Fedora Linux 43 (Container Image)
+kernel: 6.6.87.2-microsoft-standard-WSL2
+python3: Python 3.14.7
+git: git version 2.56.0
+docker: Docker version 29.9.3, build 5457199
+docker compose: 5.7.0
+podman: podman version 5.7.1
+cwd: /home/user/autonomous-digital-factory
+
+## Git repo
+## No commits yet on main
+?? .env.example
+?? .gitignore
+?? README.md
+?? docker-compose.yml
+?? docs/
+?? pyproject.toml
+?? src/
+?? tests/
+Liew Keong Han
+farmountain@gmail.com
+src/adf/core/state_machine.py
+src/adf/core/__init__.py
+src/adf/models/task.py
+src/adf/models/evidence.py
+src/adf/models/__init__.py
+src/adf/models/artifact.py
+src/adf/__init__.py
+tests/test_evidence.py
+tests/test_task.py
+tests/test_state_machine.py
+tests/test_artifact.py

@@ -1,0 +1,10 @@
+Initial: CREATED
+-> PLANNED
+-> READY
+-> EXECUTING
+-> VERIFYING
+Final: ACCEPTED
+Task ID: 2b0c9b07-cc38-46f6-bff8-3aad09c5a3d1
+Evidence ID: 2844dc8b-71fb-4636-bd37-85d48e9da250
+Evidence digest: 6e1a2b9abc9d294818913f4d38056f286822f6377d255fb423891f414e5feaf0 (content only, unsigned)
+Record written: docs/evidence/06-week1-lab-task.json

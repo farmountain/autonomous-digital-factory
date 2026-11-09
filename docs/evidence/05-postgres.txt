@@ -1,0 +1,19 @@
+## psql: server identity
+                                                       version                                                        
+----------------------------------------------------------------------------------------------------------------------
+ PostgreSQL 17.11 (Debian 17.11-1.pgdg13+2) on x86_64-pc-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit
+(1 row)
+
+ current_database 
+------------------
+ adf
+(1 row)
+
+ current_user 
+--------------
+ adf
+(1 row)
+
+
+## psycopg smoke test
+Database connection successful: (1,)
