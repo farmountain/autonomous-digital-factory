@@ -1,0 +1,20 @@
+# GitHub Actions: pull_request after removing all probes
+2026-11-09T18:17:38+08:00
+
+run_id: 42599832711
+event: pull_request
+branch: ci/negative-probe
+sha: c56bca0b9fb1e889005e373595015bcf67a87b82
+status: completed  conclusion: failure
+url: https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599832711
+job: test  conclusion=failure
+   1. Set up job               success
+   2. Checkout                 success
+   3. Setup Python             success
+   4. Install dependencies     success
+   5. Lint                     success
+   6. Format check             success
+   7. Test                     failure
+   13. Post Setup Python        skipped
+   14. Post Checkout            success
+   15. Complete job             success

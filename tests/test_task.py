@@ -86,7 +86,3 @@ def test_task_round_trips_through_json():
     restored = Task.model_validate_json(task.model_dump_json())
 
     assert restored == task
-
-
-def test_ci_negative_probe():
-    assert 1 == 2

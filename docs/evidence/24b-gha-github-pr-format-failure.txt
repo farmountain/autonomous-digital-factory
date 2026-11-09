@@ -1,0 +1,23 @@
+# GitHub Actions: pull_request with a format-only error (isolated)
+2026-11-09T18:17:04+08:00
+mutation: src/adf/_probe_format.py returns 'single-quoted'; ruff check passes, format differs
+
+run_id: 42599763042
+event: pull_request
+branch: ci/negative-probe
+sha: 2fa2eef7a970332e7c2b13a6b33563ee14a6b2c5
+status: completed  conclusion: failure
+url: https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599763042
+job: test  conclusion=failure
+   1. Set up job               success
+   2. Checkout                 success
+   3. Setup Python             success
+   4. Install dependencies     success
+   5. Lint                     success
+   6. Format check             failure
+   7. Test                     skipped
+   13. Post Setup Python        skipped
+   14. Post Checkout            success
+   15. Complete job             success
+
+expected: conclusion failure at step 6 Format check
