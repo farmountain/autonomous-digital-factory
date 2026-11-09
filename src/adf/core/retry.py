@@ -11,3 +11,5 @@ def can_retry(retry_count: int) -> bool:
     """Return True only for a retry counter inside [0, MAX_RETRIES)."""
 
     return 0 <= retry_count < MAX_RETRIES
+
+import json  # probe
