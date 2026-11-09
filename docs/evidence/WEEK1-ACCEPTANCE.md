@@ -35,14 +35,13 @@ that holds the raw output.
 | 7 | Acceptance Gate — no PASS evidence, no ACCEPTED | PASS | `::test_verifying_without_evidence_is_rejected`, `::test_acceptance_rejects_wrong_subject_evidence` |
 | 8 | Failure Handling — FAILED requires a reason | PASS | `::test_failure_requires_reason`, `::test_failure_rejects_blank_reason` |
 | 9 | PostgreSQL — Docker start + successful connection | PASS | `05-postgres.txt`: `PostgreSQL 17.11`, db `adf`, user `adf`, psycopg `SELECT 1` |
-| 10 | CI — Actions runs tests and lint | PASS (committed, not yet executed on GitHub) | `.github/workflows/ci.yml`; `07-ci-workflow-lint.txt`; `09-ci-local-simulation-after-fix.txt` |
-| 11 | ADR — at least 2 records | PASS | `docs/adr/ADR-001-*.md`, `docs/adr/ADR-002-*.md` |
+| 10 | CI — Actions runs tests and lint | PASS | `.github/workflows/ci.yml`; `07-ci-workflow-lint.txt`; real runs in `21`-`26` |
+| 11 | ADR — at least 2 records | PASS | `docs/adr/ADR-001-*.md`, `docs/adr/ADR-002-*.md`; structure and four-question coverage checked by `27b-adr-conformance.txt` |
 | 12 | Adversarial Testing — 5 experiments | PASS | `tests/test_adversarial.py` |
 
-Note on item 10: the workflow is committed and lints clean, and the exact job
-steps pass from a fresh clone of HEAD. It has not executed on GitHub because
-the repository has no remote; pushing is a user decision, not something this
-run can honestly claim.
+Note on item 10: executed on GitHub on 2026-11-09; push run 42599366348 and PR
+run 42599897746 green, tests/lint/format negative controls red. Details in the
+CI section below.
 
 ## Section 5 conformance detail
 
@@ -65,6 +64,25 @@ not a model bug), and then because the checker itself used a 2-character title
 against the 3-character minimum. Both were verifier bugs; the models were
 correct throughout. `13b-model-conformance.txt` is the passing run plus the
 spec's own `import adf` check and the full suite.
+
+## Section 10 conformance detail (ADRs)
+
+`scripts/verify_adrs.py` parses both ADRs and checks them against the handout:
+
+| Check | What is asserted | Result |
+|---|---|---|
+| ADR-001 structure | title, Status/Context/Decision/Alternatives/Rationale/Consequences/Validation headings, Status = Accepted | ok |
+| ADR-001 content | exactly the six required attributes, 3 alternatives, >=3 positive and >=2 negative consequences, >=6 artifact kinds | ok |
+| ADR-001 kinds exist | every kind named in Validation resolves to an `ArtifactKind` member | ok |
+| ADR-002 questions | answers why no direct acceptance, why Evidence (not a status flag), why an agent's claim is untrusted, which duties stay separate from code generation (>=4 numbered) | ok |
+| ADR-002 facts | the "11 edges" claim equals `len(ALLOWED_TRANSITIONS)` | ok |
+| Cross-references | every `tests/...::test_...` cited in either ADR exists | ok |
+
+The first run (`27a`) failed on two defects: ADR-002 names its section
+"Alternatives considered" (the checker demanded exact "Alternatives"), and
+ADR-001 cited the test file but no specific tests. The heading check was
+relaxed to substring matching — the handout does not fix that heading — and
+ADR-001 gained three explicit test citations. `27b` is the passing run.
 
 ## CI acceptance conditions (spec section 9)
 
@@ -161,6 +179,7 @@ pip install -e ".[dev]"
 ruff check . && ruff format --check .
 pytest --cov=adf --cov-branch --cov-report=term-missing
 python scripts/verify_models.py
+python scripts/verify_adrs.py
 
 docker compose up -d
 set -a; source .env; set +a
@@ -201,3 +220,5 @@ python scripts/week1_lab.py
 | `24b-gha-github-pr-format-failure.txt` | real PR run: `Format check` failure, `Test` skipped |
 | `25-gha-github-pr-green.txt` | real PR run after cleanup: all steps success |
 | `26-gha-pr-cleanup.txt` | PR #1 closed, experiment branch deleted |
+| `27a-adr-conformance-first-run.txt` | first ADR check: 1/3 (checker too strict, ADR-001 uncited) |
+| `27b-adr-conformance.txt` | ADR conformance 3/3, full suite 67 passed |

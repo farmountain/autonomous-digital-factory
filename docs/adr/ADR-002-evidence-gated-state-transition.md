@@ -17,6 +17,19 @@ Week 1 therefore needs a hard rule: `ACCEPTED` is reachable only through
 `VERIFYING` and only with at least one passing Evidence record bound to that
 specific task.
 
+## Why Evidence instead of a status flag
+
+A boolean such as `passed = true`, or a status string set by the producer, is a
+claim with no attributes. It cannot answer which subject it refers to, who
+observed it, when, under which execution, or what the underlying report was.
+It also cannot be extended later: adding provenance to a boolean means changing
+every caller.
+
+Evidence is a record with a subject, a type, an observed result, an executor,
+an observation timestamp and an optional report location plus integrity hash.
+The acceptance gate consumes that record today and the same interface can carry
+signed, re-executed evidence later without changing the gate's contract.
+
 ## Decision
 
 1. `Task` is frozen (`ConfigDict(frozen=True)`); status cannot be assigned.
@@ -78,3 +91,19 @@ Negative:
    subject binding, no audit trail, no future provenance upgrade path.
 3. Require full signed evidence in Week 1 — rejected: premature; it would
    couple the data model to infrastructure that has not been designed yet.
+
+## Validation
+
+Each rule in this ADR is enforced by executable checks, not by the prose above:
+
+| Rule | Enforced by |
+|---|---|
+| Task state is not writable | `tests/test_task.py::test_task_cannot_be_mutated` |
+| Closed transition whitelist (11 edges) | `tests/test_state_machine.py::test_transition_table_matches_documented_flow`, `::test_unknown_target_state_is_rejected` |
+| `ACCEPTED` requires passing, subject-bound evidence | `tests/test_state_machine.py::test_verifying_without_evidence_is_rejected`, `::test_acceptance_rejects_wrong_subject_evidence`, `::test_acceptance_rejects_failing_evidence` |
+| `FAILED` requires a non-blank reason | `tests/test_state_machine.py::test_failure_requires_reason`, `::test_failure_rejects_blank_reason` |
+| Retries are bounded | `tests/test_adversarial.py::test_experiment_e_retry_limit`, `::test_experiment_e_negative_retry_count_is_rejected` |
+| Forged evidence is a known, asserted gap | `tests/test_adversarial.py::test_experiment_b_forged_evidence_is_a_known_limitation` |
+
+`scripts/verify_adrs.py` re-checks these mappings (including that every cited
+test still exists) so this ADR cannot drift away from the code.

@@ -65,9 +65,10 @@ The model must represent at least:
 
 `adf.models.artifact.Artifact` implements this decision as a frozen Pydantic
 model with `extra="forbid"`, a SemVer-shaped `version` (`^\d+\.\d+\.\d+$`) and
-`ArtifactKind` covering all nine kinds above. `tests/test_artifact.py` asserts
-the required kind set, SemVer acceptance/rejection and the non-shared
-`specification` default.
+`ArtifactKind` covering all nine kinds above. The assertions live in
+`tests/test_artifact.py::test_artifact_supports_required_kinds`,
+`tests/test_artifact.py::test_artifact_rejects_invalid_semver` and
+`tests/test_artifact.py::test_specification_default_is_not_shared`.
 
 Artifact-to-Evidence linkage is deliberately *not* implemented yet: the
 Evidence model points at a subject id, and a dedicated evidence graph arrives

@@ -1,0 +1,19 @@
+Week 1 section 10 conformance — Architecture Decision Records
+
+ADR-001
+ok    structure and required content match the handout
+
+ADR-002
+FAIL  answers the four required questions  (AssertionError: missing Alternatives)
+
+cross-references
+FAIL  every cited test exists  (AssertionError: ADR-001-unified-artifact-model.md: too few test citations)
+
+1/3 clauses conform
+
+FAILURES
+ - answers the four required questions: AssertionError: missing Alternatives
+ - every cited test exists: AssertionError: ADR-001-unified-artifact-model.md: too few test citations
+
+NOTE: first run failed on two checker defects — ADR-002 uses "Alternatives considered"
+and ADR-001 cited no specific tests. Both fixed; see 27b.

@@ -1,0 +1,19 @@
+# Week 1 section 10 — ADR conformance
+2026-11-09T19:34:44+08:00
+
+Week 1 section 10 conformance — Architecture Decision Records
+
+ADR-001
+ok    structure and required content match the handout
+
+ADR-002
+ok    answers the four required questions
+
+cross-references
+ok    every cited test exists
+
+3/3 clauses conform
+
+## full suite
+...................................................................      [100%]
+67 passed in 0.28s
