@@ -1,0 +1,23 @@
+# GitHub Actions: pull_request with a deliberate lint error (E402)
+2026-11-09T18:16:03+08:00
+mutation: mid-file `import json` appended to src/adf/core/retry.py
+
+run_id: 42599621945
+event: pull_request
+branch: ci/negative-probe
+sha: 771001f3f88689a10f4f341f64d10ceb8b1d0bb0
+status: completed  conclusion: failure
+url: https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599621945
+job: test  conclusion=failure
+   1. Set up job               success
+   2. Checkout                 success
+   3. Setup Python             success
+   4. Install dependencies     success
+   5. Lint                     failure
+   6. Format check             skipped
+   7. Test                     skipped
+   13. Post Setup Python        skipped
+   14. Post Checkout            success
+   15. Complete job             success
+
+expected: conclusion failure at step 5 Lint
