@@ -1,0 +1,53 @@
+# CI-equivalent run from a fresh clone of HEAD (no .env present)
+2026-11-09T15:50:19+08:00
+python: Python 3.14.7  [CI pins 3.12; local host has 3.14.7]
+
+## step: ruff check .
+UP017 [*] Use `datetime.UTC` alias
+  --> scripts/week1_lab.py:49:37
+   |
+47 |         "result": EvidenceResult.PASS.value,
+48 |         "executor": "adf-test-runner",
+49 |         "observed_at": datetime.now(timezone.utc).isoformat(),
+   |                                     ^^^^^^^^^^^^
+50 |     }
+   |
+help: Convert to `datetime.UTC` alias
+   |
+9  | import json
+   - from datetime import datetime, timezone
+10 + from datetime import datetime, timezone, UTC
+11 | from pathlib import Path
+--------------------------------------------------------------------------------
+48 |         "executor": "adf-test-runner",
+   -         "observed_at": datetime.now(timezone.utc).isoformat(),
+49 +         "observed_at": datetime.now(UTC).isoformat(),
+50 |     }
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+exit=1
+
+## step: ruff format --check .
+19 files already formatted
+exit=0
+
+## step: pytest --cov=adf --cov-branch --cov-report=term-missing
+_______________ coverage: platform linux, python 3.14.7-final-0 ________________
+
+Name                            Stmts   Miss Branch BrPart  Cover   Missing
+---------------------------------------------------------------------------
+src/adf/__init__.py                 1      0      0      0   100%
+src/adf/core/__init__.py            0      0      0      0   100%
+src/adf/core/retry.py               3      0      0      0   100%
+src/adf/core/state_machine.py      26      0     10      0   100%
+src/adf/models/__init__.py          0      0      0      0   100%
+src/adf/models/artifact.py         22      0      0      0   100%
+src/adf/models/evidence.py         22      0      0      0   100%
+src/adf/models/task.py             29      0      0      0   100%
+---------------------------------------------------------------------------
+TOTAL                             103      0     10      0   100%
+Required test coverage of 90.0% reached. Total coverage: 100.00%
+============================== 65 passed in 0.14s ==============================
+exit=0

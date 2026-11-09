@@ -7,7 +7,7 @@ Run from the repository root:
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from adf.core.state_machine import transition_task
@@ -46,7 +46,7 @@ def main() -> None:
         "evidence_type": EvidenceType.UNIT_TEST.value,
         "result": EvidenceResult.PASS.value,
         "executor": "adf-test-runner",
-        "observed_at": datetime.now(timezone.utc).isoformat(),
+        "observed_at": datetime.now(UTC).isoformat(),
     }
 
     # Content digest only. It is NOT a signature and proves nothing about who
