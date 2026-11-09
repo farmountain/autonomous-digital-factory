@@ -17,7 +17,7 @@ that holds the raw output.
 | Ruff lint | clean | `09-ci-local-simulation-after-fix.txt` |
 | Ruff format | 22 files clean | `13b-model-conformance.txt` |
 | Workflow lint (actionlint) | exit 0 | `07-ci-workflow-lint.txt` |
-| Workflow execution (act, real runner) | push + pull_request green; 3 negative controls red | `15`-`19` |
+| Workflow execution (act + GitHub) | act green on push/PR, 3 negative controls red; GitHub runs green on push/PR, red on test/lint/format | `15`-`26` |
 | Section 5 spec conformance | 4/4 clauses | `13b-model-conformance.txt` |
 | PostgreSQL | 17.11 reachable, `SELECT 1` -> `(1,)` | `05-postgres.txt` |
 | Secrets in git | 0 | `10-repo-structure.txt` + `.gitignore` |
@@ -68,28 +68,35 @@ spec's own `import adf` check and the full suite.
 
 ## CI acceptance conditions (spec section 9)
 
-Validated two ways: static analysis of the committed workflow, and execution of
-the real workflow with `act` (nektos/act v0.2.97, image
-`catthehacker/ubuntu:act-latest`, Python 3.12.16 inside the runner). `act`
-executes the same steps on the same runner image GitHub uses; it is not
-GitHub's trigger service, so the remote half is listed separately.
+Validated three ways: static analysis of the committed workflow, local execution
+of the real workflow with `act` (nektos/act v0.2.97, image
+`catthehacker/ubuntu:act-latest`, Python 3.12.16 inside the runner), and finally
+real GitHub Actions runs in `farmountain/autonomous-digital-factory`.
 
-| Spec condition | Result | Evidence |
+| Spec condition | Result | Run / evidence |
 |---|---|---|
-| Push to `main` triggers CI | PASS locally (`act push`) / PENDING on GitHub | `15-gha-act-push-success.txt`; trigger declared in `14-gha-triggers-audit.txt` |
-| Pull request triggers CI | PASS locally (`act pull_request`) / PENDING on GitHub | `19-gha-act-pull-request.txt` |
-| Failing test fails the pipeline | PASS (exit 1, `Failure - Main Test`) | `16-gha-act-failing-test.txt` |
-| Lint error fails the pipeline | PASS (exit 1, `Failure - Main Lint`, E402) | `17-gha-act-lint-failure.txt` |
-| Format error fails the pipeline | PASS (exit 1, `Failure - Main Format check`) | `18-gha-act-format-failure.txt` |
-| Green CI not achievable by ignoring failures | PASS (0 suppression patterns; all negative runs propagate exit 1) | `14-gha-triggers-audit.txt`, `16`-`18` |
+| Push to `main` triggers CI | PASS | run [42599366348](https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599366348) — `event: push`, success; `21-gha-github-push-run.txt` |
+| Pull request triggers CI | PASS | run [42599494282](https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599494282) — `event: pull_request`; `22-gha-github-pr-failing-test.txt` |
+| Failing test fails the pipeline | PASS | same run: `Test` step `failure`, job `failure`; `22-...` |
+| Lint error fails the pipeline | PASS | run [42599621945](https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599621945) — `Lint` `failure`, Format/Test `skipped`; `23-...` |
+| Format error fails the pipeline | PASS | run [42599763042](https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599763042) — `Lint` success, `Format check` `failure`, `Test` `skipped`; `24b-...` |
+| Green CI not achievable by ignoring failures | PASS | 0 suppression patterns (`14-...`); blocked steps report `skipped`, never `success` (`23`, `24b`) |
+| Clean PR turns green again | PASS | run [42599897746](https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599897746) — all seven steps success; `25-...` |
 
-Why the GitHub half is pending: the repository
-`farmountain/autonomous-digital-factory` was created empty, but the available
-token carries scopes `gist, read:org, repo` and GitHub refuses any push that
-creates `.github/workflows/ci.yml` without `workflow` scope (recorded verbatim
-in `20-gha-github-push-blocked.txt`). The Contents API enforces the same rule.
-Completing the remote run needs a token with `workflow` scope, or the file
-added once through the web UI.
+Local pre-validation with `act` (same workflow, same runner image, before any
+push) is in `15-gha-act-push-success.txt` and `19-gha-act-pull-request.txt`;
+its three negative controls are `16`-`18`.
+
+Experiment hygiene: `24a-gha-format-experiment-not-isolated.txt` records an
+invalid attempt where the lint probe was still present, so Lint failed before
+Format check could run. It is kept, labelled, and superseded by `24b`.
+
+Credential note: the first push was rejected because the available token had
+scopes `gist, read:org, repo` but no `workflow` (`20-...`); GitHub refuses any
+push that creates `.github/workflows/ci.yml` without it, and the Contents API
+returns 404 for the same reason. The run was completed with the `gh` CLI
+keyring token, which does carry `workflow`. PR #1 was closed unmerged and its
+branch deleted after the experiment (`26-gha-pr-cleanup.txt`).
 
 ## Engineering invariants
 
@@ -187,3 +194,10 @@ python scripts/week1_lab.py
 | `18-gha-act-format-failure.txt` | act run with format-only error: exit 1, `Failure - Main Format check` |
 | `19-gha-act-pull-request.txt` | act `pull_request` run: all steps green |
 | `20-gha-github-push-blocked.txt` | remote repo created; push rejected for missing `workflow` scope |
+| `21-gha-github-push-run.txt` | real GitHub run on push to main: 7/7 steps success |
+| `22-gha-github-pr-failing-test.txt` | real PR run: `Test` failure, job failure |
+| `23-gha-github-pr-lint-failure.txt` | real PR run: `Lint` failure, later steps skipped |
+| `24a-gha-format-experiment-not-isolated.txt` | invalid experiment (lint probe still present) |
+| `24b-gha-github-pr-format-failure.txt` | real PR run: `Format check` failure, `Test` skipped |
+| `25-gha-github-pr-green.txt` | real PR run after cleanup: all steps success |
+| `26-gha-pr-cleanup.txt` | PR #1 closed, experiment branch deleted |

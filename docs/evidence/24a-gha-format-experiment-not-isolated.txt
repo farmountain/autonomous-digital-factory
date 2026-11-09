@@ -1,0 +1,26 @@
+# GitHub Actions: pull_request with a deliberate format-only error
+2026-11-09T18:16:23+08:00
+mutation: src/adf/_probe_format.py returns 'single-quoted' (lint-clean, format-dirty)
+
+run_id: 42599676927
+event: pull_request
+branch: ci/negative-probe
+sha: f82bcad851cb1a7b6e42c45ea9f0df39ac2bcc79
+status: completed  conclusion: failure
+url: https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599676927
+job: test  conclusion=failure
+   1. Set up job               success
+   2. Checkout                 success
+   3. Setup Python             success
+   4. Install dependencies     success
+   5. Lint                     failure
+   6. Format check             skipped
+   7. Test                     skipped
+   13. Post Setup Python        skipped
+   14. Post Checkout            success
+   15. Complete job             success
+
+expected: conclusion failure at step 6 Format check
+
+NOTE: this experiment was invalid — `git checkout -- src/adf/core/retry.py` restored the
+lint-error commit, so Lint failed before Format check ran. Corrected run: 24b.

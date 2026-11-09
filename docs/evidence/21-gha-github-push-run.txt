@@ -1,0 +1,29 @@
+# GitHub Actions: real run on push to main
+2026-11-09T18:14:41+08:00
+repo: farmountain/autonomous-digital-factory
+
+id: 42599366348
+name: ADF CI
+event: push
+status: completed
+conclusion: success
+head_branch: main
+head_sha: eb94682a5c99b2afae8dbb5e9c894f9d0738deaa
+run_attempt: 1
+html_url: https://github.com/farmountain/autonomous-digital-factory/actions/runs/42599366348
+created_at: 2026-11-09T10:13:58Z
+updated_at: 2026-11-09T10:14:24Z
+
+## jobs and steps
+job: test  status=completed  conclusion=success  runner=GitHub Actions 1000008970
+   1. Set up job               success
+   2. Checkout                 success
+   3. Setup Python             success
+   4. Install dependencies     success
+   5. Lint                     success
+   6. Format check             success
+   7. Test                     success
+   13. Post Setup Python        success
+   14. Post Checkout            success
+   15. Complete job             success
+   started=2026-11-09T10:14:01Z  completed=2026-11-09T10:14:23Z
