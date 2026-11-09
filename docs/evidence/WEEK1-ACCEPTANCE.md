@@ -222,3 +222,4 @@ python scripts/week1_lab.py
 | `26-gha-pr-cleanup.txt` | PR #1 closed, experiment branch deleted |
 | `27a-adr-conformance-first-run.txt` | first ADR check: 1/3 (checker too strict, ADR-001 uncited) |
 | `27b-adr-conformance.txt` | ADR conformance 3/3, full suite 67 passed |
+| `28-adr001-amendment-verification.txt` | ADR-001 six-kinds/behavior wording: 3/3, 68 passed, no long lines |

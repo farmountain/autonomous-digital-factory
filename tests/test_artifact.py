@@ -130,3 +130,17 @@ def test_artifact_tracks_dependencies():
 
     assert api.dependency_ids == (database.id,)
     assert isinstance(database.id, uuid.UUID)
+
+
+def test_behavior_contracts_live_in_specification():
+    """Pins ADR-001's claim: Week 1 has no behavior field (B in A=(I,K,S,D,B,V,E))."""
+
+    artifact = Artifact(
+        name="Expense Management API",
+        kind=ArtifactKind.API,
+        version="0.1.0",
+        specification={"behavior": {"operations": ["create_expense"]}},
+    )
+
+    assert "behavior" not in Artifact.model_fields
+    assert artifact.specification["behavior"] == {"operations": ["create_expense"]}

@@ -65,10 +65,17 @@ The model must represent at least:
 
 `adf.models.artifact.Artifact` implements this decision as a frozen Pydantic
 model with `extra="forbid"`, a SemVer-shaped `version` (`^\d+\.\d+\.\d+$`) and
-`ArtifactKind` covering all nine kinds above. The assertions live in
+`ArtifactKind` covering the six kinds above, plus MODEL, DOCUMENT and WORKFLOW
+in the code enum. The assertions live in
 `tests/test_artifact.py::test_artifact_supports_required_kinds`,
 `tests/test_artifact.py::test_artifact_rejects_invalid_semver` and
 `tests/test_artifact.py::test_specification_default_is_not_shared`.
+
+Behavior (B in §2.1's `A=(I,K,S,D,B,V,E)`) is not a separate field in Week 1.
+The lab's artifact sketch shows `behavior` as a sibling of `specification`; the
+implementation does not add that field, so behavior contracts are carried inside
+`specification` until specialized schemas arrive. Pinned by
+`tests/test_artifact.py::test_behavior_contracts_live_in_specification`.
 
 Artifact-to-Evidence linkage is deliberately *not* implemented yet: the
 Evidence model points at a subject id, and a dedicated evidence graph arrives
