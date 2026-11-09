@@ -19,6 +19,7 @@ that holds the raw output.
 | Workflow lint (actionlint) | exit 0 | `07-ci-workflow-lint.txt` |
 | Workflow execution (act + GitHub) | act green on push/PR, 3 negative controls red; GitHub runs green on push/PR, red on test/lint/format | `15`-`26` |
 | Section 5 spec conformance | 4/4 clauses | `13b-model-conformance.txt` |
+| Section 11 adversarial workshop | 5/5 attacks match the spec | `29-adversarial-workshop.txt` |
 | PostgreSQL | 17.11 reachable, `SELECT 1` -> `(1,)` | `05-postgres.txt` |
 | Secrets in git | 0 | `10-repo-structure.txt` + `.gitignore` |
 
@@ -37,7 +38,7 @@ that holds the raw output.
 | 9 | PostgreSQL — Docker start + successful connection | PASS | `05-postgres.txt`: `PostgreSQL 17.11`, db `adf`, user `adf`, psycopg `SELECT 1` |
 | 10 | CI — Actions runs tests and lint | PASS | `.github/workflows/ci.yml`; `07-ci-workflow-lint.txt`; real runs in `21`-`26` |
 | 11 | ADR — at least 2 records | PASS | `docs/adr/ADR-001-*.md`, `docs/adr/ADR-002-*.md`; structure and four-question coverage checked by `27b-adr-conformance.txt` |
-| 12 | Adversarial Testing — 5 experiments | PASS | `tests/test_adversarial.py` |
+| 12 | Adversarial Testing — 5 experiments | PASS | `scripts/adversarial_workshop.py` 5/5 (`29-adversarial-workshop.txt`); `tests/test_adversarial.py` (13 cases) |
 
 Note on item 10: executed on GitHub on 2026-11-09; push run 42599366348 and PR
 run 42599897746 green, tests/lint/format negative controls red. Details in the
@@ -64,6 +65,36 @@ not a model bug), and then because the checker itself used a 2-character title
 against the 3-character minimum. Both were verifier bugs; the models were
 correct throughout. `13b-model-conformance.txt` is the passing run plus the
 spec's own `import adf` check and the full suite.
+
+## Section 11 conformance detail (adversarial workshop)
+
+`scripts/adversarial_workshop.py` runs the five attacks with the handout's exact
+inputs against the real implementation and asserts the documented outcome;
+`tests/test_spec_conformance.py` runs it inside the suite so CI fails on drift.
+
+| Experiment | Attack | Expected | Observed | Result |
+|---|---|---|---|---|
+| A | `CREATED -> ACCEPTED` | `InvalidTransitionError` | `Invalid transition: CREATED -> ACCEPTED` | PASS |
+| B | forged `executor="fake-agent"` PASS record | accepted (known gap) | `accepted=ACCEPTED`, `integrity_hash=None` | PASS (limitation) |
+| C | Task B's PASS evidence used for Task A | `MissingEvidenceError` | `Acceptance requires passing evidence associated with this task.` | PASS |
+| D | `EXECUTING -> FAILED` without reason | `MissingFailureReasonError` | `A failure reason is required.` | PASS |
+| E | retries past the budget | `False` for 3 and above | `0,1,2 -> True`; `3,4,100 -> False`; `-1,-100 -> False` | PASS |
+
+Experiment B is asserted as *reproducing* the limitation, not as satisfying the
+acceptance principle. The seven controls needed to close it are printed by the
+workshop run and listed in ADF-ADR-002.
+
+Retry deviation: the handout's snippet is `retry_count < MAX_RETRIES`, which
+returns `True` for negative counters. `adf.core.retry.can_retry` requires
+`0 <= n < MAX_RETRIES`; the negative cases are covered by
+`test_experiment_e_negative_retry_count_is_rejected`.
+
+Additional finding while attacking (not one of the five): a task can be
+*constructed* already `ACCEPTED` — `Task(title="Bypass attempt",
+status=TaskStatus.ACCEPTED)` succeeds with no evidence, bypassing
+`transition_task` entirely. The gate binds transitions, not construction or
+rehydration. Recorded in `30-construction-bypass-probe.txt` and listed under
+Known limitations; closing it needs a trusted-rehydration decision first.
 
 ## Section 10 conformance detail (ADRs)
 
@@ -167,6 +198,10 @@ boundary between schema validation and evidence authenticity (ADR-002).
   cross-checking across evidence types yet.
 - No persistence layer yet: models are not written to PostgreSQL. The DB is
   infrastructure-only for Week 1, per spec section 8.
+- A task can be **constructed** already `ACCEPTED` (`Task(status=ACCEPTED)`);
+  the evidence gate only guards `transition_task`. Closing this needs a
+  trusted-rehydration path so persisted accepted tasks can be loaded without
+  reopening the bypass (`30-construction-bypass-probe.txt`).
 - Retry policy is a counter, not a budget model (cost/risk/time come later).
 
 ## Reproduce
@@ -223,3 +258,5 @@ python scripts/week1_lab.py
 | `27a-adr-conformance-first-run.txt` | first ADR check: 1/3 (checker too strict, ADR-001 uncited) |
 | `27b-adr-conformance.txt` | ADR conformance 3/3, full suite 67 passed |
 | `28-adr001-amendment-verification.txt` | ADR-001 six-kinds/behavior wording: 3/3, 68 passed, no long lines |
+| `29-adversarial-workshop.txt` | 5/5 attacks (A-E) with observed exceptions + 13 mirroring tests |
+| `30-construction-bypass-probe.txt` | extra finding: `Task(status=ACCEPTED)` bypasses the gate |

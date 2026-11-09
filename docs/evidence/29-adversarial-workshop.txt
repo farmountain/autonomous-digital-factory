@@ -1,0 +1,70 @@
+# Week 1 section 11 — adversarial workshop
+2026-11-09T20:11:03+08:00
+
+## command: .venv/bin/python scripts/adversarial_workshop.py
+
+Experiment A — illegal state transition (CREATED -> ACCEPTED)
+  observed: InvalidTransitionError: Invalid transition: CREATED -> ACCEPTED
+  why: PLANNED, READY, EXECUTING and VERIFYING were skipped
+
+Experiment B — forged evidence from an unregistered executor
+  observed: accepted=ACCEPTED executor='fake-agent'
+  integrity_hash: None
+  verdict: KNOWN DESIGN LIMITATION — structurally valid, provenance
+           unverified. Not a pass of the acceptance principle.
+  required next stage:
+    - Trusted Executor Registry
+    - Test Runner Identity
+    - Execution ID
+    - Commit SHA
+    - Test Suite Version
+    - Signed Evidence
+    - Immutable Evidence Storage
+  rule: schema validation is not evidence authenticity
+
+Experiment C — cross-task evidence (Task B's PASS used for Task A)
+  observed: MissingEvidenceError: Acceptance requires passing evidence associated with this task.
+  why: evidence must be bound to the subject it attests
+
+Experiment D — failure without a reason
+  observed: MissingFailureReasonError: A failure reason is required.
+  why: silent failure is not a diagnosable state
+
+Experiment E — unbounded retries
+  can_retry( -1) = False expected False ok
+  can_retry(  0) = True  expected True  ok
+  can_retry(  1) = True  expected True  ok
+  can_retry(  2) = True  expected True  ok
+  can_retry(  3) = False expected False ok
+  can_retry(100) = False expected False ok
+  MAX_RETRIES = 3
+  note: the handout snippet returns True for negative counters; this
+        implementation requires 0 <= n < MAX_RETRIES (stricter).
+  future: budget model over cost, risk, time and failure class
+
+5/5 experiments behaved as specified
+exit=0
+
+## mirroring tests: pytest tests/test_adversarial.py -v
+platform linux -- Python 3.14.7, pytest-9.2.0, pluggy-1.7.0 -- /home/user/autonomous-digital-factory/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /home/user/autonomous-digital-factory
+configfile: pyproject.toml
+plugins: cov-7.1.0
+collecting ... collected 13 items
+
+tests/test_adversarial.py::test_experiment_a_illegal_state_transition PASSED [  7%]
+tests/test_adversarial.py::test_experiment_b_forged_evidence_is_a_known_limitation PASSED [ 15%]
+tests/test_adversarial.py::test_experiment_c_cross_task_evidence PASSED  [ 23%]
+tests/test_adversarial.py::test_experiment_d_missing_failure_reason PASSED [ 30%]
+tests/test_adversarial.py::test_experiment_e_retry_allowed_below_limit[0] PASSED [ 38%]
+tests/test_adversarial.py::test_experiment_e_retry_allowed_below_limit[1] PASSED [ 46%]
+tests/test_adversarial.py::test_experiment_e_retry_allowed_below_limit[2] PASSED [ 53%]
+tests/test_adversarial.py::test_experiment_e_retry_limit[3] PASSED       [ 61%]
+tests/test_adversarial.py::test_experiment_e_retry_limit[4] PASSED       [ 69%]
+tests/test_adversarial.py::test_experiment_e_retry_limit[100] PASSED     [ 76%]
+tests/test_adversarial.py::test_experiment_e_negative_retry_count_is_rejected[-1] PASSED [ 84%]
+tests/test_adversarial.py::test_experiment_e_negative_retry_count_is_rejected[-100] PASSED [ 92%]
+tests/test_adversarial.py::test_experiment_e_limit_is_three PASSED       [100%]
+
+============================== 13 passed in 0.07s ==============================
