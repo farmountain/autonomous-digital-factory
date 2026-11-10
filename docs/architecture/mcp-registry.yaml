@@ -1,0 +1,50 @@
+# ADF MCP permission registry (Week 3 section 9.2).
+# This registry records intent. It does not itself configure or restrict a
+# server; enforcement must live in the server identity, permissions and
+# approval workflow.
+mcp_servers:
+  github:
+    purpose: Repository and pull request management
+    trust_level: L1
+    allowed_capabilities:
+      - repository_read
+      - issue_read
+      - pull_request_read
+    denied_capabilities:
+      - repository_delete
+      - branch_force_push
+      - workflow_dispatch
+      - release_publish
+    approval_required:
+      - pull_request_create
+      - issue_create
+
+  filesystem:
+    purpose: Workspace file operations
+    trust_level: L1
+    allowed_scope:
+      - ./src
+      - ./tests
+      - ./docs
+    denied_scope:
+      - ./.env
+      - ./secrets
+      - ./infra/production
+
+  adf-readonly:
+    purpose: Read ADF task, plan, artifact, evidence and execution state
+    trust_level: L0
+    allowed_capabilities:
+      - adf_get_task
+      - adf_get_plan
+      - adf_get_artifact
+      - adf_get_evidence
+      - adf_get_execution_status
+    denied_capabilities:
+      - any_write
+      - any_deploy
+
+  production:
+    purpose: Production infrastructure
+    trust_level: L3
+    enabled: false

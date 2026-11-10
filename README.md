@@ -34,6 +34,10 @@ python scripts/db_smoke_test.py
 src/adf/models/    Task, Artifact, Evidence (frozen Pydantic models)
 src/adf/core/      Finite state machine + acceptance gate
 src/adf/planning/  DAG, CPM, requirements, objectives, assumptions, plans
+src/adf/harness/   Evidence collection, execution state, failure recovery
+src/adf/mcp/       Read-only MCP server (5 tools, no write path)
+.claude/           Rules, skills, subagents and hook settings
+docker/, compose   Least-privilege verifier sandbox
 examples/          Expense Management capstone (12-task DAG, 10 criteria)
 tests/             Unit + adversarial tests
 docs/adr/          Architecture Decision Records

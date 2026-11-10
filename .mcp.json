@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "adf-readonly": {
+      "type": "stdio",
+      "command": "python",
+      "args": ["-m", "adf.mcp.readonly_server"],
+      "env": {
+        "ADF_MODE": "READ_ONLY",
+        "ADF_STATE_FILE": "evidence/state.json"
+      }
+    }
+  }
+}

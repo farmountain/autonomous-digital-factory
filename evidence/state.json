@@ -1,0 +1,67 @@
+{
+  "tasks": {
+    "ADF-W3-001": {
+      "id": "ADF-W3-001",
+      "title": "Implement Evidence Collection",
+      "status": "VERIFIED"
+    }
+  },
+  "plans": {
+    "PLAN-EXPENSE-001": {
+      "id": "PLAN-EXPENSE-001",
+      "goal": "Build an enterprise Expense Management System"
+    }
+  },
+  "artifacts": {},
+  "executions": {
+    "demo-execution": {
+      "execution_id": "demo-execution",
+      "task_id": "ADF-W3-001",
+      "status": "VERIFIED",
+      "evidence_ids": [
+        "3922612c-b3a8-459e-9c98-ca3aad808ef4",
+        "9e999117-d470-41b6-b412-ae6cce42c6af"
+      ]
+    }
+  },
+  "evidence": [
+    {
+      "evidence_id": "3922612c-b3a8-459e-9c98-ca3aad808ef4",
+      "task_id": "ADF-W3-001",
+      "criterion_id": "AC-W3-002",
+      "evidence_type": "TEST",
+      "command": [
+        "python",
+        "-m",
+        "pytest",
+        "tests/test_harness_evidence.py",
+        "-q"
+      ],
+      "exit_code": 0,
+      "status": "PASSED",
+      "stdout": "...........                                                              [100%]\n11 passed in 0.64s\n",
+      "stderr": "",
+      "timestamp": "2026-11-10T12:24:20.942748+00:00",
+      "artifact_ref": null,
+      "verifier": "adf-verifier"
+    },
+    {
+      "evidence_id": "9e999117-d470-41b6-b412-ae6cce42c6af",
+      "task_id": "ADF-W3-001",
+      "criterion_id": "AC-W3-003",
+      "evidence_type": "TEST",
+      "command": [
+        "python",
+        "-c",
+        "raise SystemExit(2)"
+      ],
+      "exit_code": 2,
+      "status": "FAILED",
+      "stdout": "",
+      "stderr": "",
+      "timestamp": "2026-11-10T12:24:21.057963+00:00",
+      "artifact_ref": null,
+      "verifier": "adf-verifier"
+    }
+  ]
+}
