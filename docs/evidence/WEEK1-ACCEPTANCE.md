@@ -20,6 +20,7 @@ that holds the raw output.
 | Workflow execution (act + GitHub) | act green on push/PR, 3 negative controls red; GitHub runs green on push/PR, red on test/lint/format | `15`-`26` |
 | Section 5 spec conformance | 4/4 clauses | `13b-model-conformance.txt` |
 | Section 11 adversarial workshop | 5/5 attacks match the spec | `29-adversarial-workshop.txt` |
+| INV-004 at the model boundary | constructed ACCEPTED rejected; rehydrate path | `31-inv004-construction-guard.txt` |
 | PostgreSQL | 17.11 reachable, `SELECT 1` -> `(1,)` | `05-postgres.txt` |
 | Secrets in git | 0 | `10-repo-structure.txt` + `.gitignore` |
 
@@ -89,12 +90,13 @@ returns `True` for negative counters. `adf.core.retry.can_retry` requires
 `0 <= n < MAX_RETRIES`; the negative cases are covered by
 `test_experiment_e_negative_retry_count_is_rejected`.
 
-Additional finding while attacking (not one of the five): a task can be
-*constructed* already `ACCEPTED` — `Task(title="Bypass attempt",
-status=TaskStatus.ACCEPTED)` succeeds with no evidence, bypassing
-`transition_task` entirely. The gate binds transitions, not construction or
-rehydration. Recorded in `30-construction-bypass-probe.txt` and listed under
-Known limitations; closing it needs a trusted-rehydration decision first.
+Additional finding while attacking (not one of the five), now closed: a task
+could be *constructed* already `ACCEPTED` — `Task(status=TaskStatus.ACCEPTED)`
+succeeded with no evidence, bypassing `transition_task`. Recorded in
+`30-construction-bypass-probe.txt`, then fixed: a `model_validator` rejects
+constructed `ACCEPTED`, `Task.rehydrate()` loads persisted rows through a
+trusted path, and `31-inv004-construction-guard.txt` shows blocked construction,
+blocked dump-then-revalidate, and a successful rehydrate.
 
 ## Section 10 conformance detail (ADRs)
 
@@ -198,10 +200,11 @@ boundary between schema validation and evidence authenticity (ADR-002).
   cross-checking across evidence types yet.
 - No persistence layer yet: models are not written to PostgreSQL. The DB is
   infrastructure-only for Week 1, per spec section 8.
-- A task can be **constructed** already `ACCEPTED` (`Task(status=ACCEPTED)`);
-  the evidence gate only guards `transition_task`. Closing this needs a
-  trusted-rehydration path so persisted accepted tasks can be loaded without
-  reopening the bypass (`30-construction-bypass-probe.txt`).
+- ~~A task can be constructed already ACCEPTED~~ — **closed**: `Task` now
+  rejects construction in `ACCEPTED` and persisted rows load only through
+  `Task.rehydrate()` (`31-inv004-construction-guard.txt`). Residual: rehydrate
+  is a trusted path, so a forged row still loads — that is the provenance
+  gap, not a schema gap.
 - Retry policy is a counter, not a budget model (cost/risk/time come later).
 
 ## Reproduce
@@ -259,4 +262,5 @@ python scripts/week1_lab.py
 | `27b-adr-conformance.txt` | ADR conformance 3/3, full suite 67 passed |
 | `28-adr001-amendment-verification.txt` | ADR-001 six-kinds/behavior wording: 3/3, 68 passed, no long lines |
 | `29-adversarial-workshop.txt` | 5/5 attacks (A-E) with observed exceptions + 13 mirroring tests |
-| `30-construction-bypass-probe.txt` | extra finding: `Task(status=ACCEPTED)` bypasses the gate |
+| `30-construction-bypass-probe.txt` | pre-fix finding: `Task(status=ACCEPTED)` bypassed the gate |
+| `31-inv004-construction-guard.txt` | post-fix: construction blocked, revalidate blocked, rehydrate works |

@@ -1,6 +1,6 @@
 {
   "task": {
-    "id": "185a00b0-c06b-4bce-8b76-ce4f1f0ca1bf",
+    "id": "216f09be-0e6f-45ea-930f-75172d54e6b5",
     "title": "Build Expense Management API",
     "description": "Build an API for employee expense submissions.",
     "status": "ACCEPTED",
@@ -12,17 +12,17 @@
       "All operations are auditable"
     ],
     "dependency_ids": [],
-    "created_at": "2026-11-09T07:51:15.336134Z",
-    "updated_at": "2026-11-09T07:51:15.336253Z"
+    "created_at": "2026-11-10T01:20:54.244679Z",
+    "updated_at": "2026-11-10T01:20:54.244792Z"
   },
   "evidence": {
-    "id": "597175c8-bd70-4f91-b8ab-d59522311faa",
-    "subject_id": "185a00b0-c06b-4bce-8b76-ce4f1f0ca1bf",
+    "id": "c1b0cdbe-315e-4d66-84ae-7521737d3f9d",
+    "subject_id": "216f09be-0e6f-45ea-930f-75172d54e6b5",
     "evidence_type": "UNIT_TEST",
     "result": "PASS",
     "executor": "adf-test-runner",
     "report_uri": null,
-    "integrity_hash": "161cf32b398605f7b0d03606ac33122e2117e8cbb0fa6bcfd4de1cc99dfc09f7",
-    "observed_at": "2026-11-09T07:51:15.336247Z"
+    "integrity_hash": "c23faa367a920910ed979192681b919db14acec2b511b59fadf40b33b4c382f3",
+    "observed_at": "2026-11-10T01:20:54.244787Z"
   }
 }

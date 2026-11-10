@@ -1,0 +1,19 @@
+# Closing the construction bypass (INV-004 at the model boundary)
+2026-11-10T09:21:10+08:00
+
+1. direct construction ACCEPTED (the original bypass)
+   blocked: Value error, A Task cannot be constructed directly in ACCEPTED state; accept it through transition_task or load a persisted row with Task.rehydrate().
+
+2. dump-then-revalidate an accepted task
+   transition_task reached: ACCEPTED
+   blocked: model_validate of an ACCEPTED dump
+
+3. rehydrate the persisted row (trusted path)
+   restored: ACCEPTED | equal to original: True
+
+4. intermediate states still constructible (spec tests rely on this)
+   VERIFYING
+
+## suite
+.......                                                                  [100%]
+79 passed in 0.39s

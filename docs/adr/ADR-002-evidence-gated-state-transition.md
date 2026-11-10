@@ -39,6 +39,11 @@ signed, re-executed evidence later without changing the gate's contract.
    `subject_id == task.id` and whose `result == PASS`.
 5. `EXECUTING|VERIFYING -> FAILED` requires a non-blank failure reason.
 6. Retries are bounded: `can_retry()` admits only counters in `[0, 3)`.
+7. `Task` rejects construction in `ACCEPTED` (`model_validator`), closing the
+   path where `Task(status=ACCEPTED)` fabricated acceptance without evidence.
+   Persisted rows load only through `Task.rehydrate()`, which re-validates every
+   field but is a *trusted* path: a forged row still loads. That residual is the
+   provenance work below, not something a schema guard can settle.
 
 ## Why the agent's own claim is not Evidence
 
@@ -99,6 +104,8 @@ Each rule in this ADR is enforced by executable checks, not by the prose above:
 | Rule | Enforced by |
 |---|---|
 | Task state is not writable | `tests/test_task.py::test_task_cannot_be_mutated` |
+| ACCEPTED is not constructible | `tests/test_task.py::test_constructed_accepted_task_is_rejected`, `::test_acceptance_bypass_via_revalidation_is_rejected` |
+| Persisted accepted rows still load | `tests/test_task.py::test_accepted_task_rehydrates_from_persisted_json`, `::test_rehydrate_rejects_short_title` |
 | Closed transition whitelist (11 edges) | `tests/test_state_machine.py::test_transition_table_matches_documented_flow`, `::test_unknown_target_state_is_rejected` |
 | `ACCEPTED` requires passing, subject-bound evidence | `tests/test_state_machine.py::test_verifying_without_evidence_is_rejected`, `::test_acceptance_rejects_wrong_subject_evidence`, `::test_acceptance_rejects_failing_evidence` |
 | `FAILED` requires a non-blank reason | `tests/test_state_machine.py::test_failure_requires_reason`, `::test_failure_rejects_blank_reason` |
