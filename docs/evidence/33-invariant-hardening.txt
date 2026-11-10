@@ -1,0 +1,84 @@
+33 — Invariant hardening: typed transition targets
+Run date: 2026-11-10
+Host: WSL2 / Linux 6.6.87.2-microsoft-standard-WSL2, Python 3.14.7
+Command root: /home/user/autonomous-digital-factory
+
+Finding
+-------
+`transition_task(task, "PLANNED")` was accepted at runtime even though the
+signature declares `target: TaskStatus`. StrEnum members compare equal to
+their string values, so the value passed the ALLOWED_TRANSITIONS lookup, and
+`Task.model_copy(update=...)` (which does not run validators) stored the raw
+string in `Task.status`.
+
+Pre-fix probe:
+  transition_task(Task(title="Probe one"), "PLANNED")
+  -> status="PLANNED" type=str is TaskStatus.PLANNED=False
+
+This violated the explicit contract that a Task's status is a TaskStatus.
+The evidence and failure-reason gates still fired, because equality with the
+enum value held, but the returned model was type-corrupt.
+
+Fix
+---
+src/adf/core/state_machine.py: normalise `target` through `TaskStatus(target)`
+before the whitelist lookup. TypeError/ValueError becomes
+InvalidTransitionError("Unknown target state: ...").
+
+Post-fix probe:
+  string target: status=<TaskStatus.PLANNED: 'PLANNED'> type=TaskStatus is_enum=True
+  string ACCEPTED without evidence: MissingEvidenceError: Acceptance requires
+    passing evidence associated with this task.
+  unknown string target: InvalidTransitionError: Unknown target state:
+    'NOT_A_STATUS'
+
+Tests added (tests/test_state_machine.py)
+-----------------------------------------
+- test_string_target_is_normalized_to_task_status
+- test_unknown_string_target_is_rejected
+- test_untyped_target_is_rejected
+- test_accepted_is_terminal_at_runtime
+- test_acceptance_without_evidence_argument_is_rejected
+- test_string_target_cannot_bypass_evidence_gate
+- test_acceptance_with_string_target_returns_task_status
+
+Quality gates (executed)
+------------------------
+$ .venv/bin/ruff check .
+All checks passed!
+
+$ .venv/bin/ruff format --check .
+26 files already formatted
+
+$ .venv/bin/python -m pytest --cov=adf --cov-branch --cov-report=term-missing
+collected 86 items
+tests/test_adversarial.py .............                                  [ 15%]
+tests/test_artifact.py ..................                                [ 36%]
+tests/test_evidence.py ........                                          [ 45%]
+tests/test_spec_conformance.py ...                                       [ 48%]
+tests/test_state_machine.py .........................                    [ 77%]
+tests/test_task.py ...................                                   [100%]
+TOTAL 126 stmts, 0 miss, 14 branches, 0 partial, 100.00%
+Required test coverage of 90.0% reached.
+86 passed in 0.56s
+
+$ .venv/bin/python scripts/verify_models.py
+4/4 clauses conform (exit 0)
+
+$ .venv/bin/python scripts/verify_adrs.py
+3/3 clauses conform (exit 0)
+
+$ .venv/bin/python scripts/adversarial_workshop.py
+5/5 experiments behaved as specified (exit 0)
+
+Remaining gaps (not changed; would be new business rules or out of scope)
+------------------------------------------------------------------------
+- Evidence.executor accepts a whitespace-only string ("   "); min_length=1
+  is the only spec constraint. No new rule was added.
+- Explicit created_at/updated_at/observed_at values may be timezone-naive;
+  only the defaults are UTC-aware and covered by section 5 conformance.
+- Task.model_copy(update={"status": "ACCEPTED"}) still bypasses the
+  construction guard; documented Week 1 limitation.
+- transition_task validates failure_reason but Task has no field to persist
+  it; adding one would break the section 5.2 field contract.
+- Evidence authenticity remains unverified (ADR-002, experiment B).

@@ -76,6 +76,31 @@ def test_unknown_target_state_is_rejected():
         transition_task(task, TaskStatus.READY)
 
 
+def test_string_target_is_normalized_to_task_status():
+
+    task = Task(title="Create expense API")
+
+    planned = transition_task(task, "PLANNED")
+
+    assert planned.status is TaskStatus.PLANNED
+
+
+def test_unknown_string_target_is_rejected():
+
+    task = Task(title="Create expense API")
+
+    with pytest.raises(InvalidTransitionError, match="Unknown target state"):
+        transition_task(task, "NOT_A_STATUS")
+
+
+def test_untyped_target_is_rejected():
+
+    task = Task(title="Create expense API")
+
+    with pytest.raises(InvalidTransitionError, match="Unknown target state"):
+        transition_task(task, 42)
+
+
 def test_cancelled_is_terminal():
 
     task = Task(title="Create expense API")
@@ -87,6 +112,15 @@ def test_cancelled_is_terminal():
             continue
         with pytest.raises(InvalidTransitionError):
             transition_task(cancelled, target)
+
+
+def test_accepted_is_terminal_at_runtime():
+
+    accepted = Task.rehydrate({"title": "Create expense API", "status": "ACCEPTED"})
+
+    for target in TaskStatus:
+        with pytest.raises(InvalidTransitionError):
+            transition_task(accepted, target)
 
 
 def test_acceptance_requires_evidence():
@@ -115,6 +149,31 @@ def test_verifying_without_evidence_is_rejected():
             TaskStatus.ACCEPTED,
             evidence=[],
         )
+
+
+def test_acceptance_without_evidence_argument_is_rejected():
+
+    task = Task(title="Create expense API", status=TaskStatus.VERIFYING)
+
+    with pytest.raises(MissingEvidenceError):
+        transition_task(task, TaskStatus.ACCEPTED)
+
+
+def test_string_target_cannot_bypass_evidence_gate():
+
+    task = Task(title="Create expense API", status=TaskStatus.VERIFYING)
+
+    with pytest.raises(MissingEvidenceError):
+        transition_task(task, "ACCEPTED")
+
+
+def test_acceptance_with_string_target_returns_task_status():
+
+    task = Task(title="Create expense API", status=TaskStatus.VERIFYING)
+
+    accepted = transition_task(task, "ACCEPTED", evidence=[build_evidence(task.id)])
+
+    assert accepted.status is TaskStatus.ACCEPTED
 
 
 def test_acceptance_with_passing_evidence():

@@ -45,6 +45,16 @@ def transition_task(
     failure_reason: str | None = None,
 ) -> Task:
 
+    # StrEnum members compare equal to their string values, so an untyped
+    # caller can pass "PLANNED" and still satisfy the whitelist lookup.
+    # model_copy() does not validate, so without this coercion the returned
+    # Task would carry a plain str in status. Normalise first: the returned
+    # Task must always hold a TaskStatus member.
+    try:
+        target = TaskStatus(target)
+    except (TypeError, ValueError) as exc:
+        raise InvalidTransitionError(f"Unknown target state: {target!r}") from exc
+
     transition = Transition(
         source=task.status,
         target=target,
