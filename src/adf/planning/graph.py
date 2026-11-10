@@ -9,8 +9,13 @@ class DependencyCycleError(Exception):
     pass
 
 
-class UnknownDependencyError(Exception):
-    pass
+class UnknownDependencyError(ValueError):
+    """A dependency names a task that is not part of the plan.
+
+    Subclasses ValueError so callers following the handout's snippet
+    (`raise ValueError(...)`) catch it with `except ValueError`, while callers
+    that care about the specific failure can catch this type.
+    """
 
 
 def validate_dag(tasks: dict[str, list[str]]) -> nx.DiGraph:
@@ -21,17 +26,20 @@ def validate_dag(tasks: dict[str, list[str]]) -> nx.DiGraph:
     "already completed" if it was never defined.
     """
 
-    unknown = sorted(
-        f"{task_id} -> {dependency}"
+    task_ids = set(tasks)
+
+    unknown = {
+        task_id: sorted(set(dependencies) - task_ids)
         for task_id, dependencies in tasks.items()
-        for dependency in dependencies
-        if dependency not in tasks
-    )
+    }
+    unknown = {task_id: missing for task_id, missing in unknown.items() if missing}
 
     if unknown:
-        raise UnknownDependencyError(
-            "Dependencies must reference defined tasks: " + ", ".join(unknown)
+        detail = "; ".join(
+            f"{task_id} has unknown dependencies: {missing}"
+            for task_id, missing in sorted(unknown.items())
         )
+        raise UnknownDependencyError(detail)
 
     graph = nx.DiGraph()
 

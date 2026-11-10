@@ -62,11 +62,27 @@ def test_ready_tasks():
 
 
 def test_unknown_dependency_is_rejected():
-    """A dependency id that is not a task in the plan must not be invented."""
+    """A dependency id that is not a task in the plan must not be invented.
+
+    The handout's snippet raises ValueError; the dedicated error is a ValueError
+    subclass so both `except ValueError` and `except UnknownDependencyError` work.
+    """
 
     tasks = {"T1": ["GHOST"]}
 
-    with pytest.raises(UnknownDependencyError):
+    with pytest.raises(UnknownDependencyError) as excinfo:
+        validate_dag(tasks)
+
+    assert isinstance(excinfo.value, ValueError)
+    assert "T1 has unknown dependencies" in str(excinfo.value)
+    assert "GHOST" in str(excinfo.value)
+
+
+def test_unknown_dependencies_are_listed_per_task():
+
+    tasks = {"T1": ["GHOST"], "T2": ["PHANTOM", "T1"]}
+
+    with pytest.raises(ValueError, match="T2 has unknown dependencies"):
         validate_dag(tasks)
 
 

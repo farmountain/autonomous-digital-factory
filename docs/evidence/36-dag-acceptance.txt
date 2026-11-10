@@ -1,0 +1,26 @@
+# DAG acceptance criteria — live check
+2026-11-10T17:05:31+08:00
+
+1. cycle detection
+   DependencyCycleError: Task dependency graph contains a cycle.
+
+2. topological order
+   order: ['T1', 'T2', 'T3', 'T4']
+
+3. ready = dependencies completed
+   completed={T1} -> ['T2', 'T3']
+   completed={}   -> ['T1']
+
+4. every dependency must be a defined task
+   UnknownDependencyError (ValueError subclass: True )
+   T1 has unknown dependencies: ['GHOST']; T2 has unknown dependencies: ['PHANTOM']
+
+5. unknown ids never count as completed
+   completed={GHOST} -> ['T1']
+
+6. handout snippet compatibility: except ValueError catches it
+   caught as ValueError: T1 has unknown dependencies: ['NOPE']
+
+## suite
+..........................                                               [100%]
+98 passed in 0.48s
