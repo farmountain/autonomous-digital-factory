@@ -1,0 +1,36 @@
+# DAG engine — implementation evidence
+2026-11-10T16:54:09+08:00
+
+## why `pip: command not found`
+Fedora ships no bare pip/pip3 shim on PATH, and the shell was not inside the venv.
+The project venv has pip; use it explicitly:
+-rwxr-xr-x 1 user user 205 Nov 9 15:43 .venv/bin/pip
+.venv/bin/python -m pip --version -> pip 26.3 from /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/pip (python 3.14)
+
+## dependency
+14:    "networkx>=3.3,<4",
+resolved: 3.7
+
+## acceptance -> test mapping
+  cycle detection                tests/test_planning_graph.py::test_cycle_is_rejected, ::test_self_dependency_is_a_cycle
+  topological order              ::test_valid_dag
+  ready = deps completed         ::test_ready_tasks, ::test_nothing_is_ready_when_all_tasks_are_completed
+  deps must be defined tasks     ::test_unknown_dependency_is_rejected
+  unknown ids never "completed"  ::test_completed_ids_outside_the_graph_do_not_unlock_anything
+
+## the extra check the handout asks for (before building the graph)
+    unknown = sorted(
+        f"{task_id} -> {dependency}"
+        for task_id, dependencies in tasks.items()
+        for dependency in dependencies
+        if dependency not in tasks
+    )
+
+    if unknown:
+
+## run
+...........                                                              [100%]
+11 passed in 0.08s
+TOTAL                             170      0     34      0   100%
+Required test coverage of 90.0% reached. Total coverage: 100.00%
+97 passed in 0.50s

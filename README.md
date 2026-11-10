@@ -33,6 +33,7 @@ python scripts/db_smoke_test.py
 ```
 src/adf/models/    Task, Artifact, Evidence (frozen Pydantic models)
 src/adf/core/      Finite state machine + acceptance gate
+src/adf/planning/  Dependency DAG validation, topological order, ready set, waves
 tests/             Unit + adversarial tests
 docs/adr/          Architecture Decision Records
 docs/evidence/     Week 1 execution evidence
