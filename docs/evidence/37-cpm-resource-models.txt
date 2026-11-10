@@ -1,0 +1,17 @@
+# Week 2 §4-5 — CPM and resource models (gap closure)
+2026-11-10T17:09:16+08:00
+
+## why this file exists
+graph.py was implemented on first request (commit 175f790). scheduler.py was NOT
+implemented per the page: section 4 defines it as calculate_critical_path, but the
+pasted excerpt ended at the DAG engine, so it shipped with execution_layers only.
+
+critical path: ['A', 'C', 'E', 'F'] | minimum project duration: 10
+waves: [['A'], ['B', 'C'], ['D', 'E'], ['F']]
+TaskPlan: T4 4.0 {'developer': 1, 'container': 1}
+can_allocate(dev=1,cont=1): True
+can_allocate(dev=2):        False
+
+## suite
+..........................................                               [100%]
+114 passed in 0.46s
