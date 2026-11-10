@@ -11,15 +11,16 @@ that holds the raw output.
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Tests | 66 passed, 0 failed | `03-quality-gates.txt`, `09-ci-local-simulation-after-fix.txt`, `13b-model-conformance.txt` |
-| Statement coverage | 100% (103/103) | `03-quality-gates.txt` |
-| Branch coverage | 100% (10/10) | `03-quality-gates.txt` |
+| Tests | 79 passed, 0 failed | `32-final-acceptance.txt` (latest); earlier runs in `03`, `09`, `13b` |
+| Statement coverage | 100% (122/122) | `32-final-acceptance.txt` |
+| Branch coverage | 100% (14/14) | `32-final-acceptance.txt` |
 | Ruff lint | clean | `09-ci-local-simulation-after-fix.txt` |
 | Ruff format | 22 files clean | `13b-model-conformance.txt` |
 | Workflow lint (actionlint) | exit 0 | `07-ci-workflow-lint.txt` |
 | Workflow execution (act + GitHub) | act green on push/PR, 3 negative controls red; GitHub runs green on push/PR, red on test/lint/format | `15`-`26` |
 | Section 5 spec conformance | 4/4 clauses | `13b-model-conformance.txt` |
 | Section 11 adversarial workshop | 5/5 attacks match the spec | `29-adversarial-workshop.txt` |
+| Section 13 acceptance validator | 15/15 mandatory items | `32-final-acceptance.txt` |
 | INV-004 at the model boundary | constructed ACCEPTED rejected; rehydrate path | `31-inv004-construction-guard.txt` |
 | PostgreSQL | 17.11 reachable, `SELECT 1` -> `(1,)` | `05-postgres.txt` |
 | Secrets in git | 0 | `10-repo-structure.txt` + `.gitignore` |
@@ -66,6 +67,29 @@ not a model bug), and then because the checker itself used a 2-character title
 against the 3-character minimum. Both were verifier bugs; the models were
 correct throughout. `13b-model-conformance.txt` is the passing run plus the
 spec's own `import adf` check and the full suite.
+
+## Section 12 final lab
+
+The handout's snippet runs byte-for-byte as printed (`cache/scratch/spec_final_lab.py`):
+
+```
+Initial: CREATED
+Final: ACCEPTED
+Task ID: 1698c405-...
+Evidence ID: 3384cce9-...
+```
+
+Output is in `32-final-acceptance.txt`. As the lab states, this proves the
+state-machine integration only — it does not prove an Expense API exists.
+The evidence is simulated (`executor="adf-test-runner"`, no report, no hash).
+
+## Section 13 acceptance validator
+
+`scripts/week1_acceptance.py` runs the 12 checklist items plus the metrics
+table against live systems and prints one PASS/FAIL line each. Last run:
+15/15 passed, 0 skipped (`32-final-acceptance.txt`). It is intentionally not
+part of the pytest suite: it queries PostgreSQL and the GitHub API, which CI
+does not provide, and it must not report on the run that contains itself.
 
 ## Section 11 conformance detail (adversarial workshop)
 
@@ -218,6 +242,8 @@ ruff check . && ruff format --check .
 pytest --cov=adf --cov-branch --cov-report=term-missing
 python scripts/verify_models.py
 python scripts/verify_adrs.py
+python scripts/adversarial_workshop.py
+set -a; source .env; set +a; python scripts/week1_acceptance.py
 
 docker compose up -d
 set -a; source .env; set +a
@@ -264,3 +290,4 @@ python scripts/week1_lab.py
 | `29-adversarial-workshop.txt` | 5/5 attacks (A-E) with observed exceptions + 13 mirroring tests |
 | `30-construction-bypass-probe.txt` | pre-fix finding: `Task(status=ACCEPTED)` bypassed the gate |
 | `31-inv004-construction-guard.txt` | post-fix: construction blocked, revalidate blocked, rehydrate works |
+| `32-final-acceptance.txt` | section 12 lab output + 15/15 checklist with live PG and CI |
