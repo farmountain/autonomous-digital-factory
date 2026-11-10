@@ -33,7 +33,8 @@ python scripts/db_smoke_test.py
 ```
 src/adf/models/    Task, Artifact, Evidence (frozen Pydantic models)
 src/adf/core/      Finite state machine + acceptance gate
-src/adf/planning/  Dependency DAG validation, topological order, ready set, waves
+src/adf/planning/  DAG, CPM, requirements, objectives, assumptions, plans
+examples/          Expense Management capstone (12-task DAG, 10 criteria)
 tests/             Unit + adversarial tests
 docs/adr/          Architecture Decision Records
 docs/evidence/     Week 1 execution evidence

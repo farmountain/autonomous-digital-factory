@@ -1,0 +1,4 @@
+risks:
+  - {id: RSK-001, description: Authentication provider not yet selected, probability: 0.5, impact: 0.9, mitigation: "Verify reuse of the existing auth service before T5 starts"}
+  - {id: RSK-002, description: PostgreSQL is not an approved database, probability: 0.05, impact: 0.8, mitigation: "Confirm the approval status in T1"}
+  - {id: RSK-003, description: Receipt storage quota may be too small, probability: 0.3, impact: 0.4, mitigation: "Measure expected volume in T3"}

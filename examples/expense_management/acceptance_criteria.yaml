@@ -1,0 +1,11 @@
+criteria:
+  - {id: AC-001, given: An authenticated employee, when: A valid expense is submitted, then: The API returns HTTP 201, verification_method: API integration test}
+  - {id: AC-002, given: An unauthenticated user, when: An expense is submitted, then: The API returns HTTP 401, verification_method: API integration test}
+  - {id: AC-003, given: An employee, when: They try to approve their own expense, then: The request is refused, verification_method: authorization test, security_critical: true}
+  - {id: AC-004, given: An employee, when: They request another employee's expense, then: The request is refused, verification_method: authorization test, security_critical: true}
+  - {id: AC-005, given: A normal user, when: They try to modify an audit record, then: The write is rejected, verification_method: audit integrity test, security_critical: true}
+  - {id: AC-006, given: An authorized manager, when: An expense awaits approval, then: The manager can approve it, verification_method: role test}
+  - {id: AC-007, given: Finance staff, when: An approved expense is verified, then: The verification is recorded, verification_method: role test}
+  - {id: AC-008, given: An employee, when: They upload an invalid receipt, then: The upload is rejected, verification_method: upload validation test}
+  - {id: AC-009, given: Management, when: They open the dashboard, then: Only authorized data is visible, verification_method: authorization test}
+  - {id: AC-010, given: A duplicate submission, when: It is retried, then: No duplicate expense record is created, verification_method: idempotency test}

@@ -1,0 +1,16 @@
+# Week 2 capstone — execution output
+2026-11-10T20:06:55+08:00
+
+topological order: ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T11', 'T10', 'T12']
+critical path: ['T1', 'T4', 'T5', 'T6', 'T9', 'T10', 'T12']
+critical duration: 44
+critical tasks: ['T1', 'T10', 'T12', 'T4', 'T5', 'T6', 'T9']
+requirements: 9 | criteria: 10
+
+## test totals
+176 passed in 0.53s
+
+## acceptance verifiers
+4/4 clauses conform
+3/3 clauses conform
+5/5 experiments behaved as specified

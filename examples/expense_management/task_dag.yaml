@@ -1,0 +1,14 @@
+# Week 2 section 12.2 reference decomposition (teaching DAG).
+tasks:
+  - {id: T1,  title: Requirements Analysis,     dependencies: [],                       estimated_hours: 4,  risk_score: 0.1, acceptance_criteria_ids: [AC-001]}
+  - {id: T2,  title: Threat Modeling,           dependencies: [T1],                     estimated_hours: 3,  risk_score: 0.3, acceptance_criteria_ids: [AC-003, AC-004]}
+  - {id: T3,  title: Database Design,           dependencies: [T1],                     estimated_hours: 5,  risk_score: 0.2, acceptance_criteria_ids: [AC-004]}
+  - {id: T4,  title: API Contract Design,       dependencies: [T1],                     estimated_hours: 4,  risk_score: 0.2, acceptance_criteria_ids: [AC-001]}
+  - {id: T5,  title: Authentication and RBAC,   dependencies: [T2, T4],                 estimated_hours: 6,  risk_score: 0.4, acceptance_criteria_ids: [AC-002, AC-003]}
+  - {id: T6,  title: Expense Backend,           dependencies: [T3, T4, T5],             estimated_hours: 12, risk_score: 0.3, acceptance_criteria_ids: [AC-001, AC-006, AC-007]}
+  - {id: T7,  title: Receipt Management,        dependencies: [T3, T4, T5],             estimated_hours: 6,  risk_score: 0.2, acceptance_criteria_ids: [AC-008]}
+  - {id: T8,  title: Audit Trail,               dependencies: [T3, T5],                 estimated_hours: 6,  risk_score: 0.3, acceptance_criteria_ids: [AC-005]}
+  - {id: T9,  title: Management Reporting,      dependencies: [T3, T4, T6],             estimated_hours: 6,  risk_score: 0.2, acceptance_criteria_ids: [AC-009]}
+  - {id: T10, title: Integration Testing,       dependencies: [T6, T7, T8, T9],         estimated_hours: 8,  risk_score: 0.2, acceptance_criteria_ids: [AC-010]}
+  - {id: T11, title: Security Testing,          dependencies: [T2, T5, T6, T8],         estimated_hours: 6,  risk_score: 0.3, acceptance_criteria_ids: [AC-003, AC-004, AC-005]}
+  - {id: T12, title: Deployment Preparation,    dependencies: [T10, T11],               estimated_hours: 4,  risk_score: 0.2, acceptance_criteria_ids: [AC-001]}

@@ -1,0 +1,10 @@
+requirements:
+  - {id: REQ-001, description: Employees can submit expenses, priority: HIGH, acceptance_criteria_ids: [AC-001, AC-010]}
+  - {id: REQ-002, description: Only authenticated users may call the API, priority: HIGH, acceptance_criteria_ids: [AC-002]}
+  - {id: REQ-003, description: Employees cannot approve their own expenses, priority: CRITICAL, acceptance_criteria_ids: [AC-003]}
+  - {id: REQ-004, description: Employees cannot read other employees' expenses, priority: CRITICAL, acceptance_criteria_ids: [AC-004]}
+  - {id: REQ-005, description: Audit records are append-only for normal users, priority: CRITICAL, acceptance_criteria_ids: [AC-005]}
+  - {id: REQ-006, description: Managers can approve expenses, priority: HIGH, acceptance_criteria_ids: [AC-006]}
+  - {id: REQ-007, description: Finance can verify approved expenses, priority: HIGH, acceptance_criteria_ids: [AC-007]}
+  - {id: REQ-008, description: Receipt uploads are validated, priority: MEDIUM, acceptance_criteria_ids: [AC-008]}
+  - {id: REQ-009, description: Management reporting respects authorization, priority: HIGH, acceptance_criteria_ids: [AC-009]}
