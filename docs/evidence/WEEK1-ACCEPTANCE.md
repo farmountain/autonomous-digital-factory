@@ -291,3 +291,5 @@ python scripts/week1_lab.py
 | `30-construction-bypass-probe.txt` | pre-fix finding: `Task(status=ACCEPTED)` bypassed the gate |
 | `31-inv004-construction-guard.txt` | post-fix: construction blocked, revalidate blocked, rehydrate works |
 | `32-final-acceptance.txt` | section 12 lab output + 15/15 checklist with live PG and CI |
+| `34-harness-baseline.md` | section 14 two-arm Claude Code experiment (A 11/13 vs B 13/13, cost/time table) |
+| `34-harness-baseline/` | both arms verbatim, prompts, oracle, raw agent JSON |

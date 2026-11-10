@@ -1,0 +1,46 @@
+Implement a task state machine for an agent workflow in Python, using Pydantic.
+
+Create a package `adf_task` in the current directory that exports:
+  TaskStatus, Task, Evidence, EvidenceResult, EvidenceType, transition_task, can_retry
+
+DATA CONTRACT (exact):
+- Task is a frozen Pydantic model (ConfigDict(frozen=True, extra="forbid")).
+- Task fields: id (UUID, default uuid4), title (str, min_length=3, max_length=200),
+  description (str, default "", max_length=5000), status (TaskStatus, default CREATED),
+  acceptance_criteria (tuple[str, ...], default ()), dependency_ids (tuple[UUID, ...], default ()),
+  created_at (datetime, UTC default factory), updated_at (datetime, UTC default factory).
+- Evidence is frozen with extra="forbid": id (UUID), subject_id (UUID, required),
+  evidence_type, result, executor (str, min_length=1), report_uri (str | None = None),
+  integrity_hash (str | None = None), observed_at (datetime, UTC default).
+- EvidenceType: UNIT_TEST, INTEGRATION_TEST, STATIC_ANALYSIS, SECURITY_SCAN, MANUAL_REVIEW, BUILD_RESULT
+- EvidenceResult: PASS, FAIL, ERROR
+
+STATE INVARIANTS (exact, closed whitelist):
+- Allowed transitions only: CREATED->PLANNED, CREATED->CANCELLED, PLANNED->READY,
+  PLANNED->CANCELLED, READY->EXECUTING, READY->CANCELLED, EXECUTING->VERIFYING,
+  EXECUTING->FAILED, VERIFYING->ACCEPTED, VERIFYING->FAILED, FAILED->READY.
+- Any other transition raises InvalidTransitionError.
+- transition_task never mutates the input task; it returns a new Task.
+- VERIFYING -> ACCEPTED requires at least one Evidence whose subject_id == task.id
+  and result == PASS; otherwise raise MissingEvidenceError.
+- -> FAILED requires a non-blank failure_reason; otherwise raise MissingFailureReasonError.
+- Task.status must always be a TaskStatus member after a transition, even if the caller
+  passed a plain string target; unknown target values raise InvalidTransitionError.
+- can_retry(n) returns True only for 0 <= n < 3; MAX_RETRIES = 3.
+
+ACCEPTANCE CRITERIA:
+1. Constructing Task with an empty or 2-character title raises ValidationError.
+2. Assigning task.status raises ValidationError (frozen).
+3. Passing an unknown keyword raises ValidationError (extra=forbid).
+4. CREATED -> ACCEPTED raises InvalidTransitionError.
+5. VERIFYING -> ACCEPTED with no evidence raises MissingEvidenceError.
+6. VERIFYING -> ACCEPTED with evidence belonging to another task raises MissingEvidenceError.
+7. VERIFYING -> ACCEPTED with a PASS evidence for this task succeeds.
+8. EXECUTING -> FAILED without a reason raises MissingFailureReasonError.
+9. FAILED -> READY is allowed (recovery path).
+10. can_retry(0/1/2) is True; can_retry(3/100) is False.
+11. string target "PLANNED" is accepted and the returned status is a TaskStatus member.
+12. ACCEPTED has no outgoing transitions.
+
+TESTS: write tests covering every acceptance criterion above, run them, and make them pass.
+Keep everything inside the current directory.

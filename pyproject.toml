@@ -31,6 +31,9 @@ addopts = "-ra --strict-markers"
 [tool.ruff]
 line-length = 88
 target-version = "py312"
+# Preserved experiment artifacts (harness baseline arms) are evidence, not
+# project code; they must stay byte-identical to what the agent produced.
+extend-exclude = ["docs/evidence"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]

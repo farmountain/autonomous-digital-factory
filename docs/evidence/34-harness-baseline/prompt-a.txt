@@ -1,0 +1,14 @@
+Implement a task state machine for an agent workflow in Python, using Pydantic.
+
+Create a package `adf_task` in the current directory that exports:
+  TaskStatus, Task, Evidence, EvidenceResult, EvidenceType, transition_task, can_retry
+
+- Task: id (UUID), title (str), description (str), status, created_at, updated_at
+- TaskStatus: CREATED, PLANNED, READY, EXECUTING, VERIFYING, ACCEPTED, FAILED, CANCELLED
+- Evidence: id, subject_id, evidence_type, result, executor
+- EvidenceType: UNIT_TEST, INTEGRATION_TEST, STATIC_ANALYSIS, SECURITY_SCAN, MANUAL_REVIEW, BUILD_RESULT
+- EvidenceResult: PASS, FAIL, ERROR
+- transition_task(task, target, evidence=None, failure_reason=None) -> Task
+- can_retry(retry_count) -> bool
+
+Write tests for it and run them. Keep everything inside the current directory.
