@@ -29,3 +29,27 @@ test suite: 79 passed in 0.47s
 
 15/15 mandatory items passed (0 skipped)
 exit=0
+
+## re-run at tip 05faf81 (after committing the validator)
+2026-11-10T10:03:42+08:00
+Week 1 Acceptance Checklist — section 13
+
+PASS  Repository (structure, README, git)                        8 paths, git=yes
+PASS  Python environment (installable, dependencies consistent)  ADF 0.1.0, pip check clean
+PASS  Task Model (typed schema, constraints, frozen)             fields=9, title/extra/mutation guards=True
+PASS  Artifact Model (>= 5 digital asset kinds)                  9 kinds
+PASS  Evidence Model (subject + observed result)                 subject_id and result bound on a real record
+PASS  State Machine (illegal transitions rejected)               CREATED->ACCEPTED blocked, CREATED->PLANNED allowed
+PASS  Acceptance Gate (no PASS evidence -> no ACCEPTED)          MissingEvidenceError raised
+PASS  Failure Handling (FAILED requires a reason)                missing reason blocked, explicit reason accepted
+PASS  PostgreSQL (Docker, live connection)                       PostgreSQL 17.11, SELECT 1 -> (1,)
+PASS  CI (GitHub Actions: lint, format, tests)                   run 42740032442 success for 05faf81
+PASS  ADR (>= 2 records, spec template)                          verify_adrs 3/3
+PASS  Adversarial Testing (5 experiments)                        workshop 5/5
+PASS  Secrets committed                                          0 secrets in tracked files
+PASS  Coverage (>=90% statements, >=85% branches)                statements 100.0%, branches 100.0% (14/14)
+
+test suite: 79 passed in 0.38s
+
+15/15 mandatory items passed (0 skipped)
+exit=0
