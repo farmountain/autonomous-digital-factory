@@ -2,6 +2,8 @@
 
 from pathlib import Path
 
+import pytest
+
 from adf.control.ledger import EffectLedger, idempotency_key
 
 
@@ -47,3 +49,37 @@ def test_entries_expose_payload_and_survive_reopen(tmp_path: Path):
 
     assert reopened.count() == 1
     assert reopened.entries()[0]["payload"] == {"title": "Task one"}
+
+
+def test_atomic_record_rolls_back_the_sink_when_confirmation_fails():
+    ledger = EffectLedger()
+    ledger._connection.execute(
+        "CREATE TRIGGER fail_confirm BEFORE INSERT ON effects "
+        "BEGIN SELECT RAISE(ABORT, 'boom'); END"
+    )
+
+    with pytest.raises(Exception, match="boom"):
+        ledger.record_atomic("RUN-1", "T1", "digest", steps=2)
+
+    key = idempotency_key("RUN-1", "T1", "digest")
+
+    assert ledger.sink_step_count(key) == 0  # the sink insert rolled back too
+    assert ledger.is_confirmed(key) is False
+
+    ledger._connection.execute("DROP TRIGGER fail_confirm")
+    assert ledger.record_atomic("RUN-1", "T1", "digest", steps=2)[1] is True
+
+
+def test_apply_step_and_confirm_are_separable():
+    ledger = EffectLedger()
+    key = idempotency_key("RUN-1", "T1", "digest")
+
+    ledger.apply_step(key, 1)
+
+    assert ledger.sink_step_count(key) == 1
+    assert ledger.is_confirmed(key) is False
+
+    ledger.confirm(key, "RUN-1", "T1", "digest")
+
+    assert ledger.is_confirmed(key) is True
+    assert ledger.confirm(key, "RUN-1", "T1", "digest") is False

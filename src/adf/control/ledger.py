@@ -1,7 +1,17 @@
-"""Idempotent side-effect ledger (Week 4 AC-09).
+"""Effect ledger with a separate external sink (W4-V3).
 
-Every effect is keyed by hash(run_id, task_id, plan_digest). Replaying the same
-authorized work returns the original record and does not duplicate the effect.
+Two layers, deliberately:
+
+    sink_steps  — the "external effect" was applied (append-only, one row/step)
+    effects     — the effect is CONFIRMED in the control plane
+
+A crash between them leaves the sink ahead of the ledger: that is the
+OUTCOME_UNKNOWN case. Recovery reconciles (sink complete -> confirm it) and never
+re-applies.
+
+For this controlled SQLite sink both writes can share one transaction
+(`record_atomic`). That atomicity is a property of this sink, not of external
+systems, which need provider idempotency keys or reconciliation.
 """
 
 from __future__ import annotations
@@ -20,7 +30,13 @@ CREATE TABLE IF NOT EXISTS effects (
     plan_digest TEXT NOT NULL,
     payload TEXT NOT NULL,
     created_at TEXT NOT NULL
-)
+);
+CREATE TABLE IF NOT EXISTS sink_steps (
+    key TEXT NOT NULL,
+    step INTEGER NOT NULL,
+    applied_at TEXT NOT NULL,
+    PRIMARY KEY (key, step)
+);
 """
 
 
@@ -32,17 +48,35 @@ def idempotency_key(run_id: str, task_id: str, plan_digest: str) -> str:
 class EffectLedger:
     def __init__(self, path: str | Path = ":memory:") -> None:
         self._connection = sqlite3.connect(str(path))
-        self._connection.execute(SCHEMA)
+        self._connection.executescript(SCHEMA)
         self._connection.commit()
 
-    def record(
+    # -- sink layer ----------------------------------------------------------
+
+    def apply_step(self, key: str, step: int) -> bool:
+        """Apply one step of an effect. Repeated application is a no-op."""
+        cursor = self._connection.execute(
+            "INSERT OR IGNORE INTO sink_steps VALUES (?, ?, ?)",
+            (key, step, datetime.now(UTC).isoformat()),
+        )
+        self._connection.commit()
+        return cursor.rowcount == 1
+
+    def sink_step_count(self, key: str) -> int:
+        return self._connection.execute(
+            "SELECT COUNT(*) FROM sink_steps WHERE key = ?", (key,)
+        ).fetchone()[0]
+
+    # -- confirmation layer --------------------------------------------------
+
+    def confirm(
         self,
+        key: str,
         run_id: str,
         task_id: str,
         plan_digest: str,
         payload: dict | None = None,
-    ) -> tuple[dict, bool]:
-        key = idempotency_key(run_id, task_id, plan_digest)
+    ) -> bool:
         cursor = self._connection.execute(
             "INSERT OR IGNORE INTO effects VALUES (?, ?, ?, ?, ?, ?)",
             (
@@ -54,25 +88,86 @@ class EffectLedger:
                 datetime.now(UTC).isoformat(),
             ),
         )
-        created = cursor.rowcount == 1
         self._connection.commit()
+        return cursor.rowcount == 1
+
+    def is_confirmed(self, key: str) -> bool:
         row = self._connection.execute(
-            "SELECT key, run_id, task_id, plan_digest, payload "
-            "FROM effects WHERE key = ?",
-            (key,),
+            "SELECT 1 FROM effects WHERE key = ?", (key,)
         ).fetchone()
+        return row is not None
+
+    # -- atomic path (controlled sink only) ---------------------------------
+
+    def record_atomic(
+        self,
+        run_id: str,
+        task_id: str,
+        plan_digest: str,
+        payload: dict | None = None,
+        steps: int = 1,
+    ) -> tuple[dict, bool]:
+        key = idempotency_key(run_id, task_id, plan_digest)
+
+        if self.is_confirmed(key):
+            return (
+                {
+                    "key": key,
+                    "run_id": run_id,
+                    "task_id": task_id,
+                    "plan_digest": plan_digest,
+                    "payload": payload or {},
+                    "created": False,
+                },
+                False,
+            )
+
+        timestamp = datetime.now(UTC).isoformat()
+
+        try:
+            for step in range(1, steps + 1):
+                self._connection.execute(
+                    "INSERT OR IGNORE INTO sink_steps VALUES (?, ?, ?)",
+                    (key, step, timestamp),
+                )
+            self._connection.execute(
+                "INSERT INTO effects VALUES (?, ?, ?, ?, ?, ?)",
+                (
+                    key,
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    json.dumps(payload or {}, sort_keys=True),
+                    timestamp,
+                ),
+            )
+            self._connection.commit()
+        except Exception:
+            self._connection.rollback()
+            raise
 
         return (
             {
-                "key": row[0],
-                "run_id": row[1],
-                "task_id": row[2],
-                "plan_digest": row[3],
-                "payload": json.loads(row[4]),
-                "created": created,
+                "key": key,
+                "run_id": run_id,
+                "task_id": task_id,
+                "plan_digest": plan_digest,
+                "payload": payload or {},
+                "created": True,
             },
-            created,
+            True,
         )
+
+    # -- compatibility -------------------------------------------------------
+
+    def record(
+        self,
+        run_id: str,
+        task_id: str,
+        plan_digest: str,
+        payload: dict | None = None,
+    ) -> tuple[dict, bool]:
+        return self.record_atomic(run_id, task_id, plan_digest, payload)
 
     def entries(self) -> list[dict]:
         rows = self._connection.execute(

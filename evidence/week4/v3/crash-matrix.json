@@ -1,0 +1,322 @@
+{
+  "experiment": "W4-V3",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+  "tasks": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "scenarios": [
+    {
+      "id": "V3-01-before-task",
+      "crash_point": "before_task",
+      "task": "T1",
+      "crash_raised": true,
+      "crash_message": "Injected crash at before_task (T1)",
+      "before_resume": {
+        "confirmed": 0,
+        "sink_steps": {
+          "T1": 0,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 0
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [],
+      "task_statuses": {
+        "T1": "EFFECT_CONFIRMED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-02-before-effect",
+      "crash_point": "before_effect",
+      "task": "T1",
+      "crash_raised": true,
+      "crash_message": "Injected crash at before_effect (T1)",
+      "before_resume": {
+        "confirmed": 0,
+        "sink_steps": {
+          "T1": 0,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 0
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [],
+      "task_statuses": {
+        "T1": "EFFECT_CONFIRMED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-03-after-effect-before-ledger",
+      "crash_point": "after_effect_before_ledger",
+      "task": "T1",
+      "crash_raised": true,
+      "crash_message": "Injected crash at after_effect_before_ledger (T1)",
+      "before_resume": {
+        "confirmed": 0,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 0
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [
+        {
+          "task_id": "T1",
+          "action": "reconciled",
+          "steps": 1
+        }
+      ],
+      "task_statuses": {
+        "T1": "RECONCILED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-04-after-ledger-before-checkpoint",
+      "crash_point": "after_ledger_before_checkpoint",
+      "task": "T1",
+      "crash_raised": true,
+      "crash_message": "Injected crash at after_ledger_before_checkpoint (T1)",
+      "before_resume": {
+        "confirmed": 1,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 1
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [],
+      "task_statuses": {
+        "T1": "VERIFIED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-05-between-tasks",
+      "crash_point": "between_tasks",
+      "task": "T1",
+      "crash_raised": true,
+      "crash_message": "Injected crash at between_tasks (T1)",
+      "before_resume": {
+        "confirmed": 1,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 1
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [],
+      "task_statuses": {
+        "T1": "VERIFIED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-06-mid-multi-step",
+      "crash_point": "during_multi_step",
+      "task": "T2",
+      "crash_raised": true,
+      "crash_message": "Injected crash at during_multi_step (T2)",
+      "before_resume": {
+        "confirmed": 1,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 1
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 3,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [],
+      "task_statuses": {
+        "T1": "VERIFIED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-07-before-final-verify",
+      "crash_point": "before_final_verify",
+      "task": null,
+      "crash_raised": true,
+      "crash_message": "Injected crash at before_final_verify (None)",
+      "before_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [],
+      "task_statuses": {
+        "T1": "EFFECT_CONFIRMED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    },
+    {
+      "id": "V3-08-during-recovery",
+      "crash_point": "during_recovery",
+      "task": "T1",
+      "crash_raised": true,
+      "crash_message": "Injected crash at during_recovery (T1)",
+      "before_resume": {
+        "confirmed": 0,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 0,
+          "T3": 0,
+          "T4": 0
+        },
+        "effects": 0
+      },
+      "after_resume": {
+        "confirmed": 4,
+        "sink_steps": {
+          "T1": 1,
+          "T2": 1,
+          "T3": 1,
+          "T4": 1
+        },
+        "effects": 4
+      },
+      "final_phase": "DONE",
+      "recovery_events": [
+        {
+          "task_id": "T1",
+          "action": "reconciled",
+          "steps": 1
+        }
+      ],
+      "task_statuses": {
+        "T1": "RECONCILED",
+        "T2": "EFFECT_CONFIRMED",
+        "T3": "EFFECT_CONFIRMED",
+        "T4": "EFFECT_CONFIRMED"
+      },
+      "duplicate_effects": false,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

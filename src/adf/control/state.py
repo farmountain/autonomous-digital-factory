@@ -115,6 +115,7 @@ class RunState(TypedDict, total=False):
     introduced: list[str]
     baseline_criteria: list[str]
     verification: dict | None
+    recovery: Annotated[list[dict], operator.add]
 
 
 def initial_state(

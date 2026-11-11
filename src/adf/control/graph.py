@@ -23,7 +23,8 @@ from typing import Any
 from langgraph.graph import END, StateGraph
 
 from adf.control.authorization import authorize
-from adf.control.ledger import EffectLedger
+from adf.control.crash import CrashPlan
+from adf.control.ledger import EffectLedger, idempotency_key
 from adf.control.planner import PLANNER_CONTRACT_VERSION as PLANNER_CONTRACT_VERSION
 from adf.control.planner import PlannerProtocol, as_planner
 from adf.control.state import (
@@ -70,6 +71,8 @@ class ControlPlane:
         ledger: EffectLedger,
         max_retries: int = 2,
         verifier=None,
+        crash_plan: CrashPlan | None = None,
+        steps_by_task: dict[str, int] | None = None,
     ) -> None:
         self.specification = specification
         self.planner = as_planner(planner)
@@ -78,6 +81,8 @@ class ControlPlane:
         # Verification is independent of planning: a separate implementation,
         # and optionally a separate process.
         self.verifier = verifier or InProcessVerifier()
+        self.crash_plan = crash_plan
+        self.steps_by_task = steps_by_task or {}
 
     # -- nodes ---------------------------------------------------------------
 
@@ -228,31 +233,87 @@ class ControlPlane:
 
         plan = Plan(**state["plan"])
         plan_digest = state["plan_digest"]
+        run_id = state["run_id"]
         results = []
+        recovery: list[dict] = []
 
         graph = validate_dag({task.id: list(task.dependencies) for task in plan.tasks})
         tasks_by_id = {task.id: task for task in plan.tasks}
 
         for task_id in topological_sort(graph):
             task = tasks_by_id[task_id]
-            record, created = self.ledger.record(
-                run_id=state["run_id"],
-                task_id=task.id,
-                plan_digest=plan_digest,
-                payload={"title": task.title, "hours": task.estimated_hours},
+            key = idempotency_key(run_id, task_id, plan_digest)
+            steps_total = self.steps_by_task.get(task_id, 1)
+            self._crash("before_task", task_id)
+
+            if self.ledger.is_confirmed(key):
+                results.append(
+                    TaskResult(
+                        task_id=task_id,
+                        idempotency_key=key,
+                        status="VERIFIED",
+                        detail="already confirmed in the ledger",
+                        created=False,
+                    ).model_dump()
+                )
+                continue
+
+            applied = self.ledger.sink_step_count(key)
+
+            if applied >= steps_total:
+                # The sink is complete but the ledger is not: OUTCOME_UNKNOWN.
+                self._crash("during_recovery", task_id)
+                self.ledger.confirm(
+                    key,
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    {"title": task.title, "hours": task.estimated_hours},
+                )
+                recovery.append(
+                    {"task_id": task_id, "action": "reconciled", "steps": applied}
+                )
+                results.append(
+                    TaskResult(
+                        task_id=task_id,
+                        idempotency_key=key,
+                        status="RECONCILED",
+                        detail=f"effect already applied ({applied} step(s)); confirmed",
+                        created=False,
+                    ).model_dump()
+                )
+                continue
+
+            for step in range(applied + 1, steps_total + 1):
+                if step > 1:
+                    self._crash("during_multi_step", task_id)
+
+                self._crash("before_effect", task_id)
+                self.ledger.apply_step(key, step)
+                self._crash("after_effect_before_ledger", task_id)
+
+            self.ledger.confirm(
+                key,
+                run_id,
+                task_id,
+                plan_digest,
+                {"title": task.title, "hours": task.estimated_hours},
             )
             results.append(
                 TaskResult(
-                    task_id=task.id,
-                    idempotency_key=record["key"],
-                    status="OK",
-                    detail="created" if created else "already applied",
-                    created=created,
+                    task_id=task_id,
+                    idempotency_key=key,
+                    status="EFFECT_CONFIRMED",
+                    detail=f"{steps_total} step(s) applied",
+                    created=True,
                 ).model_dump()
             )
+            self._crash("after_ledger_before_checkpoint", task_id)
+            self._crash("between_tasks", task_id)
 
         return {
             "results": results,
+            "recovery": recovery,
             "phase": Phase.EXECUTING.value,
             "transitions": [
                 _transition(
@@ -261,7 +322,12 @@ class ControlPlane:
             ],
         }
 
+    def _crash(self, point: str, task_id: str | None = None) -> None:
+        if self.crash_plan is not None:
+            self.crash_plan.hit(point, task_id)
+
     def final_verify_node(self, state: RunState) -> dict:
+        self._crash("before_final_verify")
         plan = Plan(**state["plan"])
         expected = {task.id for task in plan.tasks}
         done = {result["task_id"] for result in state.get("results", [])}
