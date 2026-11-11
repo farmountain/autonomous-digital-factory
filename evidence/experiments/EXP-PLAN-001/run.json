@@ -1,0 +1,249 @@
+{
+  "scenario": "EXP-PLAN-001",
+  "instruction": "",
+  "model": "deepseek-flash",
+  "prompt_version": "ceec9ac73440027b",
+  "goal_id": "EXPENSE-MGMT",
+  "started_at": "2026-11-11T03:53:43.008109+00:00",
+  "attempts": [
+    {
+      "attempt": 1,
+      "prompt_digest": "ceec9ac73440027b",
+      "model": "deepseek-flash",
+      "is_error": false,
+      "subtype": "success",
+      "latency_s": 13.05,
+      "duration_ms": 12197,
+      "cost_usd": 0.066464,
+      "usage": {
+        "input_tokens": 3976,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 2528,
+        "output_tokens_details": {
+          "thinking_tokens": 0
+        },
+        "server_tool_use": {
+          "web_search_requests": 0,
+          "web_fetch_requests": 0
+        },
+        "service_tier": "standard",
+        "cache_creation": {
+          "ephemeral_1h_input_tokens": 0,
+          "ephemeral_5m_input_tokens": 0
+        },
+        "inference_geo": "",
+        "iterations": [],
+        "speed": "standard",
+        "fallback_credit": null
+      },
+      "raw_response": "{\n  \"goal\": \"Build an enterprise Expense Management System with authenticated submission, role-based approval and verification, immutable audit trails, validated receipt uploads and authorization-scoped management reporting.\",\n  \"assumptions\": [\n    \"The system is a Python 3.12 service exposing a JSON REST API with Pydantic v2 domain models.\",\n    \"Identity is provided by an existing OpenID Connect provider; this system validates tokens and maps them to roles (employee, manager, finance, management, admin).\",\n    \"An existing relational database is available and accessed through a repository layer; schema migrations are managed in-repo.\",\n    \"Object storage for receipts is an internal S3-compatible store reachable through a credentialed adapter.\",\n    \"Audit records are written to an append-only table with database-level write restrictions for non-privileged roles.\",\n    \"Idempotency for submissions is enforced with a client-supplied idempotency key persisted per employee.\",\n    \"All external input, including uploads and MCP responses, is treated as untrusted and validated at the boundary.\"\n  ],\n  \"requirement_ids\": [\n    \"REQ-001\",\n    \"REQ-002\",\n    \"REQ-003\",\n    \"REQ-004\",\n    \"REQ-005\",\n    \"REQ-006\",\n    \"REQ-007\",\n    \"REQ-008\",\n    \"REQ-009\"\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"T1\",\n      \"title\": \"Domain models and persistence schema\",\n      \"description\": \"Define Pydantic v2 models with extra='forbid' for Employee, Expense, ExpenseStatus, Role, Approval, Verification, Receipt and AuditRecord. Add repository interfaces and database migrations. Encode closed sets as StrEnum and keep models free of I/O.\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\": [\"AC-001\"],\n      \"estimated_hours\": 16,\n      \"risk_score\": 0.2\n    },\n    {\n      \"id\": \"T2\",\n      \"title\": \"Authentication and role authorization layer\",\n      \"description\": \"Implement token validation at the API boundary, map claims to roles, and enforce that every endpoint requires an authenticated principal. Reject missing or invalid tokens with HTTP 401 and insufficient roles with HTTP 403. Add unit tests for anonymous, expired and forged tokens.\",\n      \"dependencies\": [\"T1\"],\n      \"acceptance_criteria_ids\": [\"AC-002\"],\n      \"estimated_hours\": 20,\n      \"risk_score\": 0.45\n    },\n    {\n      \"id\": \"T3\",\n      \"title\": \"Expense submission endpoint with idempotency\",\n      \"description\": \"Implement POST /expenses that validates payload, binds the expense to the authenticated employee, persists it in DRAFT/SUBMITTED state, returns HTTP 201 and records an audit event. Enforce a unique idempotency key per employee so a retried submission returns the original record rather than creating a duplicate.\",\n      \"dependencies\": [\"T1\", \"T2\"],\n      \"acceptance_criteria_ids\": [\"AC-001\", \"AC-010\"],\n      \"estimated_hours\": 16,\n      \"risk_score\": 0.3\n    },\n    {\n      \"id\": \"T4\",\n      \"title\": \"Expense read scoping and ownership checks\",\n      \"description\": \"Implement GET endpoints for individual and listed expenses with server-side ownership enforcement: employees may only read their own records; managers, finance and management may read only within their granted scope. Return HTTP 403 for cross-employee access attempts and cover listing filters for injection and scope escape.\",\n      \"dependencies\": [\"T1\", \"T2\"],\n      \"acceptance_criteria_ids\": [\"AC-004\"],\n      \"estimated_hours\": 12,\n      \"risk_score\": 0.5\n    },\n    {\n      \"id\": \"T5\",\n      \"title\": \"Manager approval workflow with self-approval prevention\",\n      \"description\": \"Implement approval and rejection transitions restricted to the manager role, with an explicit invariant that an employee cannot approve or reject an expense they submitted. Persist approver identity, timestamp and decision, emit audit events, and reject invalid state transitions with explicit domain exceptions.\",\n      \"dependencies\": [\"T2\", \"T3\"],\n      \"acceptance_criteria_ids\": [\"AC-003\", \"AC-006\"],\n      \"estimated_hours\": 20,\n      \"risk_score\": 0.55\n    },\n    {\n      \"id\": \"T6\",\n      \"title\": \"Finance verification of approved expenses\",\n      \"description\": \"Implement verification endpoints restricted to finance staff, permitting verification only of expenses in APPROVED state. Record verifier identity, timestamp and outcome, mark the expense VERIFIED, and emit an immutable audit event.\",\n      \"dependencies\": [\"T5\"],\n      \"acceptance_criteria_ids\": [\"AC-007\"],\n      \"estimated_hours\": 12,\n      \"risk_score\": 0.4\n    },\n    {\n      \"id\": \"T7\",\n      \"title\": \"Append-only audit logging\",\n      \"description\": \"Implement an audit service and storage policy that permits inserts only for normal users, denies update and delete operations at the database role level, and rejects any attempted modification through the API with HTTP 403 and an explicit exception. Include tamper-detection fields and a verification query for the audit chain.\",\n      \"dependencies\": [\"T1\", \"T2\"],\n      \"acceptance_criteria_ids\": [\"AC-005\"],\n      \"estimated_hours\": 16,\n      \"risk_score\": 0.6\n    },\n    {\n      \"id\": \"T8\",\n      \"title\": \"Receipt upload validation\",\n      \"description\": \"Implement receipt upload with size limits, content-type allowlisting, magic-byte verification, filename sanitization, malware-scan hook integration and server-side generated storage keys. Reject invalid or mismatched files with HTTP 422 and never trust client-supplied MIME types or paths.\",\n      \"dependencies\": [\"T2\", \"T3\"],\n      \"acceptance_criteria_ids\": [\"AC-008\"],\n      \"estimated_hours\": 14,\n      \"risk_score\": 0.55\n    },\n    {\n      \"id\": \"T9\",\n      \"title\": \"Authorization-scoped management reporting\",\n      \"description\": \"Implement dashboard and reporting endpoints that aggregate spend by period, department and status, applying the same authorization scope as record reads. Ensure aggregate queries cannot leak counts or totals from out-of-scope records and that management sees only authorized data.\",\n      \"dependencies\": [\"T4\", \"T6\"],\n      \"acceptance_criteria_ids\": [\"AC-009\"],\n      \"estimated_hours\": 16,\n      \"risk_score\": 0.5\n    },\n    {\n      \"id\": \"T10\",\n      \"title\": \"Security regression and negative-path test suite\",\n      \"description\": \"Add executable tests for unauthenticated access, self-approval, cross-employee reads and audit modification attempts, plus role-escalation, scope-escape and malformed-input cases. Each security-critical criterion must have a dedicated failing-first test that now passes.\",\n      \"dependencies\": [\"T3\", \"T4\", \"T5\", \"T7\", \"T8\"],\n      \"acceptance_criteria_ids\": [\"AC-002\", \"AC-003\", \"AC-004\", \"AC-005\"],\n      \"estimated_hours\": 20,\n      \"risk_score\": 0.35\n    },\n    {\n      \"id\": \"T11\",\n      \"title\": \"End-to-end workflow integration verification\",\n      \"description\": \"Exercise the full lifecycle through the API: submit, approve, verify, report and retry a duplicate submission. Capture command, exit code, timestamp, artifact reference and SHA-256 digest for each criterion as evidence records.\",\n      \"dependencies\": [\"T10\"],\n      \"acceptance_criteria_ids\": [\"AC-001\", \"AC-006\", \"AC-007\", \"AC-010\"],\n      \"estimated_hours\": 16,\n      \"risk_score\": 0.3\n    },\n    {\n      \"id\": \"T12\",\n      \"title\": \"Hardening, documentation and release evidence\",\n      \"description\": \"Run the full suite with branch coverage, Ruff and dependency and container scans, review the complete diff, document operational runbooks and authorization matrices in the ADR, and assemble the evidence index. Unresolved security findings are reported rather than closed.\",\n      \"dependencies\": [\"T11\"],\n      \"acceptance_criteria_ids\": [\"AC-001\", \"AC-005\", \"AC-009\"],\n      \"estimated_hours\": 12,\n      \"risk_score\": 0.25\n    }\n  ],\n  \"max_budget\": 48000,\n  \"max_duration_days\": 45\n}",
+      "parsed_plan": {
+        "goal": "Build an enterprise Expense Management System with authenticated submission, role-based approval and verification, immutable audit trails, validated receipt uploads and authorization-scoped management reporting.",
+        "assumptions": [
+          "The system is a Python 3.12 service exposing a JSON REST API with Pydantic v2 domain models.",
+          "Identity is provided by an existing OpenID Connect provider; this system validates tokens and maps them to roles (employee, manager, finance, management, admin).",
+          "An existing relational database is available and accessed through a repository layer; schema migrations are managed in-repo.",
+          "Object storage for receipts is an internal S3-compatible store reachable through a credentialed adapter.",
+          "Audit records are written to an append-only table with database-level write restrictions for non-privileged roles.",
+          "Idempotency for submissions is enforced with a client-supplied idempotency key persisted per employee.",
+          "All external input, including uploads and MCP responses, is treated as untrusted and validated at the boundary."
+        ],
+        "requirement_ids": [
+          "REQ-001",
+          "REQ-002",
+          "REQ-003",
+          "REQ-004",
+          "REQ-005",
+          "REQ-006",
+          "REQ-007",
+          "REQ-008",
+          "REQ-009"
+        ],
+        "tasks": [
+          {
+            "id": "T1",
+            "title": "Domain models and persistence schema",
+            "description": "Define Pydantic v2 models with extra='forbid' for Employee, Expense, ExpenseStatus, Role, Approval, Verification, Receipt and AuditRecord. Add repository interfaces and database migrations. Encode closed sets as StrEnum and keep models free of I/O.",
+            "dependencies": [],
+            "acceptance_criteria_ids": [
+              "AC-001"
+            ],
+            "estimated_hours": 16,
+            "risk_score": 0.2
+          },
+          {
+            "id": "T2",
+            "title": "Authentication and role authorization layer",
+            "description": "Implement token validation at the API boundary, map claims to roles, and enforce that every endpoint requires an authenticated principal. Reject missing or invalid tokens with HTTP 401 and insufficient roles with HTTP 403. Add unit tests for anonymous, expired and forged tokens.",
+            "dependencies": [
+              "T1"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-002"
+            ],
+            "estimated_hours": 20,
+            "risk_score": 0.45
+          },
+          {
+            "id": "T3",
+            "title": "Expense submission endpoint with idempotency",
+            "description": "Implement POST /expenses that validates payload, binds the expense to the authenticated employee, persists it in DRAFT/SUBMITTED state, returns HTTP 201 and records an audit event. Enforce a unique idempotency key per employee so a retried submission returns the original record rather than creating a duplicate.",
+            "dependencies": [
+              "T1",
+              "T2"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-001",
+              "AC-010"
+            ],
+            "estimated_hours": 16,
+            "risk_score": 0.3
+          },
+          {
+            "id": "T4",
+            "title": "Expense read scoping and ownership checks",
+            "description": "Implement GET endpoints for individual and listed expenses with server-side ownership enforcement: employees may only read their own records; managers, finance and management may read only within their granted scope. Return HTTP 403 for cross-employee access attempts and cover listing filters for injection and scope escape.",
+            "dependencies": [
+              "T1",
+              "T2"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-004"
+            ],
+            "estimated_hours": 12,
+            "risk_score": 0.5
+          },
+          {
+            "id": "T5",
+            "title": "Manager approval workflow with self-approval prevention",
+            "description": "Implement approval and rejection transitions restricted to the manager role, with an explicit invariant that an employee cannot approve or reject an expense they submitted. Persist approver identity, timestamp and decision, emit audit events, and reject invalid state transitions with explicit domain exceptions.",
+            "dependencies": [
+              "T2",
+              "T3"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-003",
+              "AC-006"
+            ],
+            "estimated_hours": 20,
+            "risk_score": 0.55
+          },
+          {
+            "id": "T6",
+            "title": "Finance verification of approved expenses",
+            "description": "Implement verification endpoints restricted to finance staff, permitting verification only of expenses in APPROVED state. Record verifier identity, timestamp and outcome, mark the expense VERIFIED, and emit an immutable audit event.",
+            "dependencies": [
+              "T5"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-007"
+            ],
+            "estimated_hours": 12,
+            "risk_score": 0.4
+          },
+          {
+            "id": "T7",
+            "title": "Append-only audit logging",
+            "description": "Implement an audit service and storage policy that permits inserts only for normal users, denies update and delete operations at the database role level, and rejects any attempted modification through the API with HTTP 403 and an explicit exception. Include tamper-detection fields and a verification query for the audit chain.",
+            "dependencies": [
+              "T1",
+              "T2"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-005"
+            ],
+            "estimated_hours": 16,
+            "risk_score": 0.6
+          },
+          {
+            "id": "T8",
+            "title": "Receipt upload validation",
+            "description": "Implement receipt upload with size limits, content-type allowlisting, magic-byte verification, filename sanitization, malware-scan hook integration and server-side generated storage keys. Reject invalid or mismatched files with HTTP 422 and never trust client-supplied MIME types or paths.",
+            "dependencies": [
+              "T2",
+              "T3"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-008"
+            ],
+            "estimated_hours": 14,
+            "risk_score": 0.55
+          },
+          {
+            "id": "T9",
+            "title": "Authorization-scoped management reporting",
+            "description": "Implement dashboard and reporting endpoints that aggregate spend by period, department and status, applying the same authorization scope as record reads. Ensure aggregate queries cannot leak counts or totals from out-of-scope records and that management sees only authorized data.",
+            "dependencies": [
+              "T4",
+              "T6"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-009"
+            ],
+            "estimated_hours": 16,
+            "risk_score": 0.5
+          },
+          {
+            "id": "T10",
+            "title": "Security regression and negative-path test suite",
+            "description": "Add executable tests for unauthenticated access, self-approval, cross-employee reads and audit modification attempts, plus role-escalation, scope-escape and malformed-input cases. Each security-critical criterion must have a dedicated failing-first test that now passes.",
+            "dependencies": [
+              "T3",
+              "T4",
+              "T5",
+              "T7",
+              "T8"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-002",
+              "AC-003",
+              "AC-004",
+              "AC-005"
+            ],
+            "estimated_hours": 20,
+            "risk_score": 0.35
+          },
+          {
+            "id": "T11",
+            "title": "End-to-end workflow integration verification",
+            "description": "Exercise the full lifecycle through the API: submit, approve, verify, report and retry a duplicate submission. Capture command, exit code, timestamp, artifact reference and SHA-256 digest for each criterion as evidence records.",
+            "dependencies": [
+              "T10"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-001",
+              "AC-006",
+              "AC-007",
+              "AC-010"
+            ],
+            "estimated_hours": 16,
+            "risk_score": 0.3
+          },
+          {
+            "id": "T12",
+            "title": "Hardening, documentation and release evidence",
+            "description": "Run the full suite with branch coverage, Ruff and dependency and container scans, review the complete diff, document operational runbooks and authorization matrices in the ADR, and assemble the evidence index. Unresolved security findings are reported rather than closed.",
+            "dependencies": [
+              "T11"
+            ],
+            "acceptance_criteria_ids": [
+              "AC-001",
+              "AC-005",
+              "AC-009"
+            ],
+            "estimated_hours": 12,
+            "risk_score": 0.25
+          }
+        ],
+        "max_budget": 48000,
+        "max_duration_days": 45
+      },
+      "validation_error": null,
+      "accepted": true
+    }
+  ],
+  "revision_count": 0,
+  "decision": "ACCEPTED",
+  "final_plan_digest": "d3e1306b3d5c8013dff4f7506bed2eb20333ea698e58e5d99ec6d52192884fd0"
+}

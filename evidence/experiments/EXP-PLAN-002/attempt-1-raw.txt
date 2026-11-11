@@ -1,0 +1,134 @@
+{
+  "goal": "Build an enterprise Expense Management System with authenticated submission, role-based approval and verification, receipt validation, append-only auditing, and authorization-respecting reporting.",
+  "assumptions": [
+    "Employees, managers, and finance staff authenticate through the existing corporate identity provider via OIDC, and roles arrive as signed claims.",
+    "The system is a new service with its own PostgreSQL database; no legacy expense data must be migrated in this scope.",
+    "Receipt files are stored in object storage reached through a signed-URL service, not in the application database.",
+    "Audit storage permits append-only grants at the database level and normal application users hold no UPDATE or DELETE privilege.",
+    "Management reporting reads from a replica of the transactional store and is authorized by the same role model as the API.",
+    "Duplicate-submission protection is implemented with a client-supplied idempotency key plus a unique database constraint."
+  ],
+  "requirement_ids": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-006",
+    "REQ-007",
+    "REQ-008",
+    "REQ-009"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Platform foundation and persistence schema",
+      "description": "Create the service skeleton, configuration loading, migration tooling and the initial relational schema for employees, expenses, attachments and audit records. Encode the idempotency key uniqueness constraint and the expense state enumeration so later tasks build on one canonical data model.",
+      "dependencies": [],
+      "acceptance_criteria_ids": ["AC-010"],
+      "estimated_hours": 16,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T2",
+      "title": "Expense submission API",
+      "description": "Implement the expense submission endpoint covering REQ-001, including field validation, idempotency-key handling, persistence of the submitted expense in a pending state, and a 201 response carrying the created resource identifier.",
+      "dependencies": ["T1"],
+      "acceptance_criteria_ids": ["AC-001", "AC-010"],
+      "estimated_hours": 24,
+      "risk_score": 0.35
+    },
+    {
+      "id": "T3",
+      "title": "Authentication and authorization middleware",
+      "description": "Integrate OIDC token validation for REQ-002, reject unauthenticated requests with 401 before any handler executes, resolve the caller's role and employee identity into a request context, and expose a reusable policy check used by all downstream endpoints.",
+      "dependencies": ["T6"],
+      "acceptance_criteria_ids": ["AC-002"],
+      "estimated_hours": 20,
+      "risk_score": 0.55
+    },
+    {
+      "id": "T4",
+      "title": "Self-approval prevention control",
+      "description": "Enforce REQ-003 by rejecting any approval where the approver identity equals the expense owner, returning an explicit refusal before any state transition occurs, and adding a regression test that proves the expense remains pending.",
+      "dependencies": ["T3"],
+      "acceptance_criteria_ids": ["AC-003"],
+      "estimated_hours": 12,
+      "risk_score": 0.6
+    },
+    {
+      "id": "T5",
+      "title": "Expense read isolation",
+      "description": "Enforce REQ-004 so an employee may only read expenses they own, with authorization applied at the query layer and at the single-resource endpoint, so that foreign identifiers are indistinguishable from absent ones in the refusal response.",
+      "dependencies": ["T3"],
+      "acceptance_criteria_ids": ["AC-004"],
+      "estimated_hours": 16,
+      "risk_score": 0.6
+    },
+    {
+      "id": "T6",
+      "title": "Append-only audit log",
+      "description": "Implement the audit subsystem for REQ-005: write records on every state change, revoke UPDATE and DELETE privileges for normal users at the database level, reject mutation attempts through the API, and verify the log remains readable and ordered for privileged reviewers.",
+      "dependencies": ["T3"],
+      "acceptance_criteria_ids": ["AC-005"],
+      "estimated_hours": 22,
+      "risk_score": 0.7
+    },
+    {
+      "id": "T7",
+      "title": "Manager approval workflow",
+      "description": "Implement REQ-006 so an authorized manager can approve a pending expense, with role checks, state-machine transition validation, conflict handling for concurrent approvals, and an audit record emitted for each approval decision.",
+      "dependencies": ["T4"],
+      "acceptance_criteria_ids": ["AC-006"],
+      "estimated_hours": 24,
+      "risk_score": 0.45
+    },
+    {
+      "id": "T8",
+      "title": "Finance verification workflow",
+      "description": "Implement REQ-007 so finance staff can verify an approved expense, recording verifier identity, timestamp and outcome, refusing verification of expenses that are not in an approved state, and emitting a corresponding audit record.",
+      "dependencies": ["T7"],
+      "acceptance_criteria_ids": ["AC-007"],
+      "estimated_hours": 18,
+      "risk_score": 0.4
+    },
+    {
+      "id": "T9",
+      "title": "Receipt upload validation",
+      "description": "Implement REQ-008 for receipt attachments: enforce size limits, allow-list content types by inspecting file signatures rather than trusting headers, scan for malformed files, store accepted files via signed URLs, and reject invalid uploads without creating an attachment record.",
+      "dependencies": ["T1", "T3"],
+      "acceptance_criteria_ids": ["AC-008"],
+      "estimated_hours": 26,
+      "risk_score": 0.55
+    },
+    {
+      "id": "T10",
+      "title": "Management reporting with authorization",
+      "description": "Implement REQ-009 reporting endpoints and dashboard aggregation so management sees only data their role permits, with row-level filtering applied server-side and totals computed from the already-filtered set rather than post-filtered aggregates.",
+      "dependencies": ["T5", "T8"],
+      "acceptance_criteria_ids": ["AC-009"],
+      "estimated_hours": 28,
+      "risk_score": 0.6
+    },
+    {
+      "id": "T11",
+      "title": "Security and end-to-end verification suite",
+      "description": "Assemble the integration and negative-path test suite that exercises authentication refusal, self-approval refusal, cross-employee read refusal, audit immutability, and idempotent resubmission, and wire it into the continuous integration pipeline with recorded exit codes.",
+      "dependencies": ["T2", "T5", "T8", "T9", "T10"],
+      "acceptance_criteria_ids": ["AC-002", "AC-003", "AC-004", "AC-005", "AC-010"],
+      "estimated_hours": 30,
+      "risk_score": 0.35
+    },
+    {
+      "id": "T12",
+      "title": "Deployment, observability and operator documentation",
+      "description": "Produce container images, environment configuration, structured logging, health checks, alerting for authorization failures and audit write errors, plus operator runbooks describing role provisioning and reporting access review.",
+      "dependencies": ["T11"],
+      "acceptance_criteria_ids": ["AC-009"],
+      "estimated_hours": 20,
+      "risk_score": 0.3
+    }
+  ],
+  "max_budget": 180000,
+  "max_duration_days": 60
+}
