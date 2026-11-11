@@ -57,6 +57,9 @@
     },
     "expired_key_after_applied_effect": {
       "additional_effects_during_recovery": 0,
+      "diagnostic_note": "EXECUTED is read directly from the provider store after the runtime stopped; the runtime itself could not query an expired key",
+      "diagnostic_only": true,
+      "diagnostic_provider_state": "EXECUTED",
       "first_state": "RECONCILIATION_REQUIRED",
       "ledger_effect_before_restart": {
         "attempts": 1,
@@ -73,8 +76,9 @@
       "passed": true,
       "provider_effects_after_apply": 1,
       "provider_effects_total": 1,
-      "provider_state_for_key": "EXECUTED",
       "recovery_submit_calls": 0,
+      "runtime_query_blocked": true,
+      "runtime_query_outcome": "ProviderUnavailable: outcome query no longer available for this key",
       "state": "RECONCILIATION_REQUIRED",
       "transitions": [
         "SUBMITTED",

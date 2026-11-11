@@ -54,13 +54,28 @@ about remembering an already-caused effect. The scenario now does the real thing
     state        RECONCILIATION_REQUIRED
     provider query for the key returns EXECUTED
 
-Counts are now separate fields, not one ambiguous number:
+The two observations are separate fields, because they are not the same thing:
+
+    runtime_query_outcome    ProviderUnavailable: outcome query no longer
+                             available for this key
+    runtime_query_blocked    True
+    diagnostic_only          True
+    diagnostic_provider_state EXECUTED  (read from the provider store directly,
+                             after the runtime stopped)
+
+The runtime asked and was refused. `EXECUTED` is a diagnostic inspection of the
+provider database, which is precisely how we know the effect really happened
+while the control plane correctly refuses to call it verified. If the runtime
+ever received EXECUTED and still stayed in RECONCILIATION_REQUIRED, `evaluate()`
+fails that as unexplained.
+
+Counts are separate fields, not one ambiguous number:
 
     provider_effects_after_apply           1
     provider_effects_total                 1
     additional_effects_during_recovery     0
     recovery_submit_calls                  0
-    provider_state_for_key                 EXECUTED
+    diagnostic_provider_state              EXECUTED (diagnostic only)
 
 `evaluate()` fails if the total drops to 0 ("original applied effect disappeared
 from accounting"), if any additional effect appears, if recovery submits, or if
@@ -120,6 +135,9 @@ evidence → verification without trusting a sentence in this document.
 - an unknown outcome reached DONE;
 - an expired key is recorded as FAILED or DONE, leaves reconciliation, loses
   the original effect, creates an additional effect, or resubmits;
+- the diagnostic provider state is not labelled diagnostic-only, or the runtime
+  query was not blocked by the expired key, or the runtime claims to have
+  observed EXECUTED while staying in reconciliation;
 - a query-unavailable case records no applied effect, retries blindly, or omits
   the query failure evidence;
 - a lost response duplicated or lost the effect;
@@ -139,6 +157,14 @@ including that the committed artifact satisfies the same checks that produced it
 
 A pre-live smoke test exercises trace extraction on a controlled run, so a
 harness defect cannot consume API budget again.
+
+## Harness lesson: --reuse-live is enforced, not intended
+
+The live tier once re-ran during an audit because reuse was only an operator
+choice. `run_live()` now raises if `--reuse-live` is on the command line, and
+`reuse_live()` raises if a recorded live scenario is missing instead of falling
+back to spending. Both are covered by tests, so accidental live execution fails
+loudly before any API call.
 
 ## Honest limits
 

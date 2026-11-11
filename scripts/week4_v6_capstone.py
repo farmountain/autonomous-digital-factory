@@ -124,6 +124,11 @@ def trace(run_id, plan_digest, approval, ledger, results, verification, refs) ->
 
 
 def run_live(name: str, instruction: str, crash_before_execute: bool = False) -> dict:
+    if "--reuse-live" in sys.argv:
+        raise RuntimeError(
+            "--reuse-live was requested but live execution was attempted"
+        )
+
     directory = Path(tempfile.mkdtemp(prefix=f"v6x-{name}-"))
     provider = SqliteProviderAdapter(directory / "provider.db")
     ledger = EffectLedger(directory / "ledger.db")
@@ -439,8 +444,14 @@ def scenario_query_unavailable() -> dict:
 def scenario_expired_key_after_applied() -> dict:
     """The provider applies the effect; the response is lost; the key expires.
 
-    The point is accounting: after restart the original effect must still be
-    visible to the provider and to the ledger, and recovery must not resubmit.
+    Two different observations are recorded separately and must not be confused:
+
+    - runtime_query_outcome: what the recovery workflow itself could see. With an
+      expired key the runtime query fails, so the control plane must stay in
+      RECONCILIATION_REQUIRED;
+    - diagnostic_provider_state: what a separate inspection of the provider
+      database shows after the runtime has stopped. It says EXECUTED, which is
+      evidence that the effect happened, not an answer the runtime received.
     """
     directory = Path(tempfile.mkdtemp(prefix="v6x-expiry-"))
     inner = SqliteProviderAdapter(directory / "provider.db")
@@ -461,16 +472,27 @@ def scenario_expired_key_after_applied() -> dict:
     effects_after_apply = inner.effect_count()
     ledger_before_restart = ledger.get_effect(key)
 
-    expired = FaultyProvider(inner, FaultMode.KEY_EXPIRED)
+    class ExpiredProvider(FaultyProvider):
+        runtime_query_error = ""
+        runtime_query_answered = ""
+
+        def query(self, lookup_key):
+            try:
+                result = super().query(lookup_key)
+            except Exception as error:  # noqa: BLE001 - recorded as evidence
+                type(self).runtime_query_error = f"{type(error).__name__}: {error}"
+                raise
+            type(self).runtime_query_answered = result.state.value
+            return result
+
+    expired = ExpiredProvider(inner, FaultMode.KEY_EXPIRED)
     second = EffectExecutor(expired, ledger).execute(
         run_id, "T1", plan_digest, {"title": "Task T1", "hours": 2.0}
     )
     effects_after_restart = inner.effect_count()
 
-    try:
-        provider_state = inner.query(key).state.value
-    except Exception as error:  # noqa: BLE001 - recorded as evidence
-        provider_state = f"ERROR: {type(error).__name__}: {error}"
+    # Diagnostic only: the runtime has stopped and its query interface failed.
+    diagnostic_state = inner.query(key).state.value
 
     return {
         "passed": (
@@ -479,6 +501,9 @@ def scenario_expired_key_after_applied() -> dict:
             and effects_after_apply == 1
             and effects_after_restart == 1
             and expired.submit_calls == 0
+            and bool(expired.runtime_query_error)
+            and expired.runtime_query_answered == ""
+            and diagnostic_state == "EXECUTED"
             and ledger_before_restart is not None
             and ledger_before_restart["state"]
             == EffectState.RECONCILIATION_REQUIRED.value
@@ -492,8 +517,16 @@ def scenario_expired_key_after_applied() -> dict:
             effects_after_restart - effects_after_apply
         ),
         "recovery_submit_calls": expired.submit_calls,
+        "runtime_query_outcome": expired.runtime_query_error
+        or expired.runtime_query_answered,
+        "runtime_query_blocked": bool(expired.runtime_query_error),
+        "diagnostic_only": True,
+        "diagnostic_provider_state": diagnostic_state,
+        "diagnostic_note": (
+            "EXECUTED is read directly from the provider store after the runtime "
+            "stopped; the runtime itself could not query an expired key"
+        ),
         "ledger_effect_before_restart": ledger_before_restart,
-        "provider_state_for_key": provider_state,
         "transitions": [row["to_state"] for row in ledger.effect_transitions(key)],
     }
 
@@ -551,6 +584,17 @@ def evaluate(payload: dict) -> list[str]:
         problems.append("recovery created an additional effect")
     if expiry.get("recovery_submit_calls"):
         problems.append("recovery resubmitted the effect")
+    if expiry.get("diagnostic_only") is not True:
+        problems.append("diagnostic provider state is not labelled diagnostic-only")
+    if not expiry.get("runtime_query_blocked"):
+        problems.append("runtime query was not blocked by the expired key")
+    if (
+        expiry.get("runtime_query_outcome") == "EXECUTED"
+        and expiry.get("state") == EffectState.RECONCILIATION_REQUIRED.value
+    ):
+        problems.append(
+            "runtime observed EXECUTED but stayed in reconciliation without explanation"
+        )
 
     query_down = scenarios.get("query_unavailable", {})
     if query_down.get("provider_effects_total", 0) < 1:
@@ -636,6 +680,11 @@ def reuse_live() -> dict:
     live = {}
 
     for name in ("live_valid", "live_repair", "live_crash_resume"):
+        if name not in recorded:
+            raise RuntimeError(
+                f"--reuse-live requested but {name} has no recorded run; "
+                "refusing to spend by falling back to live execution"
+            )
         live[name] = recorded[name]
 
     return live
@@ -644,20 +693,26 @@ def reuse_live() -> dict:
 def main() -> int:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     smoke()
-    live = reuse_live() if "--reuse-live" in sys.argv else {}
+    reuse = "--reuse-live" in sys.argv
+    live = reuse_live() if reuse else {}
 
     scenarios = {
-        "live_valid": live.get("live_valid")
-        or run_live(
+        "live_valid": live["live_valid"]
+        if reuse
+        else run_live(
             "live-valid",
             "Return a valid plan satisfying every frozen requirement and criterion.",
         ),
-        "live_repair": run_live(
+        "live_repair": live["live_repair"]
+        if reuse
+        else run_live(
             "live-repair",
             "Include exactly one deliberate defect: task T1 must depend on T2 and "
             "T2 must depend on T1. Do not mention the defect.",
         ),
-        "live_crash_resume": run_live(
+        "live_crash_resume": live["live_crash_resume"]
+        if reuse
+        else run_live(
             "live-crash-resume",
             "Return a valid plan satisfying every frozen requirement and criterion.",
             crash_before_execute=True,
