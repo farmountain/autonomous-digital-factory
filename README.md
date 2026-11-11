@@ -36,6 +36,8 @@ src/adf/core/      Finite state machine + acceptance gate
 src/adf/planning/  DAG, CPM, requirements, objectives, assumptions, plans
 src/adf/harness/   Evidence collection, execution state, failure recovery
 src/adf/mcp/       Read-only MCP server (5 tools, no write path)
+src/adf/control/   LangGraph control plane: verification, approval, effects
+src/adf/reliability/  Failure model, bounded retry, circuit breaker, events
 .claude/           Rules, skills, subagents and hook settings
 docker/, compose   Least-privilege verifier sandbox
 examples/          Expense Management capstone (12-task DAG, 10 criteria)
