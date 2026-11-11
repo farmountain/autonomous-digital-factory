@@ -25,6 +25,7 @@ from langgraph.graph import END, StateGraph
 
 from adf.control.authorization import authorize
 from adf.control.crash import CrashPlan
+from adf.control.effect import EffectExecutor, EffectState, EffectVerifier
 from adf.control.identity import (
     ApprovalEvidence,
     ApprovalPolicy,
@@ -80,6 +81,8 @@ class ControlPlane:
         verifier=None,
         crash_plan: CrashPlan | None = None,
         steps_by_task: dict[str, int] | None = None,
+        effects: EffectExecutor | None = None,
+        effect_verifier: EffectVerifier | None = None,
         authenticator: LocalTestAuthenticator | None = None,
         approval_policy: ApprovalPolicy | None = None,
         revocation: RevocationStore | None = None,
@@ -104,6 +107,8 @@ class ControlPlane:
         self.authenticator = authenticator
         self.approval_policy = approval_policy
         self.revocation = revocation
+        self.effects = effects
+        self.effect_verifier = effect_verifier
 
     # -- nodes ---------------------------------------------------------------
 
@@ -256,6 +261,9 @@ class ControlPlane:
                 ],
             }
 
+        if self.effects is not None:
+            return self._execute_external(state)
+
         plan = Plan(**state["plan"])
         plan_digest = state["plan_digest"]
         run_id = state["run_id"]
@@ -290,19 +298,13 @@ class ControlPlane:
                 nonlocal execution
                 previous = execution.state
                 execution = execution.move(target)
-                self.ledger.save_task_state(
-                    run_id,
-                    task_id,
-                    plan_digest,
-                    execution.state.value,
-                    self.ledger.sink_step_count(key),
-                )
-                self.ledger.append_transition(
+                self.ledger.record_transition(
                     run_id,
                     task_id,
                     plan_digest,
                     previous.value,
                     execution.state.value,
+                    steps_applied=self.ledger.sink_step_count(key),
                     reason=reason,
                     attempt_id=attempt_id,
                     idempotency_key=key,
@@ -406,12 +408,138 @@ class ControlPlane:
             ],
         }
 
+    def _execute_external(self, state: RunState) -> dict:
+        plan = Plan(**state["plan"])
+        plan_digest = state["plan_digest"]
+        run_id = state["run_id"]
+        results = []
+        blocked: str | None = None
+
+        graph = validate_dag({task.id: list(task.dependencies) for task in plan.tasks})
+        tasks_by_id = {task.id: task for task in plan.tasks}
+
+        for task_id in topological_sort(graph):
+            task = tasks_by_id[task_id]
+            key = idempotency_key(run_id, task_id, plan_digest)
+            persisted = self.ledger.task_state(run_id, task_id, plan_digest)
+            execution = TaskExecution(
+                task_id=task_id,
+                state=TaskState(persisted) if persisted else TaskState.PLANNED,
+            )
+
+            def move(
+                target: TaskState, reason: str, task_id=task_id, key=key
+            ) -> TaskExecution:
+                nonlocal execution
+                previous = execution.state
+                execution = execution.move(target)
+                self.ledger.record_transition(
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    previous.value,
+                    execution.state.value,
+                    steps_applied=self.ledger.sink_step_count(key),
+                    reason=reason,
+                    idempotency_key=key,
+                    evidence_ref=f"effect:{key[:12]}",
+                )
+                return execution
+
+            if execution.state is TaskState.VERIFIED:
+                results.append(
+                    TaskResult(
+                        task_id=task_id,
+                        idempotency_key=key,
+                        status=execution.state.value,
+                        detail="already verified",
+                        created=False,
+                    ).model_dump()
+                )
+                continue
+
+            if execution.state is TaskState.PLANNED:
+                move(TaskState.STARTED, "external execution begins")
+
+            record = self.effects.execute(
+                run_id,
+                task_id,
+                plan_digest,
+                {"title": task.title, "hours": task.estimated_hours},
+            )
+
+            if record.state in {
+                EffectState.PROVIDER_ACKNOWLEDGED,
+                EffectState.RECONCILED,
+                EffectState.VERIFIED,
+            }:
+                move(TaskState.EFFECT_CONFIRMED, f"provider: {record.state.value}")
+                results.append(
+                    TaskResult(
+                        task_id=task_id,
+                        idempotency_key=key,
+                        status=execution.state.value,
+                        detail=record.detail,
+                        created=True,
+                    ).model_dump()
+                )
+                continue
+
+            if record.state in {
+                EffectState.OUTCOME_UNKNOWN,
+                EffectState.RECONCILIATION_REQUIRED,
+            }:
+                move(TaskState.OUTCOME_UNKNOWN, "provider outcome unknown")
+                blocked = f"{task_id}: {record.state.value}"
+                results.append(
+                    TaskResult(
+                        task_id=task_id,
+                        idempotency_key=key,
+                        status=execution.state.value,
+                        detail=record.detail,
+                        created=False,
+                    ).model_dump()
+                )
+                break
+
+            move(TaskState.FAILED, record.detail or "provider rejected")
+            blocked = f"{task_id}: FAILED"
+            results.append(
+                TaskResult(
+                    task_id=task_id,
+                    idempotency_key=key,
+                    status=execution.state.value,
+                    detail=record.detail,
+                    created=False,
+                ).model_dump()
+            )
+            break
+
+        phase = Phase.OUTCOME_UNKNOWN if blocked else Phase.EXECUTING
+
+        return {
+            "results": results,
+            "phase": phase.value,
+            "error": f"Blocked: {blocked}" if blocked else None,
+            "transitions": [
+                _transition(state, "execute", phase, f"{len(results)} task(s)")
+            ],
+        }
+
     def _crash(self, point: str, task_id: str | None = None) -> None:
         if self.crash_plan is not None:
             self.crash_plan.hit(point, task_id)
 
+    def _after_execute(self, state: RunState) -> str:
+        return (
+            END if state.get("phase") == Phase.OUTCOME_UNKNOWN.value else "final_verify"
+        )
+
     def final_verify_node(self, state: RunState) -> dict:
         self._crash("before_final_verify")
+
+        if self.effect_verifier is not None:
+            return self._final_verify_external(state)
 
         plan = Plan(**state["plan"])
         run_id = state["run_id"]
@@ -488,6 +616,77 @@ class ControlPlane:
             ],
         }
 
+    def _final_verify_external(self, state: RunState) -> dict:
+        plan = Plan(**state["plan"])
+        plan_digest = state["plan_digest"]
+        run_id = state["run_id"]
+        order = topological_sort(
+            validate_dag({task.id: list(task.dependencies) for task in plan.tasks})
+        )
+        failures = []
+        results = []
+
+        for task_id in order:
+            key = idempotency_key(run_id, task_id, plan_digest)
+            verdict = self.effect_verifier.verify(run_id, task_id, plan_digest)
+            persisted = self.ledger.task_state(run_id, task_id, plan_digest)
+
+            if not verdict["verified"]:
+                failures.append(f"{task_id}: {verdict['reason']}")
+                results.append(
+                    TaskResult(
+                        task_id=task_id,
+                        idempotency_key=key,
+                        status=persisted or "MISSING",
+                        detail=verdict["reason"],
+                        created=False,
+                    ).model_dump()
+                )
+                continue
+
+            if self.effects is not None:
+                self.effects.mark_verified(run_id, task_id, plan_digest)
+
+            if persisted == TaskState.EFFECT_CONFIRMED.value:
+                self.ledger.record_transition(
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    TaskState.EFFECT_CONFIRMED.value,
+                    TaskState.VERIFIED.value,
+                    steps_applied=self.ledger.sink_step_count(key),
+                    reason="independent provider verification",
+                    idempotency_key=key,
+                    evidence_ref=f"provider:{key[:12]}",
+                )
+
+            results.append(
+                TaskResult(
+                    task_id=task_id,
+                    idempotency_key=key,
+                    status=TaskState.VERIFIED.value,
+                    detail="verified against provider state",
+                    created=False,
+                ).model_dump()
+            )
+
+        ok = not failures
+        phase = Phase.DONE if ok else Phase.OUTCOME_UNKNOWN
+
+        return {
+            "results": results,
+            "phase": phase.value,
+            "error": None if ok else f"Unverified effects: {failures}",
+            "transitions": [
+                _transition(
+                    state,
+                    "final_verify",
+                    phase,
+                    f"{len(results) - len(failures)}/{len(results)} verified",
+                )
+            ],
+        }
+
     # -- graph ---------------------------------------------------------------
 
     def _after_plan(self, state: RunState) -> str:
@@ -533,7 +732,9 @@ class ControlPlane:
         graph.add_conditional_edges(
             "authorize", self._after_authorize, {"execute": "execute", END: END}
         )
-        graph.add_edge("execute", "final_verify")
+        graph.add_conditional_edges(
+            "execute", self._after_execute, {"final_verify": "final_verify", END: END}
+        )
         graph.add_edge("final_verify", END)
 
         stops = []

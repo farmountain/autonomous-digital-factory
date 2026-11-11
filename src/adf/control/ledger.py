@@ -46,6 +46,27 @@ CREATE TABLE IF NOT EXISTS task_state (
     updated_at TEXT NOT NULL,
     PRIMARY KEY (run_id, task_id, plan_digest)
 );
+CREATE TABLE IF NOT EXISTS effect_records (
+    key TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    plan_digest TEXT NOT NULL,
+    state TEXT NOT NULL,
+    fingerprint TEXT NOT NULL,
+    provider_ref TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    detail TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS effect_transitions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    key TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    from_state TEXT NOT NULL,
+    to_state TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS task_transitions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     run_id TEXT NOT NULL,
@@ -154,6 +175,58 @@ class EffectLedger:
         )
         self._connection.commit()
 
+    def record_transition(
+        self,
+        run_id: str,
+        task_id: str,
+        plan_digest: str,
+        from_state: str,
+        to_state: str,
+        steps_applied: int,
+        reason: str = "",
+        attempt_id: str = "",
+        idempotency_key: str = "",
+        evidence_ref: str = "",
+    ) -> None:
+        """Persist the new state and its transition atomically."""
+        timestamp = datetime.now(UTC).isoformat()
+        seq = self._connection.execute(
+            "SELECT COUNT(*) FROM task_transitions WHERE run_id = ? AND task_id = ?",
+            (run_id, task_id),
+        ).fetchone()[0]
+
+        try:
+            self._connection.execute(
+                "INSERT INTO task_state VALUES (?, ?, ?, ?, ?, ?) "
+                "ON CONFLICT(run_id, task_id, plan_digest) DO UPDATE SET "
+                "state = excluded.state, steps_applied = excluded.steps_applied, "
+                "updated_at = excluded.updated_at",
+                (run_id, task_id, plan_digest, to_state, steps_applied, timestamp),
+            )
+            self._connection.execute(
+                "INSERT INTO task_transitions "
+                "(run_id, task_id, plan_digest, seq, from_state, to_state, reason, "
+                "attempt_id, idempotency_key, evidence_ref, created_at) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    seq + 1,
+                    from_state,
+                    to_state,
+                    reason,
+                    attempt_id,
+                    idempotency_key,
+                    evidence_ref,
+                    timestamp,
+                ),
+            )
+            self._connection.commit()
+        except Exception:
+            self._connection.rollback()
+            raise
+
     def append_transition(
         self,
         run_id: str,
@@ -211,6 +284,95 @@ class EffectLedger:
                 "idempotency_key": row[7],
                 "evidence_ref": row[8],
                 "created_at": row[9],
+            }
+            for row in rows
+        ]
+
+    # -- external effect records -------------------------------------------
+
+    def get_effect(self, key: str) -> dict | None:
+        row = self._connection.execute(
+            "SELECT key, run_id, task_id, plan_digest, state, fingerprint, "
+            "provider_ref, attempts, detail FROM effect_records WHERE key = ?",
+            (key,),
+        ).fetchone()
+
+        if row is None:
+            return None
+
+        return {
+            "key": row[0],
+            "run_id": row[1],
+            "task_id": row[2],
+            "plan_digest": row[3],
+            "state": row[4],
+            "fingerprint": row[5],
+            "provider_ref": row[6],
+            "attempts": row[7],
+            "detail": row[8],
+        }
+
+    def save_effect(self, record) -> None:
+        payload = record if isinstance(record, dict) else record.model_dump()
+        self._connection.execute(
+            "INSERT INTO effect_records VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(key) DO UPDATE SET state = excluded.state, "
+            "provider_ref = excluded.provider_ref, attempts = excluded.attempts, "
+            "detail = excluded.detail, updated_at = excluded.updated_at",
+            (
+                payload["key"],
+                payload["run_id"],
+                payload["task_id"],
+                payload["plan_digest"],
+                payload["state"],
+                payload["fingerprint"],
+                payload.get("provider_ref"),
+                payload.get("attempts", 0),
+                payload.get("detail", ""),
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+        self._connection.commit()
+
+    def append_effect_transition(
+        self, key: str, to_state: str, reason: str = ""
+    ) -> None:
+        last = self._connection.execute(
+            "SELECT to_state FROM effect_transitions WHERE key = ? "
+            "ORDER BY id DESC LIMIT 1",
+            (key,),
+        ).fetchone()
+        seq = self._connection.execute(
+            "SELECT COUNT(*) FROM effect_transitions WHERE key = ?", (key,)
+        ).fetchone()[0]
+        self._connection.execute(
+            "INSERT INTO effect_transitions "
+            "(key, seq, from_state, to_state, reason, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                key,
+                seq + 1,
+                last[0] if last else "",
+                to_state,
+                reason,
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+        self._connection.commit()
+
+    def effect_transitions(self, key: str) -> list[dict]:
+        rows = self._connection.execute(
+            "SELECT seq, from_state, to_state, reason, created_at "
+            "FROM effect_transitions WHERE key = ? ORDER BY id",
+            (key,),
+        ).fetchall()
+        return [
+            {
+                "seq": row[0],
+                "from_state": row[1],
+                "to_state": row[2],
+                "reason": row[3],
+                "created_at": row[4],
             }
             for row in rows
         ]

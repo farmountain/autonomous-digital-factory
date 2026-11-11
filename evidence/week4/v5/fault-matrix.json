@@ -1,0 +1,128 @@
+{
+  "experiment": "W4-V5",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+  "cases": [
+    {
+      "case": "response-lost-after-apply",
+      "mode": "TIMEOUT_AFTER_COMMIT",
+      "effect_state": "RECONCILED",
+      "provider_effects": 1,
+      "submit_calls": 1,
+      "query_calls": 1,
+      "transitions": [
+        "SUBMITTED",
+        "RECONCILED"
+      ],
+      "verified": true
+    },
+    {
+      "case": "timeout-before-commit",
+      "mode": "TIMEOUT_BEFORE_COMMIT",
+      "effect_state": "FAILED",
+      "provider_effects": 0,
+      "submit_calls": 2,
+      "query_calls": 2,
+      "transitions": [
+        "SUBMITTED",
+        "FAILED"
+      ],
+      "verified": false
+    },
+    {
+      "case": "provider-query-unavailable",
+      "mode": "QUERY_UNAVAILABLE",
+      "effect_state": "RECONCILIATION_REQUIRED",
+      "provider_effects": 1,
+      "submit_calls": 1,
+      "query_calls": 1,
+      "transitions": [
+        "SUBMITTED",
+        "PROVIDER_ACKNOWLEDGED",
+        "OUTCOME_UNKNOWN",
+        "RECONCILIATION_REQUIRED"
+      ],
+      "verified": true
+    },
+    {
+      "case": "provider-cannot-decide",
+      "mode": "QUERY_UNKNOWN",
+      "effect_state": "RECONCILIATION_REQUIRED",
+      "provider_effects": 1,
+      "submit_calls": 1,
+      "query_calls": 1,
+      "transitions": [
+        "SUBMITTED",
+        "PROVIDER_ACKNOWLEDGED",
+        "OUTCOME_UNKNOWN",
+        "RECONCILIATION_REQUIRED"
+      ],
+      "verified": true
+    },
+    {
+      "case": "idempotency-key-expired",
+      "mode": "KEY_EXPIRED",
+      "effect_state": "FAILED",
+      "provider_effects": 0,
+      "submit_calls": 1,
+      "query_calls": 0,
+      "transitions": [
+        "SUBMITTED",
+        "FAILED"
+      ],
+      "verified": false
+    },
+    {
+      "case": "duplicate-acknowledgements",
+      "mode": "DUPLICATE_ACK",
+      "effect_state": "RECONCILED",
+      "provider_effects": 1,
+      "submit_calls": 1,
+      "query_calls": 1,
+      "transitions": [
+        "SUBMITTED",
+        "PROVIDER_ACKNOWLEDGED",
+        "RECONCILED"
+      ],
+      "verified": true
+    },
+    {
+      "case": "duplicate-and-delayed",
+      "mode": "ACK_LOST",
+      "effect_state": "RECONCILED",
+      "provider_effects": 1,
+      "submit_calls": 1,
+      "query_calls": 1,
+      "transitions": [
+        "SUBMITTED",
+        "RECONCILED"
+      ],
+      "verified": true
+    },
+    {
+      "case": "crash-before-request",
+      "mode": "process restart after authorization",
+      "effect_state": "DONE",
+      "provider_effects": 4,
+      "submit_calls": null,
+      "query_calls": null,
+      "transitions": [],
+      "verified": true
+    },
+    {
+      "case": "provider-without-outcome-query",
+      "mode": "no query support",
+      "effect_state": "RECONCILIATION_REQUIRED",
+      "provider_effects": 1,
+      "submit_calls": 1,
+      "query_calls": 0,
+      "transitions": [
+        "SUBMITTED",
+        "PROVIDER_ACKNOWLEDGED",
+        "OUTCOME_UNKNOWN",
+        "RECONCILIATION_REQUIRED"
+      ],
+      "verified": false
+    }
+  ]
+}

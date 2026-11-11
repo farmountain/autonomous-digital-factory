@@ -28,9 +28,12 @@ class Phase(StrEnum):
     REJECTED = "REJECTED"
     REFUSED = "REFUSED"
     FAILED = "FAILED"
+    OUTCOME_UNKNOWN = "OUTCOME_UNKNOWN"
 
 
-TERMINAL_PHASES = frozenset({Phase.DONE, Phase.REJECTED, Phase.REFUSED, Phase.FAILED})
+TERMINAL_PHASES = frozenset(
+    {Phase.DONE, Phase.REJECTED, Phase.REFUSED, Phase.FAILED, Phase.OUTCOME_UNKNOWN}
+)
 
 
 class Transition(BaseModel):
