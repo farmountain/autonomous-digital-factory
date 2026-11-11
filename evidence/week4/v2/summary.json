@@ -1,0 +1,16 @@
+{
+  "experiment": "W4-V2",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "scenarios": [
+    {
+      "experiment": "EXP-004-CONTROLLED",
+      "refusal_phase": "REJECTED",
+      "refusal_effects": 0,
+      "approval_phase": null,
+      "approval_effects": 0,
+      "failure_phase": null,
+      "failure_effects": 0,
+      "cost_usd": 0
+    }
+  ]
+}

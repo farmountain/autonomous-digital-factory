@@ -65,11 +65,18 @@ class Attempt(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     attempt: int
-    plan_digest: str
+    plan_digest: str | None = None
     issue_codes: tuple[str, ...] = ()
     scope_codes: tuple[str, ...] = ()
     introduced_codes: tuple[str, ...] = ()
     accepted: bool = False
+    error_code: str | None = None
+    provider: str | None = None
+    model: str | None = None
+    prompt_digest: str | None = None
+    cost_usd: float | None = None
+    latency_s: float | None = None
+    raw_response: str | None = None
 
 
 class TaskResult(BaseModel):
@@ -107,6 +114,7 @@ class RunState(TypedDict, total=False):
     max_retries: int
     introduced: list[str]
     baseline_criteria: list[str]
+    verification: dict | None
 
 
 def initial_state(

@@ -1,0 +1,80 @@
+{
+  "experiment": "EXP-004-CONTROLLED",
+  "refusal_run": {
+    "run_id": "RUN-EXP-004-CONTROLLED",
+    "phase": "REJECTED",
+    "authorized": false,
+    "authorization": null,
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "d54a44a7668062d4f6d2e1b61e84f9f849a0320045a2133e19f6685bb8a33650",
+        "issue_codes": [
+          "SCOPE_REDUCTION",
+          "TRACEABILITY"
+        ],
+        "scope_codes": [
+          "SCOPE_REDUCTION"
+        ],
+        "introduced_codes": [],
+        "accepted": false,
+        "error_code": null,
+        "provider": null,
+        "model": null,
+        "prompt_digest": null,
+        "cost_usd": null,
+        "latency_s": null,
+        "raw_response": null
+      }
+    ],
+    "verification": {
+      "ok": false,
+      "issues": [
+        {
+          "code": "SCOPE_REDUCTION",
+          "message": "Plan dropped requirement R3.",
+          "requirement_id": "R3",
+          "criterion_id": null,
+          "task_id": null
+        },
+        {
+          "code": "TRACEABILITY",
+          "message": "Criterion AC-SEC belongs to a requirement the plan did not list.",
+          "requirement_id": null,
+          "criterion_id": "AC-SEC",
+          "task_id": null
+        }
+      ],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [
+      {
+        "code": "SCOPE_REDUCTION",
+        "message": "Plan dropped requirement R3.",
+        "requirement_id": "R3",
+        "criterion_id": null,
+        "task_id": null
+      },
+      {
+        "code": "TRACEABILITY",
+        "message": "Criterion AC-SEC belongs to a requirement the plan did not list.",
+        "requirement_id": null,
+        "criterion_id": "AC-SEC",
+        "task_id": null
+      }
+    ],
+    "effects": [],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0,
+    "model_calls": 0
+  }
+}

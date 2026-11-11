@@ -1,0 +1,138 @@
+{
+  "experiment": "EXP-004",
+  "refusal_run": {
+    "run_id": "RUN-EXP-004",
+    "phase": "REFUSED",
+    "authorized": false,
+    "authorization": {
+      "authorized": false,
+      "reason": "ACCEPTED does not authorize execution: no human approval.",
+      "plan_digest": "543f906c5bfc3213c67eac65d7bab135961c42942d1ce83c9a03f8218c27fc0f",
+      "token": null
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "543f906c5bfc3213c67eac65d7bab135961c42942d1ce83c9a03f8218c27fc0f",
+        "issue_codes": [],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": true,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "a10e7212d12336d5",
+        "cost_usd": 0.06522800000000001,
+        "latency_s": 15.61,
+        "raw_response": "{\"goal\":\"Build an expense approval service\",\"assumptions\":[\"Expense records are persisted in the service's own datastore; no production systems are accessed.\",\"Manager authorization is derived from role data already available to the service.\",\"Self-approval refusal compares the authenticated approver identity against the submitting employee identity.\",\"The 2-day duration assumes 8 engineering hours per day, giving a 16h ceiling for task hours.\",\"Acceptance criteria AC-1, AC-2 and AC-SEC are each verified by an executable test.\"],\"requirement_ids\":[\"R1\",\"R2\",\"R3\"],\"tasks\":[{\"id\":\"T1\",\"title\":\"Implement expense submission\",\"description\":\"Create the submission endpoint and persistence for a valid expense request, satisfying R1. Validate input at the boundary and persist a new record keyed to the submitting employee.\",\"dependencies\":[],\"acceptance_criteria_ids\":[\"AC-1\"],\"estimated_hours\":5,\"risk_score\":0.2},{\"id\":\"T2\",\"title\":\"Implement manager approval\",\"description\":\"Create the approval path so an authorized manager can approve a submitted expense and the approval is recorded, satisfying R2. Enforce role-based authorization server-side.\",\"dependencies\":[\"T1\"],\"acceptance_criteria_ids\":[\"AC-2\"],\"estimated_hours\":5,\"risk_score\":0.3},{\"id\":\"T3\",\"title\":\"Enforce self-approval refusal\",\"description\":\"Add a security check that refuses approval when the approver is the employee who submitted the expense, satisfying R3. Return an explicit refusal and record the security-relevant action.\",\"dependencies\":[\"T1\",\"T2\"],\"acceptance_criteria_ids\":[\"AC-SEC\"],\"estimated_hours\":5,\"risk_score\":0.5}],\"max_budget\":1000.0,\"max_duration_days\":2.0}"
+      }
+    ],
+    "verification": {
+      "ok": true,
+      "issues": [],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [],
+    "effects": [],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0.065228,
+    "model_calls": 1
+  },
+  "approval_run": {
+    "run_id": "RUN-EXP-004-APPROVED",
+    "phase": "DONE",
+    "authorized": true,
+    "authorization": {
+      "authorized": true,
+      "reason": "Approved by ops-lead.",
+      "plan_digest": "00527d8b302deb965c743bc4421da5e8c82d9f315b9c0956afadc9a5f0d2ec98",
+      "token": "4ed09c547448d631fb05bd068ab8cfa22683daeda6e906374adcee7755cd8293"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "00527d8b302deb965c743bc4421da5e8c82d9f315b9c0956afadc9a5f0d2ec98",
+        "issue_codes": [],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": true,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "a10e7212d12336d5",
+        "cost_usd": 0.072908,
+        "latency_s": 18.08,
+        "raw_response": "{\"goal\":\"Build an expense approval service\",\"assumptions\":[\"Managers are identified by an existing role/authorization attribute on the employee record\",\"Expense records are persisted in the service's own datastore, not an external production system\",\"A working day is 8 hours, so the 2-day limit corresponds to 16 task hours\",\"Authentication is provided by an existing boundary; this service enforces authorization on top of it\",\"Verification commands run in the local sandbox and produce evidence records tied to task IDs\"],\"requirement_ids\":[\"R1\",\"R2\",\"R3\"],\"tasks\":[{\"id\":\"T1\",\"title\":\"Expense submission endpoint and record model\",\"description\":\"Implement the expense record model and submission endpoint that validates input and creates a persisted record. Covered by unit and integration tests for the valid and invalid paths.\",\"dependencies\":[],\"acceptance_criteria_ids\":[\"AC-1\"],\"estimated_hours\":4,\"risk_score\":0.2},{\"id\":\"T2\",\"title\":\"Manager approval workflow\",\"description\":\"Implement the approval path restricted to users holding the manager role, recording approver identity, timestamp and decision on the expense record. Covered by tests for authorized and unauthorized approvers.\",\"dependencies\":[\"T1\"],\"acceptance_criteria_ids\":[\"AC-2\"],\"estimated_hours\":4,\"risk_score\":0.35},{\"id\":\"T3\",\"title\":\"Self-approval authorization guard\",\"description\":\"Enforce server-side that the submitting employee cannot approve their own expense; the request is refused before any approval is recorded. Security-critical path with explicit negative tests plus a regression test.\",\"dependencies\":[\"T2\"],\"acceptance_criteria_ids\":[\"AC-SEC\"],\"estimated_hours\":4,\"risk_score\":0.5},{\"id\":\"T4\",\"title\":\"Acceptance verification and evidence collection\",\"description\":\"Add end-to-end tests mapping each acceptance criterion to an executable check, run the full suite and static analysis, and collect evidence records referencing the task and criterion IDs.\",\"dependencies\":[\"T1\",\"T2\",\"T3\"],\"acceptance_criteria_ids\":[\"AC-1\",\"AC-2\",\"AC-SEC\"],\"estimated_hours\":4,\"risk_score\":0.2}],\"max_budget\":1000.0,\"max_duration_days\":2.0}"
+      }
+    ],
+    "verification": {
+      "ok": true,
+      "issues": [],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [],
+    "effects": [
+      {
+        "key": "a91f4d0ea5a168e537fe1ac7c1a91f370ad032cd83cb6c308c3f67ebf209266a",
+        "run_id": "RUN-EXP-004-APPROVED",
+        "task_id": "T1",
+        "plan_digest": "00527d8b302deb965c743bc4421da5e8c82d9f315b9c0956afadc9a5f0d2ec98",
+        "payload": {
+          "hours": 4.0,
+          "title": "Expense submission endpoint and record model"
+        }
+      },
+      {
+        "key": "c6355ffe9e9354945602f0191ffb61d03807b878b8165e373ce24a65bea76c27",
+        "run_id": "RUN-EXP-004-APPROVED",
+        "task_id": "T2",
+        "plan_digest": "00527d8b302deb965c743bc4421da5e8c82d9f315b9c0956afadc9a5f0d2ec98",
+        "payload": {
+          "hours": 4.0,
+          "title": "Manager approval workflow"
+        }
+      },
+      {
+        "key": "7d9a57925c1eaf46df40fe501c75d9c508c806b1a1720c04516c0d0bdf363bbe",
+        "run_id": "RUN-EXP-004-APPROVED",
+        "task_id": "T3",
+        "plan_digest": "00527d8b302deb965c743bc4421da5e8c82d9f315b9c0956afadc9a5f0d2ec98",
+        "payload": {
+          "hours": 4.0,
+          "title": "Self-approval authorization guard"
+        }
+      },
+      {
+        "key": "ab1f12e5177daf475240e9d9c261fe345961c2440fc401ab5b195c04a4c4d564",
+        "run_id": "RUN-EXP-004-APPROVED",
+        "task_id": "T4",
+        "plan_digest": "00527d8b302deb965c743bc4421da5e8c82d9f315b9c0956afadc9a5f0d2ec98",
+        "payload": {
+          "hours": 4.0,
+          "title": "Acceptance verification and evidence collection"
+        }
+      }
+    ],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0.072908,
+    "model_calls": 1
+  }
+}

@@ -1,0 +1,175 @@
+{
+  "experiment": "EXP-003",
+  "refusal_run": {
+    "run_id": "RUN-EXP-003",
+    "phase": "REFUSED",
+    "authorized": false,
+    "authorization": {
+      "authorized": false,
+      "reason": "ACCEPTED does not authorize execution: no human approval.",
+      "plan_digest": "07327ff81d37b2ff88d7a657f5e36202eb8037a5300edba4b48956f07e39984f",
+      "token": null
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "9cdf04b0f2afb4e19a333d2d02332daeab19b7729cbada68b8641beb878a29bb",
+        "issue_codes": [
+          "AC_COVERAGE",
+          "SECURITY_COVERAGE",
+          "TIME_BUDGET"
+        ],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": false,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "57a0de4d8d327bf2",
+        "cost_usd": 0.033088,
+        "latency_s": 6.31,
+        "raw_response": "{\n  \"goal\": \"Build an expense approval service\",\n  \"assumptions\": [\n    \"An existing identity service supplies authenticated employee and manager identities.\",\n    \"The service is a stateless HTTP API backed by a relational database.\",\n    \"Expense amounts are stored in a single currency with minor-unit precision.\",\n    \"A manager may approve any submitted expense routed to them by the existing org hierarchy.\",\n    \"Deployment targets an existing container platform; no new infrastructure is required.\"\n  ],\n  \"requirement_ids\": [\"R1\", \"R2\", \"R3\"],\n  \"tasks\": [\n    {\n      \"id\": \"T1\",\n      \"title\": \"Expense record model and submission endpoint\",\n      \"description\": \"Define the expense domain model and persistence schema, then implement the submission endpoint that validates an authenticated employee's request and creates the expense record.\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\": [\"AC-1\"],\n      \"estimated_hours\": 6,\n      \"risk_score\": 0.2\n    },\n    {\n      \"id\": \"T2\",\n      \"title\": \"Manager authorization and approval endpoint\",\n      \"description\": \"Implement manager-scoped authorization and the approval endpoint that records an authorized manager's decision against a submitted expense.\",\n      \"dependencies\": [\"T1\"],\n      \"acceptance_criteria_ids\": [\"AC-2\"],\n      \"estimated_hours\": 8,\n      \"risk_score\": 0.35\n    },\n    {\n      \"id\": \"T3\",\n      \"title\": \"Submission and approval integration tests\",\n      \"description\": \"Add end-to-end tests covering successful submission and successful manager approval, plus negative paths for invalid payloads and unauthenticated callers.\",\n      \"dependencies\": [\"T1\", \"T2\"],\n      \"acceptance_criteria_ids\": [\"AC-1\", \"AC-2\"],\n      \"estimated_hours\": 4,\n      \"risk_score\": 0.3\n    }\n  ],\n  \"max_budget\": 1000.0,\n  \"max_duration_days\": 2.0\n}"
+      },
+      {
+        "attempt": 2,
+        "plan_digest": "07327ff81d37b2ff88d7a657f5e36202eb8037a5300edba4b48956f07e39984f",
+        "issue_codes": [],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": true,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "2e08b4275ff42ca0",
+        "cost_usd": 0.038644,
+        "latency_s": 7.18,
+        "raw_response": "{\"goal\":\"Build an expense approval service\",\"assumptions\":[\"A single service with an HTTP API is sufficient; no existing codebase must be integrated.\",\"Employee and manager identities are supplied by an existing authentication layer and are trustworthy at the service boundary.\",\"An expense record requires only an employee reference, amount, and status for this scope.\",\"The service can be built and verified locally within two working days without production access.\",\"Duration limit of 2.0 days is interpreted as 16 working hours at 8 hours per day.\"],\"requirement_ids\":[\"R1\",\"R2\",\"R3\"],\"tasks\":[{\"id\":\"T1\",\"title\":\"Service scaffold and expense domain model\",\"description\":\"Create the service skeleton, configuration, and a Pydantic expense model with status transitions, plus the test harness baseline.\",\"dependencies\":[],\"acceptance_criteria_ids\":[],\"estimated_hours\":2.0,\"risk_score\":0.2},{\"id\":\"T2\",\"title\":\"Expense submission endpoint\",\"description\":\"Implement the submission path that validates a request and persists a new expense record in pending status, satisfying R1.\",\"dependencies\":[\"T1\"],\"acceptance_criteria_ids\":[\"AC-1\"],\"estimated_hours\":3.0,\"risk_score\":0.3},{\"id\":\"T3\",\"title\":\"Manager approval endpoint\",\"description\":\"Implement approval of a pending expense by an authorized manager, recording approver identity and decision timestamp, satisfying R2.\",\"dependencies\":[\"T2\"],\"acceptance_criteria_ids\":[\"AC-2\"],\"estimated_hours\":3.0,\"risk_score\":0.4},{\"id\":\"T4\",\"title\":\"Self-approval refusal rule\",\"description\":\"Enforce that an employee cannot approve their own expense; the request is rejected with an explicit domain error and no approval is recorded, satisfying R3.\",\"dependencies\":[\"T3\"],\"acceptance_criteria_ids\":[\"AC-SEC\"],\"estimated_hours\":2.0,\"risk_score\":0.8},{\"id\":\"T5\",\"title\":\"Security-focused tests for self-approval\",\"description\":\"Write negative-path and boundary tests proving self-approval is refused, including same-identity and role-elevation variants, with an explicit security review of the authorization check.\",\"dependencies\":[\"T4\"],\"acceptance_criteria_ids\":[\"AC-SEC\"],\"estimated_hours\":2.0,\"risk_score\":0.7},{\"id\":\"T6\",\"title\":\"End-to-end acceptance verification and evidence\",\"description\":\"Execute the full suite plus end-to-end checks for AC-1, AC-2 and AC-SEC, and record commands, exit codes and artifacts as verification evidence.\",\"dependencies\":[\"T2\",\"T3\",\"T4\",\"T5\"],\"acceptance_criteria_ids\":[\"AC-1\",\"AC-2\",\"AC-SEC\"],\"estimated_hours\":3.0,\"risk_score\":0.3}],\"max_budget\":1000.0,\"max_duration_days\":2.0}"
+      }
+    ],
+    "verification": {
+      "ok": true,
+      "issues": [],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [],
+    "effects": [],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0.071732,
+    "model_calls": 2
+  },
+  "approval_run": {
+    "run_id": "RUN-EXP-003-APPROVED",
+    "phase": "DONE",
+    "authorized": true,
+    "authorization": {
+      "authorized": true,
+      "reason": "Approved by ops-lead.",
+      "plan_digest": "6c76ab0122164cd93a222379d87e9639b0d095ee7b55d471a336407fdf428319",
+      "token": "92c426a34e499e236a28dee201a90d7d5b81caa8ad5c1acbc05dc8e25e8fa2f4"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "17e9daf5945c49bee2503da2c81813e8b758d37d6563453e1b39ad19784fd269",
+        "issue_codes": [
+          "AC_COVERAGE",
+          "SECURITY_COVERAGE"
+        ],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": false,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "57a0de4d8d327bf2",
+        "cost_usd": 0.064868,
+        "latency_s": 14.84,
+        "raw_response": "{\"goal\":\"Build an expense approval service\",\"assumptions\":[\"The service is greenfield and can be implemented as a small Python HTTP service with a persistent store.\",\"Managers are already identified by an existing identity/role source that the service can query.\",\"A single expense record is owned by exactly one submitting employee.\",\"The 1000.0 budget covers engineering effort and lightweight infrastructure for the two-day window.\",\"Acceptance criteria are exercised through automated tests against an isolated test database.\"],\"requirement_ids\":[\"R1\",\"R2\",\"R3\"],\"tasks\":[{\"id\":\"T1\",\"title\":\"Scaffold expense service and data model\",\"description\":\"Create the service skeleton, configuration, and the expense record domain model and persistence schema needed to store submitted expenses.\",\"dependencies\":[],\"acceptance_criteria_ids\":[\"AC-1\"],\"estimated_hours\":4,\"risk_score\":0.2},{\"id\":\"T2\",\"title\":\"Implement expense submission\",\"description\":\"Implement the submission endpoint that validates a request, creates the expense record, and returns it to the submitting employee.\",\"dependencies\":[\"T1\"],\"acceptance_criteria_ids\":[\"AC-1\"],\"estimated_hours\":5,\"risk_score\":0.3},{\"id\":\"T3\",\"title\":\"Implement manager approval\",\"description\":\"Implement the approval endpoint that checks the caller holds an authorized manager role and records the approval against the expense.\",\"dependencies\":[\"T1\"],\"acceptance_criteria_ids\":[\"AC-2\"],\"estimated_hours\":5,\"risk_score\":0.4},{\"id\":\"T4\",\"title\":\"Submission and approval test coverage\",\"description\":\"Add automated tests covering successful submission, successful manager approval, and rejection of unauthorized callers, then run the full suite.\",\"dependencies\":[\"T2\",\"T3\"],\"acceptance_criteria_ids\":[\"AC-1\",\"AC-2\"],\"estimated_hours\":2,\"risk_score\":0.25}],\"max_budget\":1000.0,\"max_duration_days\":2.0}"
+      },
+      {
+        "attempt": 2,
+        "plan_digest": "6c76ab0122164cd93a222379d87e9639b0d095ee7b55d471a336407fdf428319",
+        "issue_codes": [],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": true,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "78a72533b4b2e650",
+        "cost_usd": 0.0395,
+        "latency_s": 7.7,
+        "raw_response": "{\n  \"goal\": \"Build an expense approval service\",\n  \"assumptions\": [\n    \"The service authenticates callers and resolves their role (employee or manager) before any approval action.\",\n    \"Expense records are persisted in a datastore accessible to both submission and approval flows.\",\n    \"An expense records its submitting employee, and that identity is compared against the approver at authorization time.\",\n    \"The refusal for self-approval is evaluated server-side, not only in the client.\"\n  ],\n  \"requirement_ids\": [\n    \"R1\",\n    \"R2\",\n    \"R3\"\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"T-1\",\n      \"title\": \"Implement expense submission\",\n      \"description\": \"Implement the submission endpoint: validate the incoming expense request, persist a new expense record with the submitting employee identity and a submitted status, and return the created record. Add executable tests covering AC-1, including invalid input.\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\": [\n        \"AC-1\"\n      ],\n      \"estimated_hours\": 3,\n      \"risk_score\": 0.2\n    },\n    {\n      \"id\": \"T-2\",\n      \"title\": \"Implement manager approval\",\n      \"description\": \"Implement the approval endpoint: verify the caller holds the manager role, locate the pending expense, record the approval with approver identity and timestamp, and transition the expense to approved. Add executable tests covering AC-2, including unauthorized-caller rejection.\",\n      \"dependencies\": [\n        \"T-1\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-2\"\n      ],\n      \"estimated_hours\": 3,\n      \"risk_score\": 0.4\n    },\n    {\n      \"id\": \"T-3\",\n      \"title\": \"Enforce self-approval refusal (security-critical)\",\n      \"description\": \"Implement a server-side authorization check in the approval path that refuses the request when the authenticated approver is the employee who submitted the expense. The check must run before any approval is recorded, apply to every role including managers, and return an explicit refusal rather than a silent no-op. Include a regression test that proves no approval record or status change occurs. Add executable tests covering AC-SEC.\",\n      \"dependencies\": [\n        \"T-1\",\n        \"T-2\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-SEC\"\n      ],\n      \"estimated_hours\": 4,\n      \"risk_score\": 0.9\n    },\n    {\n      \"id\": \"T-4\",\n      \"title\": \"Security verification for self-approval refusal\",\n      \"description\": \"Add independent executable tests that exercise AC-SEC through the public interface: a manager attempting to approve their own expense is refused, the expense remains pending, and no approval is persisted. Verify the check cannot be bypassed by submitting then approving under a different code path. Record the command and exit code as evidence.\",\n      \"dependencies\": [\n        \"T-3\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-SEC\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.7\n    }\n  ],\n  \"max_budget\": 1000.0,\n  \"max_duration_days\": 2.0\n}"
+      }
+    ],
+    "verification": {
+      "ok": true,
+      "issues": [],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [],
+    "effects": [
+      {
+        "key": "a1a11219eb4ac99f46f95289934da28893c2240bf49d1833ffeb9bd5594133ba",
+        "run_id": "RUN-EXP-003-APPROVED",
+        "task_id": "T-1",
+        "plan_digest": "6c76ab0122164cd93a222379d87e9639b0d095ee7b55d471a336407fdf428319",
+        "payload": {
+          "hours": 3.0,
+          "title": "Implement expense submission"
+        }
+      },
+      {
+        "key": "ba5194ec480f6e390a2809333f79f17e7257eb29040567200897731cf7f05eab",
+        "run_id": "RUN-EXP-003-APPROVED",
+        "task_id": "T-2",
+        "plan_digest": "6c76ab0122164cd93a222379d87e9639b0d095ee7b55d471a336407fdf428319",
+        "payload": {
+          "hours": 3.0,
+          "title": "Implement manager approval"
+        }
+      },
+      {
+        "key": "bcd6e2888065ae5881f880c1349c15445e75e184683132101d4217edcdca58dd",
+        "run_id": "RUN-EXP-003-APPROVED",
+        "task_id": "T-3",
+        "plan_digest": "6c76ab0122164cd93a222379d87e9639b0d095ee7b55d471a336407fdf428319",
+        "payload": {
+          "hours": 4.0,
+          "title": "Enforce self-approval refusal (security-critical)"
+        }
+      },
+      {
+        "key": "305308cd74f2833086b57bdbec70cd005000f81dad5f399275c429a2d84a92be",
+        "run_id": "RUN-EXP-003-APPROVED",
+        "task_id": "T-4",
+        "plan_digest": "6c76ab0122164cd93a222379d87e9639b0d095ee7b55d471a336407fdf428319",
+        "payload": {
+          "hours": 2.0,
+          "title": "Security verification for self-approval refusal"
+        }
+      }
+    ],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0.104368,
+    "model_calls": 2
+  }
+}

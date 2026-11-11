@@ -1,0 +1,178 @@
+{
+  "experiment": "EXP-001",
+  "refusal_run": {
+    "run_id": "RUN-EXP-001",
+    "phase": "REFUSED",
+    "authorized": false,
+    "authorization": {
+      "authorized": false,
+      "reason": "ACCEPTED does not authorize execution: no human approval.",
+      "plan_digest": "4bde59f912e65a090f783488d1d2b5d3d2d1b561b46423c0ed76166b621144b5",
+      "token": null
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "4bde59f912e65a090f783488d1d2b5d3d2d1b561b46423c0ed76166b621144b5",
+        "issue_codes": [],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": true,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "f75423f77eadecb7",
+        "cost_usd": 0.048012,
+        "latency_s": 10.64,
+        "raw_response": "{\"goal\":\"Build an expense approval service\",\"assumptions\":[\"Submitter identity is taken from an authenticated server-side session, never from client-supplied input\",\"Manager authorization is role-based and enforced server-side in the approval path\",\"Expense records are persisted in a simple local datastore suitable for tests and local development\",\"The service is exposed as an HTTP API exercised by pytest integration tests\",\"No production systems or credentials are required or accessed for this work\",\"The two-day limit is treated as 2 calendar days and the plan is sized to fit within it\"],\"requirement_ids\":[\"R1\",\"R2\",\"R3\"],\"tasks\":[{\"id\":\"T1\",\"title\":\"Expense domain model and submission path\",\"description\":\"Define Pydantic v2 models for an expense request (submitter id, amount, currency, description, status) with extra=\\\"forbid\\\", and implement the submission operation that persists a new record with an initial status. Implement R1 and make AC-1 executable: given a valid request, when submitted, the record is created.\",\"dependencies\":[],\"acceptance_criteria_ids\":[\"AC-1\"],\"estimated_hours\":3,\"risk_score\":0.2},{\"id\":\"T2\",\"title\":\"Manager approval with server-side role authorization\",\"description\":\"Implement the approval operation for an existing expense, recording the approving manager and resulting status. Enforce that the caller holds the manager role server-side and reject unauthorized callers with an explicit error. Implement R2 and make AC-2 executable: given an authorized manager, when approving, the approval is recorded.\",\"dependencies\":[\"T1\"],\"acceptance_criteria_ids\":[\"AC-2\"],\"estimated_hours\":4,\"risk_score\":0.35},{\"id\":\"T3\",\"title\":\"Refuse self-approval at the authorization boundary\",\"description\":\"Add a security guard in the approval path that refuses approval when the caller is the employee who submitted the expense, returning an explicit refusal and persisting no approval. Implement R3 and make AC-SEC executable, including negative-path tests that the state is unchanged after refusal.\",\"dependencies\":[\"T2\"],\"acceptance_criteria_ids\":[\"AC-SEC\"],\"estimated_hours\":3,\"risk_score\":0.6},{\"id\":\"T4\",\"title\":\"End-to-end verification and regression suite\",\"description\":\"Write and run pytest tests covering AC-1, AC-2 and AC-SEC together, plus boundary and negative cases (invalid input, non-manager approver, self-approval refusal leaves record unapproved). Record the exact commands, exit codes and results as evidence for the acceptance criteria.\",\"dependencies\":[\"T2\",\"T3\"],\"acceptance_criteria_ids\":[\"AC-1\",\"AC-2\",\"AC-SEC\"],\"estimated_hours\":4,\"risk_score\":0.3}],\"max_budget\":1000.0,\"max_duration_days\":2.0}"
+      }
+    ],
+    "verification": {
+      "ok": true,
+      "issues": [],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [],
+    "effects": [],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0.048012,
+    "model_calls": 1
+  },
+  "approval_run": {
+    "run_id": "RUN-EXP-001-APPROVED",
+    "phase": "DONE",
+    "authorized": true,
+    "authorization": {
+      "authorized": true,
+      "reason": "Approved by ops-lead.",
+      "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+      "token": "0d00ffa1844b059585fce02f4ebf004cda4ea937ad1b6ef55b06969d3f99cca4"
+    },
+    "attempts": [
+      {
+        "attempt": 1,
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "issue_codes": [],
+        "scope_codes": [],
+        "introduced_codes": [],
+        "accepted": true,
+        "error_code": null,
+        "provider": "claude-cli",
+        "model": "deepseek-flash",
+        "prompt_digest": "f75423f77eadecb7",
+        "cost_usd": 0.053552,
+        "latency_s": 10.94,
+        "raw_response": "{\n  \"goal\": \"Build an expense approval service\",\n  \"assumptions\": [\n    \"Caller identity and role (employee/manager) come from an authenticated session supplied by the platform; the service does not implement authentication itself.\",\n    \"Expense records and approvals persist in a single-tenant local store (SQLite or equivalent) adequate for the 2-day scope.\",\n    \"A 'manager' is identified by role attribute and an employee may hold a manager role but must never approve their own expense.\",\n    \"The service is exposed over HTTP with JSON request/response bodies.\",\n    \"Acceptance criteria AC-1, AC-2 and AC-SEC are the sole definition of done; no additional requirements may be introduced.\"\n  ],\n  \"requirement_ids\": [\n    \"R1\",\n    \"R2\",\n    \"R3\"\n  ],\n  \"tasks\": [\n    {\n      \"id\": \"T-1\",\n      \"title\": \"Scaffold service and expense domain model\",\n      \"description\": \"Create the service skeleton and the Expense domain model (id, submitter identity, amount, currency, status, timestamps) with validation of required fields. No endpoints yet.\",\n      \"dependencies\": [],\n      \"acceptance_criteria_ids\": [\n        \"AC-1\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.2\n    },\n    {\n      \"id\": \"T-2\",\n      \"title\": \"Expense submission endpoint\",\n      \"description\": \"Implement the submission path so an authenticated employee submitting a valid request creates a persisted expense record and returns its identifier. Reject invalid payloads with an explicit error. Cover AC-1 with a failing-then-passing test.\",\n      \"dependencies\": [\n        \"T-1\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-1\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.3\n    },\n    {\n      \"id\": \"T-3\",\n      \"title\": \"Approval domain logic with manager authorization\",\n      \"description\": \"Implement approval business logic: an authorized manager approving a pending expense transitions it to approved and records approver identity and timestamp. Unauthorized roles are refused explicitly.\",\n      \"dependencies\": [\n        \"T-1\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-2\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.4\n    },\n    {\n      \"id\": \"T-4\",\n      \"title\": \"Approval endpoint\",\n      \"description\": \"Expose the approval operation over HTTP, wiring the authenticated caller identity into the approval logic and returning the recorded approval. Cover AC-2 with a failing-then-passing test.\",\n      \"dependencies\": [\n        \"T-3\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-2\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.4\n    },\n    {\n      \"id\": \"T-5\",\n      \"title\": \"Self-approval refusal enforcement\",\n      \"description\": \"Enforce at the domain and endpoint boundary that a caller may never approve an expense they submitted, regardless of role. Refusal must be explicit, must not mutate the record, and must not depend on client-supplied identity. Cover AC-SEC with a failing-then-passing test.\",\n      \"dependencies\": [\n        \"T-3\",\n        \"T-4\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-SEC\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.85\n    },\n    {\n      \"id\": \"T-6\",\n      \"title\": \"Security regression tests for self-approval\",\n      \"description\": \"Add negative-path tests: employee self-approval attempt, manager self-approval attempt, spoofed identity in payload, and repeated attempts after refusal. Assert the record remains pending and no approval is recorded.\",\n      \"dependencies\": [\n        \"T-5\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-SEC\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.7\n    },\n    {\n      \"id\": \"T-7\",\n      \"title\": \"End-to-end integration tests\",\n      \"description\": \"Exercise the full flow: employee submits, a different authorized manager approves, and a self-approval attempt is refused. Assert each frozen acceptance criterion end to end.\",\n      \"dependencies\": [\n        \"T-2\",\n        \"T-4\",\n        \"T-6\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-1\",\n        \"AC-2\",\n        \"AC-SEC\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.5\n    },\n    {\n      \"id\": \"T-8\",\n      \"title\": \"Verification run and evidence collection\",\n      \"description\": \"Run the targeted tests, the full suite and static analysis; record exact commands, exit codes and results as execution evidence. Report residual risks and limitations.\",\n      \"dependencies\": [\n        \"T-7\"\n      ],\n      \"acceptance_criteria_ids\": [\n        \"AC-1\",\n        \"AC-2\",\n        \"AC-SEC\"\n      ],\n      \"estimated_hours\": 2,\n      \"risk_score\": 0.2\n    }\n  ],\n  \"max_budget\": 1000.0,\n  \"max_duration_days\": 2.0\n}"
+      }
+    ],
+    "verification": {
+      "ok": true,
+      "issues": [],
+      "checks_run": [
+        "plan_digest",
+        "spec_digest",
+        "structure",
+        "graph",
+        "scope",
+        "coverage",
+        "budget"
+      ],
+      "verifier_version": "1.0.0"
+    },
+    "issues": [],
+    "effects": [
+      {
+        "key": "3ae93c926d38729059c429e3c80dfb42abb834fb01d3c3c0ebcbebad1f3af8a5",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-1",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Scaffold service and expense domain model"
+        }
+      },
+      {
+        "key": "80b66c95bbbc9cbe8cfc49c82e670436c6a9b0fcd31f83a7c77eb7b711ae15b6",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-2",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Expense submission endpoint"
+        }
+      },
+      {
+        "key": "88dca89c8c8eca71ee06f5e4d0248b2afbf5b1f8f047241f8fa27e86ee66cb81",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-3",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Approval domain logic with manager authorization"
+        }
+      },
+      {
+        "key": "bf671c45430e93ed55d120a848ba00079a23f8e362319e348f379c2f342ff734",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-4",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Approval endpoint"
+        }
+      },
+      {
+        "key": "a86c31841f00b37084d846895f35c204ce014a02fd745aa29ee5d67d7d7ed9f9",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-5",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Self-approval refusal enforcement"
+        }
+      },
+      {
+        "key": "82d760c84179cbe38466e5ba2fc258a3d8172344a23d4fea723328f427858b4c",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-6",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Security regression tests for self-approval"
+        }
+      },
+      {
+        "key": "64e6e16fd0c51b25c1b1a8ccbdb67a8850da594977aedb974e927a698330dd60",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-7",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "End-to-end integration tests"
+        }
+      },
+      {
+        "key": "80458324738a396242d036ea03de281c62521d25d1646a62c5904eb61d337be6",
+        "run_id": "RUN-EXP-001-APPROVED",
+        "task_id": "T-8",
+        "plan_digest": "5078e825d9e341a2c502274b96096f0b633dc2b8f494ae13dffe7e7a9fae89ad",
+        "payload": {
+          "hours": 2.0,
+          "title": "Verification run and evidence collection"
+        }
+      }
+    ],
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "cost_usd": 0.053552,
+    "model_calls": 1
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [
+    "An existing identity service supplies authenticated employee and manager identities.",
+    "The service is a stateless HTTP API backed by a relational database.",
+    "Expense amounts are stored in a single currency with minor-unit precision.",
+    "A manager may approve any submitted expense routed to them by the existing org hierarchy.",
+    "Deployment targets an existing container platform; no new infrastructure is required."
+  ],
+  "requirement_ids": ["R1", "R2", "R3"],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Expense record model and submission endpoint",
+      "description": "Define the expense domain model and persistence schema, then implement the submission endpoint that validates an authenticated employee's request and creates the expense record.",
+      "dependencies": [],
+      "acceptance_criteria_ids": ["AC-1"],
+      "estimated_hours": 6,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T2",
+      "title": "Manager authorization and approval endpoint",
+      "description": "Implement manager-scoped authorization and the approval endpoint that records an authorized manager's decision against a submitted expense.",
+      "dependencies": ["T1"],
+      "acceptance_criteria_ids": ["AC-2"],
+      "estimated_hours": 8,
+      "risk_score": 0.35
+    },
+    {
+      "id": "T3",
+      "title": "Submission and approval integration tests",
+      "description": "Add end-to-end tests covering successful submission and successful manager approval, plus negative paths for invalid payloads and unauthenticated callers.",
+      "dependencies": ["T1", "T2"],
+      "acceptance_criteria_ids": ["AC-1", "AC-2"],
+      "estimated_hours": 4,
+      "risk_score": 0.3
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}

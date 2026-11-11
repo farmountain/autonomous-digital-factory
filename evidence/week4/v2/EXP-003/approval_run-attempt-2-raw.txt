@@ -1,0 +1,69 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [
+    "The service authenticates callers and resolves their role (employee or manager) before any approval action.",
+    "Expense records are persisted in a datastore accessible to both submission and approval flows.",
+    "An expense records its submitting employee, and that identity is compared against the approver at authorization time.",
+    "The refusal for self-approval is evaluated server-side, not only in the client."
+  ],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T-1",
+      "title": "Implement expense submission",
+      "description": "Implement the submission endpoint: validate the incoming expense request, persist a new expense record with the submitting employee identity and a submitted status, and return the created record. Add executable tests covering AC-1, including invalid input.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 3,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T-2",
+      "title": "Implement manager approval",
+      "description": "Implement the approval endpoint: verify the caller holds the manager role, locate the pending expense, record the approval with approver identity and timestamp, and transition the expense to approved. Add executable tests covering AC-2, including unauthorized-caller rejection.",
+      "dependencies": [
+        "T-1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "estimated_hours": 3,
+      "risk_score": 0.4
+    },
+    {
+      "id": "T-3",
+      "title": "Enforce self-approval refusal (security-critical)",
+      "description": "Implement a server-side authorization check in the approval path that refuses the request when the authenticated approver is the employee who submitted the expense. The check must run before any approval is recorded, apply to every role including managers, and return an explicit refusal rather than a silent no-op. Include a regression test that proves no approval record or status change occurs. Add executable tests covering AC-SEC.",
+      "dependencies": [
+        "T-1",
+        "T-2"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 4,
+      "risk_score": 0.9
+    },
+    {
+      "id": "T-4",
+      "title": "Security verification for self-approval refusal",
+      "description": "Add independent executable tests that exercise AC-SEC through the public interface: a manager attempting to approve their own expense is refused, the expense remains pending, and no approval is persisted. Verify the check cannot be bypassed by submitting then approving under a different code path. Record the command and exit code as evidence.",
+      "dependencies": [
+        "T-3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 2,
+      "risk_score": 0.7
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}

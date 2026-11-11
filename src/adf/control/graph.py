@@ -24,6 +24,8 @@ from langgraph.graph import END, StateGraph
 
 from adf.control.authorization import authorize
 from adf.control.ledger import EffectLedger
+from adf.control.planner import PLANNER_CONTRACT_VERSION as PLANNER_CONTRACT_VERSION
+from adf.control.planner import PlannerProtocol, as_planner
 from adf.control.state import (
     Approval,
     Attempt,
@@ -38,11 +40,7 @@ from adf.planning.plan import Plan
 from adf.planning.specification import FrozenSpecification
 from adf.verifier.adapters import InProcessVerifier
 
-Planner = Callable[[FrozenSpecification, int], Plan]
-
-# W4.1: the planner contract is (frozen specification, attempt) -> Plan.
-# Changing this signature is a new contract version, not a refactor.
-PLANNER_CONTRACT_VERSION = "1.0.0"
+Planner = Callable[[FrozenSpecification, int], Plan] | PlannerProtocol
 
 
 def _transition(state: RunState, node: str, phase: Phase, detail: str = "") -> dict:
@@ -74,7 +72,7 @@ class ControlPlane:
         verifier=None,
     ) -> None:
         self.specification = specification
-        self.planner = planner
+        self.planner = as_planner(planner)
         self.ledger = ledger
         self.max_retries = max_retries
         # Verification is independent of planning: a separate implementation,
@@ -85,13 +83,47 @@ class ControlPlane:
 
     def plan_node(self, state: RunState) -> dict:
         attempt = state.get("retries", 0) + 1
-        plan = self.planner(self.specification, attempt)
-        payload = plan.model_dump(mode="json")
+        max_attempts = state.get("max_retries", self.max_retries)
+        outcome = self.planner.plan(
+            self.specification, attempt, state.get("previous_issues") or []
+        )
 
-        record = Attempt(attempt=attempt, plan_digest=canonical_plan_digest(plan))
+        plan = outcome.plan
+        record = Attempt(
+            attempt=attempt,
+            plan_digest=canonical_plan_digest(plan) if plan else None,
+            error_code=outcome.error_code,
+            provider=outcome.provider,
+            model=outcome.model,
+            prompt_digest=outcome.prompt_digest,
+            cost_usd=outcome.cost_usd,
+            latency_s=outcome.latency_s,
+            raw_response=outcome.raw or None,
+        )
+
+        if plan is None:
+            exhausted = attempt >= max_attempts
+            phase = Phase.FAILED if exhausted else Phase.PLANNING
+
+            return {
+                "plan": None,
+                "plan_digest": None,
+                "attempts": [*state.get("attempts", []), record.model_dump()],
+                "retries": attempt,
+                "phase": phase.value,
+                "error": f"{outcome.error_code}: {outcome.error_message}",
+                "transitions": [
+                    _transition(
+                        state,
+                        "plan",
+                        phase,
+                        f"attempt {attempt} failed: {outcome.error_code}",
+                    )
+                ],
+            }
 
         return {
-            "plan": payload,
+            "plan": plan.model_dump(mode="json"),
             "plan_digest": record.plan_digest,
             "attempts": [*state.get("attempts", []), record.model_dump()],
             "retries": attempt,
@@ -145,6 +177,12 @@ class ControlPlane:
             "issues": issues,
             "introduced": introduced_codes,
             "attempts": attempts,
+            "verification": {
+                "ok": result.ok,
+                "issues": issues,
+                "checks_run": list(result.checks_run),
+                "verifier_version": result.verifier_version,
+            },
             "previous_issues": issues,
             "phase": phase.value,
             "transitions": [
@@ -246,6 +284,13 @@ class ControlPlane:
 
     # -- graph ---------------------------------------------------------------
 
+    def _after_plan(self, state: RunState) -> str:
+        if state.get("phase") == Phase.VERIFYING.value:
+            return "verify"
+        if state.get("phase") == Phase.PLANNING.value:
+            return "plan"
+        return END
+
     def _after_verify(self, state: RunState) -> str:
         if state.get("phase") == Phase.VERIFIED.value:
             return "authorize"
@@ -260,6 +305,7 @@ class ControlPlane:
         self,
         checkpointer: Any | None = None,
         interrupt_before_execute: bool = False,
+        interrupt_before_authorize: bool = False,
     ) -> Any:
         graph = StateGraph(RunState)
 
@@ -270,7 +316,9 @@ class ControlPlane:
         graph.add_node("final_verify", self.final_verify_node)
 
         graph.set_entry_point("plan")
-        graph.add_edge("plan", "verify")
+        graph.add_conditional_edges(
+            "plan", self._after_plan, {"plan": "plan", "verify": "verify", END: END}
+        )
         graph.add_conditional_edges(
             "verify",
             self._after_verify,
@@ -282,9 +330,16 @@ class ControlPlane:
         graph.add_edge("execute", "final_verify")
         graph.add_edge("final_verify", END)
 
+        stops = []
+
+        if interrupt_before_authorize:
+            stops.append("authorize")
+        elif interrupt_before_execute:
+            stops.append("execute")
+
         return graph.compile(
             checkpointer=checkpointer,
-            interrupt_before=["execute"] if interrupt_before_execute else None,
+            interrupt_before=stops or None,
         )
 
 

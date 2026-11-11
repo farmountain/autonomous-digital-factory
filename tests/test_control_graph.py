@@ -317,3 +317,33 @@ def test_control_plane_runs_with_a_subprocess_verifier():
     assert calls["n"] == 2
     assert out["phase"] == Phase.REFUSED.value
     assert ledger.count() == 0
+
+
+def test_pause_before_authorize_approves_the_exact_plan_on_the_table(tmp_path):
+    checkpoint = tmp_path / "hitl.db"
+    ledger = EffectLedger()
+    planner, _ = sequence(valid_plan())
+    cp = ControlPlane(SPEC, planner, ledger)
+
+    with SqliteSaver.from_conn_string(str(checkpoint)) as saver:
+        graph = cp.build(checkpointer=saver, interrupt_before_authorize=True)
+        config = {"configurable": {"thread_id": "hitl"}, "recursion_limit": 30}
+
+        paused = graph.invoke(
+            initial_state("RUN-HITL", SPEC.digest, SPEC.goal.statement), config
+        )
+
+        assert paused["phase"] == Phase.VERIFIED.value
+        assert paused["authorized"] is False
+        assert ledger.count() == 0
+
+        digest = paused["plan_digest"]
+        graph.update_state(
+            config,
+            {"approval": approval_for("RUN-HITL", digest).model_dump(mode="json")},
+        )
+
+        out = graph.invoke(None, config)
+
+        assert out["phase"] == Phase.DONE.value
+        assert ledger.count() == 2

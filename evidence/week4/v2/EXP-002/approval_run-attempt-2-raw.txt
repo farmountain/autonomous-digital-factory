@@ -1,0 +1,89 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [
+    "A single expense record model serves submission and approval, with an owner field identifying the submitting employee.",
+    "An authorized manager is identified by a role claim on the authenticated principal, verified server-side.",
+    "The service persists to a local, isolated datastore for tests so no production resource is touched.",
+    "The 2-day duration limit implies 8 productive hours per day, so the plan must total at most 16.0 hours.",
+    "The self-approval refusal is a security-critical control and must be enforced independently of any UI restriction."
+  ],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Expense submission path",
+      "description": "Define the expense domain model and a submission endpoint that validates input, records the submitting employee as owner, persists the record, and returns its identifier. Covers requirement R1.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T2",
+      "title": "Manager approval path",
+      "description": "Add an approval operation restricted to principals with the manager role, recording approver identity, timestamp and resulting state on the expense. Covers requirement R2.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "estimated_hours": 3.5,
+      "risk_score": 0.3
+    },
+    {
+      "id": "T3",
+      "title": "Self-approval refusal guard",
+      "description": "Enforce server-side that an employee cannot approve an expense they submitted, returning an explicit refusal before any state mutation. Add negative-path tests for the same-principal case. Covers requirement R3.",
+      "dependencies": [
+        "T1",
+        "T2"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 3.0,
+      "risk_score": 0.65
+    },
+    {
+      "id": "T4",
+      "title": "End-to-end acceptance and security regression suite",
+      "description": "Run the full suite covering submission, approval, refusal of self-approval, invalid input and boundary cases. Record exact commands, exit codes and branch coverage.",
+      "dependencies": [
+        "T1",
+        "T2",
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1",
+        "AC-2",
+        "AC-SEC"
+      ],
+      "estimated_hours": 3.0,
+      "risk_score": 0.35
+    },
+    {
+      "id": "T5",
+      "title": "Evidence collection and verification package",
+      "description": "Collect execution evidence for each acceptance criterion, inspect the complete diff and static analysis results, and hand the package to the independent verifier.",
+      "dependencies": [
+        "T4"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1",
+        "AC-2",
+        "AC-SEC"
+      ],
+      "estimated_hours": 1.5,
+      "risk_score": 0.2
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}
