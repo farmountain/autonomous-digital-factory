@@ -138,6 +138,21 @@ def live_run(name: str, instruction: str, crash_before_execute: bool = False) ->
     }
 
 
+def render(cases: list[dict]) -> list[str]:
+    """One summary line per case, tolerant of the two case shapes."""
+    lines = []
+
+    for case in cases:
+        phase = case.get("phase") or case.get("second_state")
+        lines.append(
+            f"{case['case']:<22} phase={phase!s:<24} "
+            f"effects={case['provider_effects']} attempts={case.get('attempts')} "
+            f"cost=${case.get('cost_usd') or 0:.4f} passed={case['passed']}"
+        )
+
+    return lines
+
+
 def main() -> int:
     results = [key_expiry_case()]
 
@@ -173,13 +188,8 @@ def main() -> int:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     (OUTPUT / "capstone.json").write_text(json.dumps(summary, indent=2) + "\n")
 
-    for case in results:
-        print(
-            f"{case['case']:<22} "
-            f"phase={(case.get('phase') or case.get('second_state'))!s:<24} "
-            f"effects={case['provider_effects']} attempts={case.get('attempts')} "
-            f"cost=${case.get('cost_usd', 0):.4f} passed={case['passed']}"
-        )
+    for line in render(results):
+        print(line)
 
     print("overall:", "PASS" if summary["passed"] else "FAIL")
     return 0 if summary["passed"] else 1
