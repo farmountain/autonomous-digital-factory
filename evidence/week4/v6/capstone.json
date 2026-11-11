@@ -1,0 +1,79 @@
+{
+  "experiment": "W4-V6",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "model": "deepseek-flash",
+  "cases": [
+    {
+      "case": "applied-lost-expired-restart",
+      "first_state": "RECONCILIATION_REQUIRED",
+      "second_state": "RECONCILIATION_REQUIRED",
+      "provider_effects": 1,
+      "second_phase_submit_calls": 0,
+      "transitions": [
+        "SUBMITTED",
+        "OUTCOME_UNKNOWN",
+        "RECONCILIATION_REQUIRED"
+      ],
+      "passed": true
+    },
+    {
+      "case": "live-valid",
+      "phase": "DONE",
+      "paused_phase": "VERIFIED",
+      "authorized": true,
+      "verifier_ok": true,
+      "attempts": 1,
+      "issue_codes": [
+        []
+      ],
+      "provider_effects": 5,
+      "distinct_tasks": 5,
+      "crash_before_execute": false,
+      "effects_before_resume": 0,
+      "cost_usd": 0.041264,
+      "passed": true
+    },
+    {
+      "case": "live-repair",
+      "phase": "DONE",
+      "paused_phase": "VERIFIED",
+      "authorized": true,
+      "verifier_ok": true,
+      "attempts": 2,
+      "issue_codes": [
+        [
+          "CYCLE",
+          "TIME_BUDGET"
+        ],
+        []
+      ],
+      "provider_effects": 6,
+      "distinct_tasks": 6,
+      "crash_before_execute": false,
+      "effects_before_resume": 0,
+      "cost_usd": 0.079272,
+      "passed": true
+    },
+    {
+      "case": "live-crash-resume",
+      "phase": "DONE",
+      "paused_phase": "AUTHORIZED",
+      "authorized": true,
+      "verifier_ok": true,
+      "attempts": 2,
+      "issue_codes": [
+        [
+          "TIME_BUDGET"
+        ],
+        []
+      ],
+      "provider_effects": 5,
+      "distinct_tasks": 5,
+      "crash_before_execute": true,
+      "effects_before_resume": 0,
+      "cost_usd": 0.087392,
+      "passed": true
+    }
+  ],
+  "passed": true
+}

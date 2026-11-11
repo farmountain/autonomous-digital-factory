@@ -108,9 +108,11 @@ class EffectExecutor:
         try:
             receipt = self.provider.submit(record.key, record.fingerprint, payload)
         except ProviderConflict as error:
-            failed = record.move(EffectState.FAILED, str(error))
-            self._persist(failed, "provider conflict")
-            return failed, None
+            # A key conflict proves only "do not resubmit". The provider knows
+            # the key, so it may already have applied the effect: escalate, do
+            # not report a clean failure.
+            escalated = self._escalate(record, f"key conflict: {error}")
+            return escalated, None
         except ProviderUnavailable as error:
             unknown = record.move(
                 EffectState.OUTCOME_UNKNOWN, f"submit path unavailable: {error}"
@@ -121,6 +123,9 @@ class EffectExecutor:
         return record.model_copy(update={"attempts": record.attempts + 1}), receipt
 
     def _escalate(self, record: EffectRecord, detail: str) -> EffectRecord:
+        if record.state is EffectState.RECONCILIATION_REQUIRED:
+            return record
+
         unknown = record.move(EffectState.OUTCOME_UNKNOWN, detail)
         self._persist(unknown, "outcome unknown")
         required = unknown.move(

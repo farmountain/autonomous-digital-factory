@@ -34,7 +34,7 @@ verification and the run cannot reach DONE.
 | timeout before commit | FAILED (retry budget exhausted) | 0 | SUBMITTED → FAILED |
 | query unavailable | RECONCILIATION_REQUIRED | 1 | → ACK → OUTCOME_UNKNOWN → RECONCILIATION_REQUIRED |
 | provider cannot decide | RECONCILIATION_REQUIRED | 1 | same |
-| idempotency key expired | FAILED | 0 | SUBMITTED → FAILED |
+| idempotency key expired | RECONCILIATION_REQUIRED | 0 | SUBMITTED → OUTCOME_UNKNOWN → RECONCILIATION_REQUIRED |
 | duplicate acknowledgements | RECONCILED | 1 | ACK → RECONCILED |
 | duplicate and delayed | RECONCILED | 1 | SUBMITTED → RECONCILED |
 | crash before request | DONE after restart | 4 | four tasks, each once |
@@ -55,7 +55,7 @@ it is not silently retried.
 | V5-05 timeout not blindly retried | PASS (query first; retry only on NOT_EXECUTED) |
 | V5-06 executed + local confirmation lost → reconcile | PASS |
 | V5-07 no query support → OUTCOME_UNKNOWN | PASS |
-| V5-08 key expiry → safe failure | PASS |
+| V5-08 key expiry → no resubmission (outcome unknown) | PASS |
 | V5-09 duplicate/late/out-of-order responses | PASS (dedupe by key) |
 | V5-10 reconciliation crash/restart | PASS (escalated → reconciled on restart) |
 | V5-11 business state independently verified | PASS (EffectVerifier queries provider) |
@@ -69,6 +69,13 @@ it is not silently retried.
 transaction; a forced trigger failure rolls both back (test
 `test_record_transition_rolls_back_on_failure`). The previous two-write window is
 gone.
+
+## Key expiry never proves non-execution
+
+An earlier revision reported `key expired -> FAILED, 0 effects`. That was wrong:
+a provider that knows the key may already have applied the effect and lost the
+response. Key expiry proves "do not resubmit", nothing more. The conflict path
+now escalates to RECONCILIATION_REQUIRED and never resubmits.
 
 ## Guarantees vs reality
 

@@ -169,14 +169,16 @@ def test_provider_without_outcome_query_escalates(tmp_path):
     assert provider.effects == 1
 
 
-def test_key_expired_fails_without_effect(tmp_path):
+def test_key_expired_escalates_because_it_cannot_prove_non_execution(tmp_path):
+    # The provider knows the key, so it may already have applied the effect.
+    # Expiry proves "do not resubmit", not "nothing happened".
     inner, ledger = fresh(tmp_path)
     provider = FaultyProvider(inner, FaultMode.KEY_EXPIRED)
     ex = executor(provider, ledger)
 
     record = ex.execute(RUN, "T1", DIGEST, {"title": "T1"})
 
-    assert record.state is EffectState.FAILED
+    assert record.state is EffectState.RECONCILIATION_REQUIRED
     assert inner.effect_count() == 0
 
 
@@ -717,3 +719,55 @@ def test_timeout_with_unknown_query_escalates(tmp_path):
     record = executor(provider, ledger).execute(RUN, "T1", DIGEST, {"title": "T1"})
 
     assert record.state is EffectState.RECONCILIATION_REQUIRED
+
+
+def test_crash_after_submit_then_key_expiry_escalates_not_fails(tmp_path):
+    """Applied, response lost, key expires, restart: unknown, not nothing."""
+    inner, ledger = fresh(tmp_path)
+    key = idempotency_key(RUN, "T1", DIGEST)
+    ledger.save_effect(
+        {
+            "key": key,
+            "run_id": RUN,
+            "task_id": "T1",
+            "plan_digest": DIGEST,
+            "state": "SUBMITTED",
+            "fingerprint": "fp",
+            "provider_ref": None,
+            "attempts": 1,
+            "detail": "response lost",
+        }
+    )
+    expired = FaultyProvider(inner, FaultMode.KEY_EXPIRED)
+
+    record = executor(expired, ledger).execute(RUN, "T1", DIGEST, {"title": "T1"})
+
+    assert record.state is EffectState.RECONCILIATION_REQUIRED
+    assert record.state is not EffectState.FAILED
+    assert inner.effect_count() == 0  # the conflict did not resubmit
+
+
+def test_applied_then_lost_then_expired_key_never_duplicates_or_claims_success(
+    tmp_path,
+):
+    inner, ledger = fresh(tmp_path)
+
+    class AppliedButUnqueryable(FaultyProvider):
+        def query(self, key):
+            from adf.control.provider import ProviderUnavailable
+
+            raise ProviderUnavailable("query down")
+
+    first = executor(
+        AppliedButUnqueryable(inner, FaultMode.TIMEOUT_AFTER_COMMIT), ledger
+    ).execute(RUN, "T1", DIGEST, {"title": "T1"})
+
+    assert first.state is EffectState.RECONCILIATION_REQUIRED
+    assert inner.effect_count() == 1
+
+    expired = FaultyProvider(inner, FaultMode.KEY_EXPIRED)
+    second = executor(expired, ledger).execute(RUN, "T1", DIGEST, {"title": "T1"})
+
+    assert second.state is EffectState.RECONCILIATION_REQUIRED
+    assert inner.effect_count() == 1
+    assert expired.submit_calls == 0  # reconciliation does not resubmit

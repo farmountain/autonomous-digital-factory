@@ -5,8 +5,10 @@ from pathlib import Path
 import pytest
 from langgraph.checkpoint.sqlite import SqliteSaver
 
+from adf.control.effect import EffectExecutor, EffectVerifier
 from adf.control.graph import ControlPlane, approval_for
 from adf.control.ledger import EffectLedger
+from adf.control.provider import SqliteProviderAdapter
 from adf.control.state import Phase, initial_state
 from adf.planning.delta import canonical_plan_digest
 from adf.planning.goal import Goal
@@ -351,3 +353,52 @@ def test_pause_before_authorize_approves_the_exact_plan_on_the_table(tmp_path):
 
         assert out["phase"] == Phase.DONE.value
         assert ledger.count() == 2
+
+
+def fresh_provider(tmp_path):
+    return SqliteProviderAdapter(tmp_path / "provider.db"), EffectLedger(
+        tmp_path / "l.db"
+    )
+
+
+def valid_plan_digest():
+    return canonical_plan_digest(valid_plan())
+
+
+def test_both_interrupt_boundaries_can_be_combined(tmp_path):
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
+    provider, ledger = fresh_provider(tmp_path)
+    cp = ControlPlane(
+        SPEC,
+        lambda spec, attempt: valid_plan(),
+        ledger,
+        effects=EffectExecutor(provider, ledger),
+        effect_verifier=EffectVerifier(provider, ledger),
+    )
+    config = {"configurable": {"thread_id": "both"}, "recursion_limit": 30}
+
+    with SqliteSaver.from_conn_string(str(tmp_path / "cp.db")) as saver:
+        graph = cp.build(
+            checkpointer=saver,
+            interrupt_before_authorize=True,
+            interrupt_before_execute=True,
+        )
+        paused = graph.invoke(
+            initial_state(
+                "RUN-BOTH",
+                SPEC.digest,
+                SPEC.goal.statement,
+                approval=approval_for("RUN-BOTH", valid_plan_digest(), SPEC.digest),
+            ),
+            config,
+        )
+        assert paused["phase"] == Phase.VERIFIED.value
+
+        authorized = graph.invoke(None, config)
+        assert authorized["authorized"] is True
+        assert provider.effect_count() == 0
+
+        done = graph.invoke(None, config)
+        assert done["phase"] == Phase.DONE.value
+        assert provider.effect_count() == len(valid_plan().tasks)

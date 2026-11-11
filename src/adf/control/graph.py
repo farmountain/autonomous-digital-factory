@@ -741,7 +741,8 @@ class ControlPlane:
 
         if interrupt_before_authorize:
             stops.append("authorize")
-        elif interrupt_before_execute:
+
+        if interrupt_before_execute:
             stops.append("execute")
 
         return graph.compile(

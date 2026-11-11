@@ -62,13 +62,14 @@
     {
       "case": "idempotency-key-expired",
       "mode": "KEY_EXPIRED",
-      "effect_state": "FAILED",
+      "effect_state": "RECONCILIATION_REQUIRED",
       "provider_effects": 0,
       "submit_calls": 1,
-      "query_calls": 0,
+      "query_calls": 1,
       "transitions": [
         "SUBMITTED",
-        "FAILED"
+        "OUTCOME_UNKNOWN",
+        "RECONCILIATION_REQUIRED"
       ],
       "verified": false
     },
