@@ -1,0 +1,11 @@
+release:
+  required_gates: [Q, S, T, E, A, R]
+  authorization: service-identity-only
+  binds: [artifact_digest, environment, scope, policy_version]
+canary:
+  stages: [10, 50, 100]
+  max_error_rate: 0.01
+  min_samples: 100
+rollback:
+  refuse_destructive_migrations: true
+  claim_external_effects_undone: false
