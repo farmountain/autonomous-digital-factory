@@ -1,0 +1,8 @@
+allow:
+- api.deepseek.com
+- github.com
+- '*.githubusercontent.com'
+allow_http: false
+allow_private: false
+deny:
+- 169.254.169.254

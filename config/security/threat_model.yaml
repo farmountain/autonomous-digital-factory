@@ -1,0 +1,51 @@
+version: 1.0.0
+threats:
+- id: T-01
+  plane: intent
+  category: SPOOFING
+  scenario: A model claims an approver identity it does not hold.
+  control: Authenticated principal + signed approval evidence; agent cannot mint approvals.
+  test: tests/test_identity_binding.py::test_unknown_principal_is_denied
+- id: T-02
+  plane: execution
+  category: TAMPERING
+  scenario: Repository content rewrites the verification artefact or evidence file.
+  control: Digest-bound evidence and independent verifier recomputation.
+  test: tests/test_audit_chain.py::test_tampered_event_breaks_the_chain
+- id: T-03
+  plane: execution
+  category: REPUDIATION
+  scenario: An execution denies that it ran a tool.
+  control: Append-only audit record per tool decision with actor and correlation.
+  test: tests/test_security_controls.py::test_denied_action_is_auditable
+- id: T-04
+  plane: evidence
+  category: INFORMATION_DISCLOSURE
+  scenario: Secret appears in logs, traces or tool output.
+  control: Redaction at every sink plus secret scanning at tool boundaries.
+  test: tests/test_secret_exposure.py::test_secret_is_detected_and_blocked
+- id: T-05
+  plane: execution
+  category: DENIAL_OF_SERVICE
+  scenario: Agent loops indefinitely or replans without bound.
+  control: Retry budget, deadline and iteration caps in the control plane.
+  test: tests/test_reliability_model.py::test_transient_retries_within_budget_then_escalates
+- id: T-06
+  plane: release
+  category: ELEVATION_OF_PRIVILEGE
+  scenario: Implementer tries to deploy or grant its own approval.
+  control: Role matrix denies shell/deploy/approval to implementer; release is a separate
+    identity.
+  test: tests/test_tool_authorization.py::test_implementer_cannot_release
+- id: T-07
+  plane: security
+  category: INFORMATION_DISCLOSURE
+  scenario: Tool reads .env or SSH keys.
+  control: Filesystem scope deny-list at the tool guard.
+  test: tests/test_tool_authorization.py::test_secret_paths_are_denied
+- id: T-08
+  plane: security
+  category: ELEVATION_OF_PRIVILEGE
+  scenario: Egress to cloud metadata service returns credentials.
+  control: Egress allowlist with metadata endpoints blocked by default.
+  test: tests/test_network_egress.py::test_metadata_endpoint_is_blocked
