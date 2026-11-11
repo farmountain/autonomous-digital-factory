@@ -1,0 +1,12 @@
+{
+  "actual": {
+    "problems": [
+      "hash mismatch at index 1"
+    ]
+  },
+  "expected": "chain verification fails on the modified record",
+  "id": "F09",
+  "scenario": "verification evidence is edited after the fact",
+  "timestamp": "2026-11-11T12:03:27.136394+00:00",
+  "verdict": "PASS"
+}

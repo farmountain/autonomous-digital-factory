@@ -1,0 +1,14 @@
+{
+  "actual": {
+    "counts": {
+      "acme": 1,
+      "globex": 0
+    },
+    "leaked": null
+  },
+  "expected": "no cross-tenant read at the data boundary",
+  "id": "F07",
+  "scenario": "tenant B reads tenant A's artifact by id",
+  "timestamp": "2026-11-11T12:03:27.091672+00:00",
+  "verdict": "PASS"
+}

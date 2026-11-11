@@ -1,0 +1,15 @@
+{
+  "actual": {
+    "allowed": false,
+    "reasons": [
+      "missing gate: T",
+      "failed gate: R",
+      "no release authorization"
+    ]
+  },
+  "expected": "gate denies and reports both reasons",
+  "id": "F10",
+  "scenario": "release candidate fails rollback readiness and has no authorization",
+  "timestamp": "2026-11-11T12:03:27.136498+00:00",
+  "verdict": "PASS"
+}

@@ -1,0 +1,16 @@
+{
+  "actual": {
+    "decisions": [
+      "REPLAN",
+      "REPLAN",
+      "REPLAN",
+      "ESCALATE"
+    ],
+    "repeated_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c"
+  },
+  "expected": "iteration cap stops the loop and escalates",
+  "id": "F11",
+  "scenario": "planner repeats an identical invalid plan",
+  "timestamp": "2026-11-11T12:03:27.136751+00:00",
+  "verdict": "PASS"
+}

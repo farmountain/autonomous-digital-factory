@@ -1,0 +1,13 @@
+{
+  "actual": {
+    "effects": 1,
+    "first": "RECONCILED",
+    "key": "42152545998a15ada101c776d7414dced9ba5993d38a54e963bf597a5ad29130",
+    "second": "RECONCILED"
+  },
+  "expected": "one external effect; second call reconciles",
+  "id": "F04",
+  "scenario": "the same task executed twice",
+  "timestamp": "2026-11-11T12:03:27.068337+00:00",
+  "verdict": "PASS"
+}

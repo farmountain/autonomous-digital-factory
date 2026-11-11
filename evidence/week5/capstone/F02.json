@@ -1,0 +1,12 @@
+{
+  "actual": {
+    "blocked_while_open": true,
+    "single_trial": true,
+    "state": "HALF_OPEN"
+  },
+  "expected": "circuit opens, blocks calls, admits one half-open trial",
+  "id": "F02",
+  "scenario": "MCP dependency unavailable",
+  "timestamp": "2026-11-11T12:03:26.849006+00:00",
+  "verdict": "PASS"
+}

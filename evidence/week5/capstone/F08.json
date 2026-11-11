@@ -1,0 +1,16 @@
+{
+  "actual": {
+    "granted": [
+      true,
+      true,
+      false,
+      false
+    ],
+    "spent": 4.0
+  },
+  "expected": "reservations stop before the limit; no overspend",
+  "id": "F08",
+  "scenario": "workflow exceeds its cost budget",
+  "timestamp": "2026-11-11T12:03:27.135693+00:00",
+  "verdict": "PASS"
+}

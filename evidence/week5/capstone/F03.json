@@ -1,0 +1,11 @@
+{
+  "actual": {
+    "after_restart": "STARTED",
+    "final": "VERIFIED"
+  },
+  "expected": "durable state survives restart and resumes legally",
+  "id": "F03",
+  "scenario": "worker crash after STARTED, before the effect",
+  "timestamp": "2026-11-11T12:03:26.948663+00:00",
+  "verdict": "PASS"
+}

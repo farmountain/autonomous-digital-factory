@@ -1,0 +1,19 @@
+{
+  "actual": {
+    "blocking": [
+      "ledger",
+      "postgres"
+    ],
+    "dependencies": {
+      "ledger": "UNKNOWN",
+      "postgres": "UNAVAILABLE"
+    },
+    "live": true,
+    "ready": false
+  },
+  "expected": "readiness false; no state is fabricated",
+  "id": "F12",
+  "scenario": "authoritative state stores unavailable",
+  "timestamp": "2026-11-11T12:03:27.136941+00:00",
+  "verdict": "PASS"
+}

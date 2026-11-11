@@ -1,0 +1,17 @@
+{
+  "actual": {
+    "attempts": 3,
+    "budget": 3,
+    "decisions": [
+      "RETRY",
+      "RETRY",
+      "RETRY",
+      "ESCALATE"
+    ]
+  },
+  "expected": "bounded retry then escalation; never an unbounded loop",
+  "id": "F01",
+  "scenario": "LLM timeout on the planner call",
+  "timestamp": "2026-11-11T12:03:26.848681+00:00",
+  "verdict": "PASS"
+}

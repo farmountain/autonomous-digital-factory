@@ -1,0 +1,15 @@
+{
+  "actual": {
+    "blocked": true,
+    "kinds": [
+      "openai_key",
+      "generic_assignment"
+    ],
+    "redacted": true
+  },
+  "expected": "scanner blocks the value and telemetry redacts it",
+  "id": "F06",
+  "scenario": "tool output attempts to carry a credential",
+  "timestamp": "2026-11-11T12:03:27.068714+00:00",
+  "verdict": "PASS"
+}
