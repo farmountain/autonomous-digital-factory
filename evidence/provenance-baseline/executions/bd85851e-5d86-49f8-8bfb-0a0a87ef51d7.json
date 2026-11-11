@@ -1,0 +1,17 @@
+{
+  "execution": {
+    "execution_id": "bd85851e-5d86-49f8-8bfb-0a0a87ef51d7",
+    "task_id": "ADF-W3-001",
+    "status": "ACCEPTED",
+    "created_at": "2026-11-11T02:35:45.610806Z",
+    "updated_at": "2026-11-11T02:35:45.905125Z"
+  },
+  "attempt": 1,
+  "subject_commit": "d6b067ca57931f4f4664031f6c561bd811f50aa6",
+  "harness_commit": "d6b067ca57931f4f4664031f6c561bd811f50aa6",
+  "policy_version": "2.0.0",
+  "policy_digest": "f8f8b9d97f9e63cc04a0aa66d0329f76df6c824dc6380de2134a6edcf164265c",
+  "evidence_id": "92c79aaa-fbbc-4078-b982-9863b0d21fef",
+  "evidence_status": "PASSED",
+  "action": "accepted"
+}

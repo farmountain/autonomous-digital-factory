@@ -43,6 +43,15 @@ runtime behavior verified, not only artifact implemented and component verified.
    to end. One subagent (security-reviewer) and one skill (code-review) were
    exercised; the full chain was not.
 
+## Follow-up (same day)
+
+The security-reviewer's BLOCK verdict on `scripts/guard_command.py` was accepted
+and fixed: the substring denylist was replaced by a parsed, default-deny policy
+(v2.0.0). See `44-guard-default-deny.md`. The three-attempt run above is kept
+unchanged as the standing provenance baseline; the reusable fixture lives in
+`scripts/provenance_fixture.py` with its regression test, and a fresh baseline
+was generated under `evidence/provenance-baseline/`.
+
 ## Notes
 
 - The skill run ended at max turns (exit 1) after the skill finished; the

@@ -1,0 +1,39 @@
+{
+  "task_id": "ADF-W3-001",
+  "subject_commit": "d6b067ca57931f4f4664031f6c561bd811f50aa6",
+  "harness_commit": "d6b067ca57931f4f4664031f6c561bd811f50aa6",
+  "policy_version": "2.0.0",
+  "policy_digest": "f8f8b9d97f9e63cc04a0aa66d0329f76df6c824dc6380de2134a6edcf164265c",
+  "evidence_commit": null,
+  "attempts": [
+    {
+      "attempt": 1,
+      "execution_id": "bd85851e-5d86-49f8-8bfb-0a0a87ef51d7",
+      "final_status": "ACCEPTED",
+      "evidence_id": "92c79aaa-fbbc-4078-b982-9863b0d21fef",
+      "evidence_status": "PASSED",
+      "exit_code": 0,
+      "action": "accepted"
+    },
+    {
+      "attempt": 2,
+      "execution_id": "3eceb2b1-b49a-401d-84fd-dfd6b4b3d706",
+      "final_status": "REPLANNING",
+      "evidence_id": "149abadd-a302-45f0-9a9b-4776d25da764",
+      "evidence_status": "FAILED",
+      "exit_code": 2,
+      "action": "classified CODE_DEFECT, retryable=False"
+    },
+    {
+      "attempt": 3,
+      "execution_id": "5cad2c86-126d-4f12-84df-b388deb6a827",
+      "final_status": "ACCEPTED",
+      "evidence_id": "59c84a6c-4734-4277-b55a-9379f540675b",
+      "evidence_status": "PASSED",
+      "exit_code": 0,
+      "action": "accepted"
+    }
+  ],
+  "execution_ids_distinct": true,
+  "evidence_ids_distinct": true
+}
