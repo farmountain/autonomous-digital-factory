@@ -1,0 +1,14 @@
+{
+  "checks_run": [
+    "plan_digest",
+    "spec_digest",
+    "structure",
+    "graph",
+    "scope",
+    "coverage",
+    "budget"
+  ],
+  "issues": [],
+  "ok": true,
+  "verifier_version": "1.0.0"
+}

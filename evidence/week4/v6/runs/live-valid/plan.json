@@ -1,0 +1,89 @@
+{
+  "assumptions": [
+    "A single service handles both employee submission and manager approval workflows.",
+    "Employee and manager identities, roles and authentication are supplied by an existing identity provider and are trusted only after server-side verification.",
+    "Expense records are stored in a durable transactional datastore owned by this service.",
+    "The two-day duration limit maps to roughly 16 engineering hours, so planned effort must stay within that envelope.",
+    "Self-approval is detected by comparing the authenticated approver identity with the submitting employee identity.",
+    "Verification evidence will be produced by executing the commands, not by asserting outcomes."
+  ],
+  "goal": "Build an expense approval service",
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0,
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "dependencies": [],
+      "description": "Define the expense domain model with Pydantic v2 (extra='forbid'), including employee identity, amount, currency, status and audit timestamps. Implement the submission endpoint that validates external input at the boundary and creates a persisted expense record in a pending state. Add tests covering the happy path plus invalid input and boundary values.",
+      "estimated_hours": 3.0,
+      "id": "T1",
+      "risk_score": 0.25,
+      "title": "Expense submission domain model and endpoint"
+    },
+    {
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "dependencies": [
+        "T1"
+      ],
+      "description": "Implement the approval transition from pending to approved, restricted to authenticated users holding the manager role. Record approver identity, decision timestamp and an immutable approval entry. Verify authorization server-side rather than relying on client-supplied role data. Add tests for the authorized path and for unauthorized callers.",
+      "estimated_hours": 3.5,
+      "id": "T2",
+      "risk_score": 0.45,
+      "title": "Manager approval workflow with authorization"
+    },
+    {
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "dependencies": [
+        "T1"
+      ],
+      "description": "Enforce that the authenticated approver identity must differ from the expense submitter identity. Reject the request with an explicit domain exception and a non-success response before any approval record is written. Add positive and negative tests, including attempts to bypass by spoofing request fields.",
+      "estimated_hours": 2.5,
+      "id": "T3",
+      "risk_score": 0.9,
+      "title": "Self-approval refusal control"
+    },
+    {
+      "acceptance_criteria_ids": [
+        "AC-1",
+        "AC-2",
+        "AC-SEC"
+      ],
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "description": "Wire submission, approval and self-approval refusal together and add end-to-end tests exercising the full path: submit, approve as an authorized manager, and refuse self-approval. Confirm that a refused self-approval leaves the expense in its prior state with no partial writes.",
+      "estimated_hours": 3.0,
+      "id": "T4",
+      "risk_score": 0.5,
+      "title": "End-to-end flow integration and regression suite"
+    },
+    {
+      "acceptance_criteria_ids": [
+        "AC-1",
+        "AC-2",
+        "AC-SEC"
+      ],
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "description": "Run static analysis and the full test suite, inspect the complete diff, and collect execution evidence with command, exit code, timestamp and digest for each acceptance criterion. Document known limitations and unresolved findings rather than closing them silently.",
+      "estimated_hours": 2.0,
+      "id": "T5",
+      "risk_score": 0.4,
+      "title": "Security hardening and execution evidence collection"
+    }
+  ]
+}
