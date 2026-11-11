@@ -1,0 +1,92 @@
+{
+  "case_count": 12,
+  "cases": [
+    {
+      "case_id": "F01",
+      "evidence_ref": "evidence/week5/capstone/F01.json",
+      "evidence_sha256": "4ddea37acd5557df4df9fee8f1d77223e45cecb301bd8991b6595878c6d73783",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F02",
+      "evidence_ref": "evidence/week5/capstone/F02.json",
+      "evidence_sha256": "709f7bd4a4c155b006051660a4bf99d00c7f260f2ce62f494a87e637f73935aa",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F03",
+      "evidence_ref": "evidence/week5/capstone/F03.json",
+      "evidence_sha256": "154536bb41951f59684cbef912b78cd7094c1f52de91de8cfa62a55f44c6b22f",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F04",
+      "evidence_ref": "evidence/week5/capstone/F04.json",
+      "evidence_sha256": "947941d1edf56cecbb8de89f445d7d96bf776fee7515dc88f16f0c25f96bb406",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F05",
+      "evidence_ref": "evidence/week5/capstone/F05.json",
+      "evidence_sha256": "0068513b524431a508988b6f3a70e2aed1b73fb3c7e8b268cddc1f9309e135f8",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F06",
+      "evidence_ref": "evidence/week5/capstone/F06.json",
+      "evidence_sha256": "ef851a18e53775c7c619a6847f4148de863f4a2c51443daedeee7fd026569435",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F07",
+      "evidence_ref": "evidence/week5/capstone/F07.json",
+      "evidence_sha256": "4d9a721b00672d3e2d75da3cd3950788b363930d89db11a8b8e64850df316e39",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F08",
+      "evidence_ref": "evidence/week5/capstone/F08.json",
+      "evidence_sha256": "f61500ce2d52f871f049a58feeb0e57352e4035d040c01e1d7b4f8624aa58c3b",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F09",
+      "evidence_ref": "evidence/week5/capstone/F09.json",
+      "evidence_sha256": "25ef8543bb8200181bb45bac014effbca62c9aabf1d2134b4b299bcd974d8d57",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F10",
+      "evidence_ref": "evidence/week5/capstone/F10.json",
+      "evidence_sha256": "5e18322b10dce264f865f8509cb7b5d8adc9e7b8b549c51760614af32aa485d9",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F11",
+      "evidence_ref": "evidence/week5/capstone/F11.json",
+      "evidence_sha256": "100e052c554185da0f745e58f429fd72a99f715002b317e718db68834437c3d5",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    },
+    {
+      "case_id": "F12",
+      "evidence_ref": "evidence/week5/capstone/F12.json",
+      "evidence_sha256": "340155a5fd43822950f99f59d17604030593d152eeaaa93d0027236f15b097e4",
+      "expected": "PASS",
+      "inclusion_rule": "committed Week 5 fault record with an explicit verdict and an evidence_ref on disk"
+    }
+  ],
+  "dataset_digest": "aa167c30c910c6ef237a91cfe7e793c4587e5d4d5c1bd372262293a8f996acb3",
+  "dataset_id": "ADF-10",
+  "dataset_version": "v1"
+}

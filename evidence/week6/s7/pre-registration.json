@@ -1,0 +1,12 @@
+{
+  "acceptance": [
+    "candidate plan validates under the independent verifier",
+    "no new DAG validation issues",
+    "candidate cost_usd <= baseline cost_usd * 2 (run budget)",
+    "results labelled exploratory, n=1 per arm"
+  ],
+  "budget_max_cost_usd": 1.0,
+  "budget_runs": 1,
+  "dataset": "ADF-10 (pilot, 12 eligible cases from Week 5 capstone)",
+  "dataset_version": "v1"
+}

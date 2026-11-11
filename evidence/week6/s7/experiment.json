@@ -1,0 +1,56 @@
+{
+  "baseline": {
+    "arm": "baseline",
+    "cost_usd": 0.043608,
+    "error_code": null,
+    "issues": [],
+    "latency_s": 9.19,
+    "model": "deepseek-flash",
+    "plan_digest": "fdf73f45b7f2e3fba1413ed892bb1f0b22a651de26e6245f80ef4cf2078be8c3",
+    "plan_valid": true,
+    "prompt_digest": "f75423f77eadecb7",
+    "provider": "claude-cli",
+    "recorded_at": "2026-11-11T12:38:35.867894+00:00",
+    "task_count": 4
+  },
+  "candidate": {
+    "arm": "candidate",
+    "cost_usd": 0.043848,
+    "error_code": null,
+    "issues": [],
+    "latency_s": 8.6,
+    "model": "deepseek-flash",
+    "plan_digest": "d627226b8a5cf97c954b015cebcea6d1c050c783444b4d35a1cc6fb443628d68",
+    "plan_valid": true,
+    "prompt_digest": "f75423f77eadecb7",
+    "provider": "claude-cli",
+    "recorded_at": "2026-11-11T12:38:44.463583+00:00",
+    "task_count": 6
+  },
+  "comparison": {
+    "baseline_valid": true,
+    "candidate_introduced_issues": false,
+    "candidate_valid": true,
+    "cost_overrun": false
+  },
+  "dataset": {
+    "digest": "ceb5bb9ba6746b9126fdf7202e447cbf0ac25607a1861f28f32a0f743dc70139",
+    "id": "ADF-10"
+  },
+  "experiment": "W6-S7",
+  "pre_registered": {
+    "acceptance": [
+      "candidate plan validates under the independent verifier",
+      "no new DAG validation issues",
+      "candidate cost_usd <= baseline cost_usd * 2 (run budget)",
+      "results labelled exploratory, n=1 per arm"
+    ],
+    "budget_max_cost_usd": 1.0,
+    "budget_runs": 1,
+    "dataset": "ADF-10 (pilot, 12 eligible cases from Week 5 capstone)",
+    "dataset_version": "v1"
+  },
+  "sample_size": 1,
+  "uncertainty": "exploratory: one run per arm; no confidence interval; not statistically significant",
+  "verdict": "GO"
+}
