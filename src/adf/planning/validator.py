@@ -68,7 +68,17 @@ def collect_plan_issues(
     except DependencyCycleError as error:
         issues.append(issue("CYCLE", str(error)))
     except UnknownDependencyError:
-        pass  # already reported per task above
+        # Unknown edges are reported per task; still look for a cycle in the
+        # known subgraph, otherwise one defect hides the other.
+        known_graph = {
+            task_id: [dep for dep in deps if dep in task_ids]
+            for task_id, deps in graph_input.items()
+        }
+
+        try:
+            validate_dag(known_graph)
+        except DependencyCycleError as error:
+            issues.append(issue("CYCLE", str(error)))
 
     if not set(plan.requirement_ids):
         issues.append(issue("NO_REQUIREMENTS", "Plan must include requirements."))
@@ -110,6 +120,17 @@ def collect_plan_issues(
                     "SECURITY_COVERAGE",
                     "Plan does not cover security-critical acceptance criteria: "
                     f"{sorted(uncovered)}",
+                    criterion_id=criterion_id,
+                )
+            )
+
+        uncovered_all = known - acceptance_ids
+
+        for criterion_id in sorted(uncovered_all):
+            issues.append(
+                issue(
+                    "AC_COVERAGE",
+                    f"Plan does not cover acceptance criterion {criterion_id}",
                     criterion_id=criterion_id,
                 )
             )

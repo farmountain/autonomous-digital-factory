@@ -1,0 +1,25 @@
+{
+  "scenario": "005-F",
+  "attempt": 3,
+  "source": "controlled",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": null,
+  "plan_digest": "f9afc4ffdbe8424debee63ccf879ee81fe2c6f7129ae9a414d8057644f587ede",
+  "issue_codes": [
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "resolved_codes": [],
+  "persistent_codes": [
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": false,
+  "executed": false,
+  "decision": "REJECTED_INVALID",
+  "cost_usd": null,
+  "latency_s": null
+}

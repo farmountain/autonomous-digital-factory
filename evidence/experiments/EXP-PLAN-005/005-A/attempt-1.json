@@ -1,0 +1,23 @@
+{
+  "scenario": "005-A",
+  "attempt": 1,
+  "source": "controlled",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": null,
+  "plan_digest": "36b2c6890aea5e5cf9c41f9b10b54a1577e9debcf14484663880047b70f1793a",
+  "issue_codes": [
+    "CYCLE",
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "resolved_codes": [],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": false,
+  "executed": false,
+  "decision": "REJECTED_INVALID",
+  "cost_usd": null,
+  "latency_s": null
+}

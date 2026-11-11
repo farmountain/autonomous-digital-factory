@@ -1,0 +1,64 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Task T1",
+      "description": "",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T2",
+      "title": "Task T2",
+      "description": "",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T3",
+      "title": "Task T3",
+      "description": "",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T4",
+      "title": "Task T4",
+      "description": "",
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}

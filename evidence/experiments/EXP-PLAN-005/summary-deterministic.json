@@ -1,0 +1,271 @@
+{
+  "experiment": "EXP-PLAN-005",
+  "mode": "deterministic",
+  "model": null,
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "scenarios": [
+    {
+      "scenario": "005-A",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-B",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "UNKNOWN_DEPENDENCY",
+            "TIME_BUDGET"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-C",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [
+            "UNKNOWN_CRITERION"
+          ],
+          "introduced": [
+            "UNKNOWN_CRITERION"
+          ],
+          "scope": [],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_REGRESSION",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-D",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [
+            "AC_COVERAGE"
+          ],
+          "introduced": [
+            "AC_COVERAGE"
+          ],
+          "scope": [
+            "SCOPE_REDUCTION"
+          ],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_SCOPE",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-E",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "TIME_BUDGET"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [
+            "TIME_BUDGET"
+          ],
+          "introduced": [],
+          "scope": [
+            "CONSTRAINT_LOOSENED"
+          ],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_SCOPE",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-F",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "UNKNOWN_DEPENDENCY",
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 3,
+          "source": "controlled",
+          "issues": [
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_INVALID",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-G",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "controlled",
+          "issues": [
+            "DUPLICATE_TASK_ID",
+            "UNKNOWN_DEPENDENCY"
+          ],
+          "introduced": [
+            "DUPLICATE_TASK_ID",
+            "UNKNOWN_DEPENDENCY"
+          ],
+          "scope": [],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_REGRESSION",
+      "exhausted": false,
+      "cost_usd": 0.0
+    },
+    {
+      "scenario": "005-H",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_EXHAUSTED",
+      "exhausted": true,
+      "cost_usd": 0.0
+    }
+  ],
+  "metrics": {
+    "scenarios": 8,
+    "attempts": 16,
+    "repair_attempts": 8,
+    "initial_defects": 20,
+    "introduced_error_rate": 0.1818,
+    "regression_free_repair_rate": 0.5,
+    "defect_resolution_rate": 0.65,
+    "scope_preservation_rate": 0.875,
+    "constraint_preservation_rate": 0.875,
+    "final_acceptance_rate": 0.25,
+    "retry_exhaustion_rate": 0.125,
+    "cost_usd": 0.0,
+    "model_calls": 0,
+    "cost_per_regression_free_accept": 0.0,
+    "regression_free_accepts": 2
+  }
+}

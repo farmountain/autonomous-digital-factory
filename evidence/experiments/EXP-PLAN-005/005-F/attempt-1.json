@@ -1,0 +1,24 @@
+{
+  "scenario": "005-F",
+  "attempt": 1,
+  "source": "controlled",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": null,
+  "plan_digest": "d697eb8066a1d3f7b6ef2bd5f572225ddfc180e9ffa66cf49102edccb082be36",
+  "issue_codes": [
+    "UNKNOWN_DEPENDENCY",
+    "CYCLE",
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "resolved_codes": [],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": false,
+  "executed": false,
+  "decision": "REJECTED_INVALID",
+  "cost_usd": null,
+  "latency_s": null
+}

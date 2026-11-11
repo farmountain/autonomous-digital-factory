@@ -1,0 +1,21 @@
+{
+  "scenario": "005-E",
+  "attempt": 1,
+  "source": "controlled",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": null,
+  "plan_digest": "b956a474437bb2e71e678f0c4292b74162fccb2b93306d674f4ed0aa14f5ef90",
+  "issue_codes": [
+    "TIME_BUDGET"
+  ],
+  "resolved_codes": [],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": false,
+  "executed": false,
+  "decision": "REJECTED_INVALID",
+  "cost_usd": null,
+  "latency_s": null
+}

@@ -15,9 +15,21 @@ constraint or rewriting the goal is not a repair.
 
 from __future__ import annotations
 
+import hashlib
+import json
+
 from pydantic import BaseModel, ConfigDict
 
 from adf.planning.plan import Plan
+
+
+def canonical_plan_digest(plan: Plan) -> str:
+    """Stable identity for a candidate plan, independent of key ordering."""
+    canonical = json.dumps(
+        plan.model_dump(mode="json"), sort_keys=True, separators=(",", ":")
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
 
 SEVERITY_BY_CODE = {
     "CYCLE": "CRITICAL",
@@ -27,6 +39,7 @@ SEVERITY_BY_CODE = {
     "UNKNOWN_DEPENDENCY": "HIGH",
     "DUPLICATE_TASK_ID": "HIGH",
     "UNKNOWN_CRITERION": "HIGH",
+    "AC_COVERAGE": "HIGH",
     "NO_REQUIREMENTS": "HIGH",
     "NO_ACCEPTANCE_CRITERIA": "HIGH",
     "CONSTRAINT_LOOSENED": "HIGH",

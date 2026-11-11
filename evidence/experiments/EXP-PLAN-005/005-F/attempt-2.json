@@ -1,0 +1,24 @@
+{
+  "scenario": "005-F",
+  "attempt": 2,
+  "source": "live",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": "fd133cf11f977e5d",
+  "plan_digest": "469829cf3bf2f6dcdce30080936eafcbb30529b687888cd54e80ca2f77cf7e75",
+  "issue_codes": [],
+  "resolved_codes": [
+    "UNKNOWN_DEPENDENCY",
+    "CYCLE",
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": true,
+  "executed": false,
+  "decision": "ACCEPTED",
+  "cost_usd": 0.035755999999999996,
+  "latency_s": 4.72
+}

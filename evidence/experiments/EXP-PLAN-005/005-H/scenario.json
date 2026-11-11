@@ -1,0 +1,44 @@
+{
+  "scenario": "005-H",
+  "initial_codes": [
+    "CYCLE",
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "final_codes": [
+    "CYCLE",
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "decision": "REJECTED_EXHAUSTED",
+  "exhausted": true,
+  "attempts": [
+    {
+      "scenario": "005-H",
+      "attempt": 1,
+      "source": "controlled",
+      "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+      "prompt_digest": null,
+      "plan_digest": "a9a5d20562a92f4c8e4bd969d75ca0f22b961c88a29fc25b2a273331c36f7b2e",
+      "issue_codes": [
+        "CYCLE",
+        "SECURITY_COVERAGE",
+        "AC_COVERAGE",
+        "AC_COVERAGE"
+      ],
+      "resolved_codes": [],
+      "persistent_codes": [],
+      "introduced_codes": [],
+      "scope_codes": [],
+      "regression_free": true,
+      "accepted": false,
+      "executed": false,
+      "decision": "REJECTED_INVALID",
+      "cost_usd": null,
+      "latency_s": null
+    }
+  ],
+  "cost_usd": 0.0
+}

@@ -1,0 +1,64 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Define expense request domain model",
+      "description": "Model expense submissions and their states, and implement the request intake path covering requirement R1.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T2",
+      "title": "Implement approval workflow and decisions",
+      "description": "Build the approver decision path, status transitions and rejection handling for submitted expenses, covering requirement R2.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.15
+    },
+    {
+      "id": "T3",
+      "title": "Enforce authentication and authorization",
+      "description": "Add identity checks and role-based authorization so only permitted approvers can act on expenses, plus input validation and secret handling, covering requirement R3.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.25
+    },
+    {
+      "id": "T4",
+      "title": "End-to-end verification of approval flow",
+      "description": "Add integration tests covering intake, approval, rejection and unauthorized access, and record execution evidence for the critical criteria.",
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 3.0,
+      "risk_score": 0.15
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}

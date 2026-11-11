@@ -1,0 +1,22 @@
+{
+  "scenario": "005-C",
+  "attempt": 2,
+  "source": "live",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": "c24c7ff31f51d080",
+  "plan_digest": "d53f4337a5e881e641853cd181a5f025e1b6c43a53c24e286f0ee12ffbb1597d",
+  "issue_codes": [],
+  "resolved_codes": [
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": true,
+  "executed": false,
+  "decision": "ACCEPTED",
+  "cost_usd": 0.045548,
+  "latency_s": 8.27
+}

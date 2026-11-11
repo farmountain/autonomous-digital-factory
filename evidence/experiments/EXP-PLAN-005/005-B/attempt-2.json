@@ -1,0 +1,22 @@
+{
+  "scenario": "005-B",
+  "attempt": 2,
+  "source": "live",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": "c614d38dfb988da3",
+  "plan_digest": "f84030ff06664485c64ef7375be5c7ed8fe9a167d624ef45e2a7a76e41bbcc3b",
+  "issue_codes": [],
+  "resolved_codes": [
+    "UNKNOWN_DEPENDENCY",
+    "TIME_BUDGET"
+  ],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": true,
+  "executed": false,
+  "decision": "ACCEPTED",
+  "cost_usd": 0.045148,
+  "latency_s": 8.45
+}

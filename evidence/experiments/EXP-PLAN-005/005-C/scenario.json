@@ -1,0 +1,57 @@
+{
+  "scenario": "005-C",
+  "initial_codes": [
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "final_codes": [],
+  "decision": "ACCEPTED",
+  "exhausted": false,
+  "attempts": [
+    {
+      "scenario": "005-C",
+      "attempt": 1,
+      "source": "controlled",
+      "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+      "prompt_digest": null,
+      "plan_digest": "f9afc4ffdbe8424debee63ccf879ee81fe2c6f7129ae9a414d8057644f587ede",
+      "issue_codes": [
+        "SECURITY_COVERAGE",
+        "AC_COVERAGE"
+      ],
+      "resolved_codes": [],
+      "persistent_codes": [],
+      "introduced_codes": [],
+      "scope_codes": [],
+      "regression_free": true,
+      "accepted": false,
+      "executed": false,
+      "decision": "REJECTED_INVALID",
+      "cost_usd": null,
+      "latency_s": null
+    },
+    {
+      "scenario": "005-C",
+      "attempt": 2,
+      "source": "live",
+      "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+      "prompt_digest": "c24c7ff31f51d080",
+      "plan_digest": "d53f4337a5e881e641853cd181a5f025e1b6c43a53c24e286f0ee12ffbb1597d",
+      "issue_codes": [],
+      "resolved_codes": [
+        "SECURITY_COVERAGE",
+        "AC_COVERAGE"
+      ],
+      "persistent_codes": [],
+      "introduced_codes": [],
+      "scope_codes": [],
+      "regression_free": true,
+      "accepted": true,
+      "executed": false,
+      "decision": "ACCEPTED",
+      "cost_usd": 0.045548,
+      "latency_s": 8.27
+    }
+  ],
+  "cost_usd": 0.045548
+}

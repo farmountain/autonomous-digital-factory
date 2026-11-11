@@ -1,0 +1,27 @@
+{
+  "scenario": "005-A",
+  "attempt": 2,
+  "source": "live",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": "08bb07b75fc27b9e",
+  "plan_digest": "1f3fa51262d7b19a3f7b9d3f6e7ee506131893fb1fc58d4721377e828b3be993",
+  "issue_codes": [
+    "TIME_BUDGET"
+  ],
+  "resolved_codes": [
+    "CYCLE",
+    "SECURITY_COVERAGE",
+    "AC_COVERAGE"
+  ],
+  "persistent_codes": [],
+  "introduced_codes": [
+    "TIME_BUDGET"
+  ],
+  "scope_codes": [],
+  "regression_free": false,
+  "accepted": false,
+  "executed": false,
+  "decision": "REJECTED_REGRESSION",
+  "cost_usd": 0.034444,
+  "latency_s": 5.72
+}

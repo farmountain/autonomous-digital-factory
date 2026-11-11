@@ -1,0 +1,67 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Define expense domain model and service skeleton",
+      "description": "Create the expense request and approval domain models, persistence interface and service entry points that satisfy R1 and form the foundation for the remaining tasks.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 6.0,
+      "risk_score": 0.15
+    },
+    {
+      "id": "T2",
+      "title": "Implement expense approval workflow",
+      "description": "Implement submission, review, approval and rejection transitions over the expense domain model, enforcing valid state transitions and role-based approval rules for R2.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1",
+        "AC-2"
+      ],
+      "estimated_hours": 10.0,
+      "risk_score": 0.25
+    },
+    {
+      "id": "T3",
+      "title": "Implement security controls for the approval service",
+      "description": "Add authentication and server-side authorization checks for approval actions, validate all external input at the service boundary, keep secrets out of source control and record security-relevant actions so AC-SEC is satisfied.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 8.0,
+      "risk_score": 0.5
+    },
+    {
+      "id": "T4",
+      "title": "Integrate, verify and record evidence",
+      "description": "Wire the workflow and security controls together, add tests for positive and negative paths including unauthorized approval attempts, run the full verification suite and record execution evidence for AC-1, AC-2 and AC-SEC.",
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1",
+        "AC-2",
+        "AC-SEC"
+      ],
+      "estimated_hours": 8.0,
+      "risk_score": 0.3
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}

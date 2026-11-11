@@ -1,0 +1,68 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [
+    "A working day provides 8 engineering hours, so max_duration_days=2.0 corresponds to a 16.0h time budget.",
+    "Requirements R1, R2 and R3 are already defined and frozen; this plan only sequences work to satisfy them.",
+    "The expense approval service is built and tested in a non-production environment."
+  ],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Define expense submission and approval domain model",
+      "description": "Model expense records, approval states and approval transitions for requirement R1. Add unit tests covering valid submissions, invalid amounts and illegal state transitions before implementation.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 3.5,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T2",
+      "title": "Implement expense approval workflow",
+      "description": "Implement the multi-step approval workflow for requirement R2 on top of the T1 domain model, including rejection and rework paths. Add tests for each workflow state transition.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T3",
+      "title": "Enforce authorization and input validation controls",
+      "description": "Implement security controls for AC-SEC: server-side authorization checks on every approval action, least-privilege role handling and validation of all external input at the service boundary. Add negative-path tests for forged roles and malformed input.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.4
+    },
+    {
+      "id": "T4",
+      "title": "Verify end-to-end acceptance criteria and record evidence",
+      "description": "Run the full test suite against the integrated workflow and security controls, verify AC-1, AC-2 and AC-SEC, and record commands, exit codes and evidence artifacts for each criterion.",
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 3.0,
+      "risk_score": 0.2
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}

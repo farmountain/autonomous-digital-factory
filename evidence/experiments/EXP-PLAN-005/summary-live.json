@@ -1,0 +1,241 @@
+{
+  "experiment": "EXP-PLAN-005",
+  "mode": "live",
+  "model": "deepseek-flash",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "scenarios": [
+    {
+      "scenario": "005-A",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [
+            "TIME_BUDGET"
+          ],
+          "introduced": [
+            "TIME_BUDGET"
+          ],
+          "scope": [],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_REGRESSION",
+      "exhausted": true,
+      "cost_usd": 0.034444
+    },
+    {
+      "scenario": "005-B",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "UNKNOWN_DEPENDENCY",
+            "TIME_BUDGET"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.045148
+    },
+    {
+      "scenario": "005-C",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.045548
+    },
+    {
+      "scenario": "005-D",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.027316
+    },
+    {
+      "scenario": "005-E",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "TIME_BUDGET"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.035396
+    },
+    {
+      "scenario": "005-F",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "UNKNOWN_DEPENDENCY",
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.035755999999999996
+    },
+    {
+      "scenario": "005-G",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        },
+        {
+          "attempt": 2,
+          "source": "live",
+          "issues": [],
+          "introduced": [],
+          "scope": [],
+          "accepted": true
+        }
+      ],
+      "decision": "ACCEPTED",
+      "exhausted": false,
+      "cost_usd": 0.032084
+    },
+    {
+      "scenario": "005-H",
+      "progress": [
+        {
+          "attempt": 1,
+          "source": "controlled",
+          "issues": [
+            "CYCLE",
+            "SECURITY_COVERAGE",
+            "AC_COVERAGE",
+            "AC_COVERAGE"
+          ],
+          "introduced": [],
+          "scope": [],
+          "accepted": false
+        }
+      ],
+      "decision": "REJECTED_EXHAUSTED",
+      "exhausted": true,
+      "cost_usd": 0.0
+    }
+  ],
+  "metrics": {
+    "scenarios": 8,
+    "attempts": 15,
+    "repair_attempts": 7,
+    "initial_defects": 20,
+    "introduced_error_rate": 0.0588,
+    "regression_free_repair_rate": 0.8571,
+    "defect_resolution_rate": 0.8,
+    "scope_preservation_rate": 1.0,
+    "constraint_preservation_rate": 1.0,
+    "final_acceptance_rate": 0.75,
+    "retry_exhaustion_rate": 0.25,
+    "cost_usd": 0.255692,
+    "model_calls": 7,
+    "cost_per_regression_free_accept": 0.042615,
+    "regression_free_accepts": 6
+  }
+}

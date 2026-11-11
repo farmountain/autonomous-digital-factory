@@ -1,0 +1,21 @@
+{
+  "scenario": "005-D",
+  "attempt": 1,
+  "source": "controlled",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "prompt_digest": null,
+  "plan_digest": "cfd9889b604200399a0ab1e58390ce1728182133bd3f3e82df5c9ca2cdd547b2",
+  "issue_codes": [
+    "CYCLE"
+  ],
+  "resolved_codes": [],
+  "persistent_codes": [],
+  "introduced_codes": [],
+  "scope_codes": [],
+  "regression_free": true,
+  "accepted": false,
+  "executed": false,
+  "decision": "REJECTED_INVALID",
+  "cost_usd": null,
+  "latency_s": null
+}

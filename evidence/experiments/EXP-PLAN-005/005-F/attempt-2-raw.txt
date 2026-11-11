@@ -1,0 +1,73 @@
+{
+  "goal": "Build an expense approval service",
+  "assumptions": [],
+  "requirement_ids": [
+    "R1",
+    "R2",
+    "R3"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Implement core expense submission",
+      "description": "Implement expense submission behavior satisfying R1.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T2",
+      "title": "Implement approval workflow",
+      "description": "Implement the approval workflow behavior satisfying R2.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-2"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T3",
+      "title": "Implement expense validation",
+      "description": "Implement expense validation rules satisfying R3.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T4",
+      "title": "Integrate approval and validation",
+      "description": "Integrate the approval workflow with expense validation.",
+      "dependencies": [
+        "T2",
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T5",
+      "title": "Enforce security controls",
+      "description": "Implement and verify authorization and input-validation controls for the expense approval service.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-SEC"
+      ],
+      "estimated_hours": 2.0,
+      "risk_score": 0.5
+    }
+  ],
+  "max_budget": 1000.0,
+  "max_duration_days": 2.0
+}
