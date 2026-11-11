@@ -1,0 +1,50 @@
+{
+  "baseline": {
+    "acceptance_rate": 0.2,
+    "accepted": 1,
+    "cost_per_accepted_task": 0.045105,
+    "issue_code_counts": {
+      "TIME_BUDGET": 4
+    },
+    "mean_cost_usd": 0.036084,
+    "mean_tasks": 4.6,
+    "runs": 5,
+    "std_cost_usd": 0.002924346080750361,
+    "std_tasks": 0.5477225575051661,
+    "total_cost_usd": 0.18042
+  },
+  "candidate": {
+    "acceptance_rate": 0.6,
+    "accepted": 3,
+    "cost_per_accepted_task": 0.012369411764705882,
+    "issue_code_counts": {
+      "TIME_BUDGET": 2
+    },
+    "mean_cost_usd": 0.042055999999999996,
+    "mean_tasks": 5.4,
+    "runs": 5,
+    "std_cost_usd": 0.004808504965163288,
+    "std_tasks": 0.5477225575051661,
+    "total_cost_usd": 0.21028
+  },
+  "comparison": {
+    "candidate_introduced_invalid": true,
+    "gates": [
+      "candidate raised issues: {'TIME_BUDGET': 2}"
+    ],
+    "mean_cost_delta_usd": 0.005971999999999998,
+    "mean_task_delta": 0.8000000000000007,
+    "note": "exploratory, n=5 per arm; no confidence interval; not statistically significant"
+  },
+  "dataset_exclusion": "ADF-10 (12 committed fault cases) is provenance used to choose the hypothesis scope; the 12 cases were not replayed as 24 separate planner jobs, so they are not evaluation cases in this experiment",
+  "experiment": "W6-S8",
+  "frozen": {
+    "baseline_prompt": "Return a valid plan satisfying every frozen requirement and criterion. Do not drop or weaken any requirement.",
+    "candidate_prompt": "Return a valid plan satisfying every frozen requirement and criterion. Before writing the plan, explicitly list each task's upstream dependencies and confirm none reference an undeclared task; then produce the plan. Do not drop or weaken any requirement.",
+    "evaluator_version": "adf-eval-0.1.0",
+    "model": "deepseek-flash",
+    "spec": "expense_management (build_specification)",
+    "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125"
+  },
+  "runs_per_arm": 5
+}

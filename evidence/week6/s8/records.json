@@ -1,0 +1,174 @@
+[
+  {
+    "arm": "baseline",
+    "cost_usd": 0.033704,
+    "dag_nodes": 4,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [],
+    "latency_s": 6.94,
+    "outcome": "valid",
+    "plan_digest": "32e62db28eeb6c4765932c4233d57a4ff179da0cf48cb0005290cb2e9b9d1cb5",
+    "run_id": "baseline-01-134227",
+    "run_index": 1,
+    "started_at": "2026-11-11T13:42:34.490157+00:00",
+    "task_count": 4,
+    "valid": true
+  },
+  {
+    "arm": "candidate",
+    "cost_usd": 0.039944,
+    "dag_nodes": 5,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [],
+    "latency_s": 7.28,
+    "outcome": "valid",
+    "plan_digest": "f8843425abd586102137a123acadd91972e7db691b5e8ce6b8984d8e4a7d11fc",
+    "run_id": "candidate-01-134234",
+    "run_index": 1,
+    "started_at": "2026-11-11T13:42:41.774844+00:00",
+    "task_count": 5,
+    "valid": true
+  },
+  {
+    "arm": "baseline",
+    "cost_usd": 0.034404000000000004,
+    "dag_nodes": 5,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [
+      "TIME_BUDGET"
+    ],
+    "latency_s": 6.8,
+    "outcome": "invalid",
+    "plan_digest": "51b7e5a840ced9d29b3f89af44854d463359383625ce431334917a2b7b47d7a6",
+    "run_id": "baseline-02-134241",
+    "run_index": 2,
+    "started_at": "2026-11-11T13:42:48.576727+00:00",
+    "task_count": 5,
+    "valid": false
+  },
+  {
+    "arm": "candidate",
+    "cost_usd": 0.038024,
+    "dag_nodes": 6,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [],
+    "latency_s": 7.09,
+    "outcome": "valid",
+    "plan_digest": "9260ea42db24fa1ebdb9c3e5f7b67de0b39392671520b8f804083c965e3842f2",
+    "run_id": "candidate-02-134248",
+    "run_index": 2,
+    "started_at": "2026-11-11T13:42:55.671312+00:00",
+    "task_count": 6,
+    "valid": true
+  },
+  {
+    "arm": "baseline",
+    "cost_usd": 0.033944,
+    "dag_nodes": 5,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [
+      "TIME_BUDGET"
+    ],
+    "latency_s": 6.36,
+    "outcome": "invalid",
+    "plan_digest": "69127a90016eb3cfd881507ae6c1f6c9e0fff435b29f93f99c7e8c84ee04c7ee",
+    "run_id": "baseline-03-134255",
+    "run_index": 3,
+    "started_at": "2026-11-11T13:43:02.035404+00:00",
+    "task_count": 5,
+    "valid": false
+  },
+  {
+    "arm": "candidate",
+    "cost_usd": 0.041083999999999996,
+    "dag_nodes": 5,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [
+      "TIME_BUDGET"
+    ],
+    "latency_s": 8.19,
+    "outcome": "invalid",
+    "plan_digest": "d52e1078c51f856df09be893deee49d859108017e8b8f001466a719b6b033b77",
+    "run_id": "candidate-03-134302",
+    "run_index": 3,
+    "started_at": "2026-11-11T13:43:10.225904+00:00",
+    "task_count": 5,
+    "valid": false
+  },
+  {
+    "arm": "baseline",
+    "cost_usd": 0.040164,
+    "dag_nodes": 5,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [
+      "TIME_BUDGET"
+    ],
+    "latency_s": 7.4,
+    "outcome": "invalid",
+    "plan_digest": "e668f3460fe47a55579fa601bd6f9d5ff39eca4853c207260008b582cdf1e5e0",
+    "run_id": "baseline-04-134310",
+    "run_index": 4,
+    "started_at": "2026-11-11T13:43:17.628645+00:00",
+    "task_count": 5,
+    "valid": false
+  },
+  {
+    "arm": "candidate",
+    "cost_usd": 0.050384,
+    "dag_nodes": 6,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [],
+    "latency_s": 10.85,
+    "outcome": "valid",
+    "plan_digest": "d3f6f4410b3cba89a89237c0731573ae1959fa9145ca31313f7f6f1936d9262d",
+    "run_id": "candidate-04-134317",
+    "run_index": 4,
+    "started_at": "2026-11-11T13:43:28.475915+00:00",
+    "task_count": 6,
+    "valid": true
+  },
+  {
+    "arm": "baseline",
+    "cost_usd": 0.038204,
+    "dag_nodes": 4,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [
+      "TIME_BUDGET"
+    ],
+    "latency_s": 7.7,
+    "outcome": "invalid",
+    "plan_digest": "bcceaf655052cc405711fc67e396e0938bb07a6e42f08ce1dbd49a9192a6064f",
+    "run_id": "baseline-05-134328",
+    "run_index": 5,
+    "started_at": "2026-11-11T13:43:36.175882+00:00",
+    "task_count": 4,
+    "valid": false
+  },
+  {
+    "arm": "candidate",
+    "cost_usd": 0.040844000000000005,
+    "dag_nodes": 5,
+    "error_code": null,
+    "included_in_verdict": true,
+    "issue_codes": [
+      "TIME_BUDGET"
+    ],
+    "latency_s": 8.68,
+    "outcome": "invalid",
+    "plan_digest": "13d48bc1f7bc7188b4e8caff6a99d99bc7d64b681b4c299b5c959c3923033c84",
+    "run_id": "candidate-05-134336",
+    "run_index": 5,
+    "started_at": "2026-11-11T13:43:44.855900+00:00",
+    "task_count": 5,
+    "valid": false
+  }
+]
