@@ -1,0 +1,8 @@
+# Exhaustion is a policy decision, not an alarm that someone interprets later.
+on_exhaustion: FREEZE_RELEASES
+warn_burn_rate: 0.5
+critical_burn_rate: 1.0
+notes:
+  - FREEZE_RELEASES blocks new releases and new high-risk workflows.
+  - Existing authorised runs may finish; no new external effects start.
+  - The decision is recorded as an audit event by the control plane.

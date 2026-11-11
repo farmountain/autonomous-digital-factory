@@ -1,0 +1,49 @@
+# Week 5 Day 1: SLIs for the six critical user journeys.
+# Targets are starting experiments; they are not measured commitments.
+slis:
+  - name: workflow_completion
+    description: Submitted workflows that reach DONE within their budget.
+    numerator: workflows with final phase DONE
+    denominator: workflows that were authorised to execute
+    window_seconds: 604800
+    target: 0.995
+    exclusions:
+      - cancelled by the operator before execution
+  - name: task_acceptance
+    description: Executed tasks whose result passes independent verification.
+    numerator: tasks with persisted state VERIFIED and verifier ok
+    denominator: tasks that reached EXECUTING
+    window_seconds: 604800
+    target: 0.99
+    exclusions:
+      - tasks blocked by OUTCOME_UNKNOWN pending reconciliation
+  - name: recovery_success
+    description: Crashes after which the run resumes without duplicating an effect.
+    numerator: recoveries reaching DONE with one effect per task
+    denominator: recovered runs
+    window_seconds: 604800
+    target: 0.99
+    exclusions: []
+  - name: evidence_completeness
+    description: Accepted tasks with a resolvable evidence reference.
+    numerator: accepted tasks with evidence whose digest resolves
+    denominator: accepted tasks
+    window_seconds: 604800
+    target: 1.0
+    exclusions: []
+  - name: approval_latency_compliance
+    description: Authorised runs where approval arrived inside the policy window.
+    numerator: runs approved within policy window
+    denominator: runs requiring human approval
+    window_seconds: 604800
+    target: 0.98
+    exclusions:
+      - approvals paused by an approved maintenance window
+  - name: release_success
+    description: Releases that pass every gate and complete canary.
+    numerator: releases completing canary without halt
+    denominator: releases started
+    window_seconds: 2592000
+    target: 0.95
+    exclusions:
+      - releases rolled back for a dependency outage outside ADF control

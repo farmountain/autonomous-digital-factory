@@ -1,0 +1,29 @@
+alerts:
+  - name: SloBudgetExhausted
+    severity: SEV-2
+    expr: adf_error_budget_remaining_ratio <= 0
+    for: 5m
+    owner: platform-reliability
+    runbook: docs/runbooks/database-outage.md
+    response_minutes: 15
+  - name: CircuitOpen
+    severity: SEV-3
+    expr: adf_circuit_state{state="OPEN"} == 1
+    for: 2m
+    owner: platform-reliability
+    runbook: docs/runbooks/mcp-secret-leakage.md
+    response_minutes: 30
+  - name: RecoveryUnresolved
+    severity: SEV-2
+    expr: increase(adf_unresolved_outcomes_total[15m]) > 0
+    for: 15m
+    owner: control-plane
+    runbook: docs/runbooks/deployment-failure.md
+    response_minutes: 15
+  - name: DuplicateEffectBlocked
+    severity: SEV-2
+    expr: increase(adf_duplicate_effects_blocked_total[5m]) > 0
+    for: 5m
+    owner: control-plane
+    runbook: docs/runbooks/infinite-agent-loop.md
+    response_minutes: 10
