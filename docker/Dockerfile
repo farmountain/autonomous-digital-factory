@@ -21,6 +21,8 @@ RUN pip install --no-cache-dir -e ".[dev]"
 # Files the suite reads: rules/skills/agents, MCP config, verifier scripts,
 # ADRs, and the example plans.
 COPY tests ./tests
+COPY config ./config
+COPY docker/postgres ./docker/postgres
 COPY examples ./examples
 COPY scripts ./scripts
 COPY docs ./docs
