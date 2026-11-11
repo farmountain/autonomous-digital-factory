@@ -1,0 +1,109 @@
+{
+  "verifier": "adf.verifier",
+  "spec_digest": "e47ba90e55ae704430b7d8d887b470ed9c7efb421e5e58c320727b2bb5508684",
+  "cases": [
+    {
+      "case": "valid",
+      "verifier_ok": true,
+      "planner_ok": true,
+      "codes": []
+    },
+    {
+      "case": "valid_reordered",
+      "verifier_ok": true,
+      "planner_ok": true,
+      "codes": []
+    },
+    {
+      "case": "cycle",
+      "verifier_ok": false,
+      "planner_ok": false,
+      "codes": [
+        "CYCLE"
+      ]
+    },
+    {
+      "case": "unknown_dependency",
+      "verifier_ok": false,
+      "planner_ok": false,
+      "codes": [
+        "UNKNOWN_DEPENDENCY"
+      ]
+    },
+    {
+      "case": "duplicate_task",
+      "verifier_ok": false,
+      "planner_ok": false,
+      "codes": [
+        "DUPLICATE_TASK_ID"
+      ]
+    },
+    {
+      "case": "security_uncovered",
+      "verifier_ok": false,
+      "planner_ok": false,
+      "codes": [
+        "AC_COVERAGE",
+        "SECURITY_COVERAGE"
+      ]
+    },
+    {
+      "case": "goal_changed",
+      "verifier_ok": false,
+      "planner_ok": true,
+      "codes": [
+        "GOAL_CHANGED"
+      ]
+    },
+    {
+      "case": "requirement_dropped",
+      "verifier_ok": false,
+      "planner_ok": true,
+      "codes": [
+        "SCOPE_REDUCTION",
+        "TRACEABILITY"
+      ]
+    },
+    {
+      "case": "requirement_added",
+      "verifier_ok": false,
+      "planner_ok": true,
+      "codes": [
+        "REQUIREMENT_OUTSIDE_SPEC"
+      ]
+    },
+    {
+      "case": "traceability_crossed",
+      "verifier_ok": false,
+      "planner_ok": true,
+      "codes": [
+        "SCOPE_REDUCTION",
+        "TRACEABILITY"
+      ]
+    },
+    {
+      "case": "budget_loosened",
+      "verifier_ok": false,
+      "planner_ok": true,
+      "codes": [
+        "CONSTRAINT_LOOSENED"
+      ]
+    },
+    {
+      "case": "empty_tasks",
+      "verifier_ok": false,
+      "planner_ok": false,
+      "codes": [
+        "NO_TASKS",
+        "AC_COVERAGE",
+        "AC_COVERAGE",
+        "SECURITY_COVERAGE"
+      ]
+    }
+  ],
+  "soundness": {
+    "planner_reject_implies_verifier_reject": true,
+    "verifier_accept_implies_planner_accept": true,
+    "note": "The verifier also checks goal, scope and traceability, which the planner's validate_plan does not; those cases are planner-accept / verifier-reject by design."
+  }
+}

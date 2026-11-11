@@ -35,8 +35,8 @@ from adf.control.state import (
 from adf.planning.delta import canonical_plan_digest
 from adf.planning.graph import topological_sort, validate_dag
 from adf.planning.plan import Plan
-from adf.planning.specification import FrozenSpecification, specification_violations
-from adf.planning.validator import collect_plan_issues
+from adf.planning.specification import FrozenSpecification
+from adf.verifier.adapters import InProcessVerifier
 
 Planner = Callable[[FrozenSpecification, int], Plan]
 
@@ -55,13 +55,6 @@ def _transition(state: RunState, node: str, phase: Phase, detail: str = "") -> d
     ).model_dump()
 
 
-def _issue_dicts(plan: Plan, spec: FrozenSpecification, baseline=()) -> list[dict]:
-    issues = collect_plan_issues(plan, spec.criteria)
-    issues += specification_violations(plan, spec, baseline)
-
-    return [item.model_dump() for item in issues]
-
-
 def _identity(item: dict) -> tuple:
     return (
         item.get("code"),
@@ -78,11 +71,15 @@ class ControlPlane:
         planner: Planner,
         ledger: EffectLedger,
         max_retries: int = 2,
+        verifier=None,
     ) -> None:
         self.specification = specification
         self.planner = planner
         self.ledger = ledger
         self.max_retries = max_retries
+        # Verification is independent of planning: a separate implementation,
+        # and optionally a separate process.
+        self.verifier = verifier or InProcessVerifier()
 
     # -- nodes ---------------------------------------------------------------
 
@@ -90,13 +87,6 @@ class ControlPlane:
         attempt = state.get("retries", 0) + 1
         plan = self.planner(self.specification, attempt)
         payload = plan.model_dump(mode="json")
-        baseline = state.get("baseline_criteria") or sorted(
-            {
-                criterion
-                for task in plan.tasks
-                for criterion in task.acceptance_criteria_ids
-            }
-        )
 
         record = Attempt(attempt=attempt, plan_digest=canonical_plan_digest(plan))
 
@@ -104,7 +94,6 @@ class ControlPlane:
             "plan": payload,
             "plan_digest": record.plan_digest,
             "attempts": [*state.get("attempts", []), record.model_dump()],
-            "baseline_criteria": baseline,
             "retries": attempt,
             "phase": Phase.VERIFYING.value,
             "transitions": [
@@ -113,9 +102,13 @@ class ControlPlane:
         }
 
     def verify_node(self, state: RunState) -> dict:
-        plan = Plan(**state["plan"])
-        baseline = state.get("baseline_criteria") or []
-        issues = _issue_dicts(plan, self.specification, baseline)
+        result = self.verifier.verify(
+            specification=self.specification.model_dump(mode="json"),
+            plan=state["plan"],
+            plan_digest=state.get("plan_digest"),
+            spec_digest=self.specification.digest,
+        )
+        issues = [item.model_dump() for item in result.issues]
 
         previous = state.get("previous_issues") or []
         previous_keys = {_identity(item) for item in previous}

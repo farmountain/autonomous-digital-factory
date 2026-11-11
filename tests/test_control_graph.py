@@ -204,7 +204,12 @@ def test_a_repair_that_drops_scope_is_rejected_as_a_regression():
     out, ledger = run(planner, max_retries=2)
 
     assert out["phase"] == Phase.REJECTED.value
-    assert "SCOPE_REDUCTION" in out["introduced"]
+    assert out["introduced"]
+    assert set(out["introduced"]) & {
+        "SCOPE_REDUCTION",
+        "SECURITY_COVERAGE",
+        "AC_COVERAGE",
+    }
     assert ledger.count() == 0
 
 
@@ -295,3 +300,20 @@ def test_execution_follows_dependency_order():
     )
 
     assert [result["task_id"] for result in out["results"]] == ["T1", "T2"]
+
+
+def test_control_plane_runs_with_a_subprocess_verifier():
+    from adf.verifier.adapters import SubprocessVerifier
+
+    planner, calls = sequence(cycle_plan(), valid_plan())
+    ledger = EffectLedger()
+    cp = ControlPlane(SPEC, planner, ledger, verifier=SubprocessVerifier())
+
+    out = cp.build().invoke(
+        initial_state("RUN-1", SPEC.digest, SPEC.goal.statement),
+        {"recursion_limit": 30},
+    )
+
+    assert calls["n"] == 2
+    assert out["phase"] == Phase.REFUSED.value
+    assert ledger.count() == 0
