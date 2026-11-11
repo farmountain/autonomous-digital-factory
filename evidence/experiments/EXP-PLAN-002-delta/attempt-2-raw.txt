@@ -1,0 +1,211 @@
+{
+  "goal": "Build an enterprise Expense Management System with authenticated submission, role-based approval and verification, tamper-evident audit, validated receipts and authorization-scoped reporting.",
+  "assumptions": [
+    "Identity is provided by an existing enterprise SSO/OIDC provider; ADF does not build a credential store.",
+    "Roles (employee, manager, finance, management) are supplied as verified claims on the authenticated principal.",
+    "A relational database with transactional support is available for expenses, approvals, verifications and audit records.",
+    "Object storage for receipts is available and accessible only through the application's authorization layer.",
+    "Audit records are stored in an append-only table protected by database-level permissions for normal users.",
+    "All API traffic is served over TLS behind the enterprise gateway.",
+    "Reporting data volumes fit in the primary database for the initial release; no separate warehouse is in scope.",
+    "Test environments are isolated and contain no production data."
+  ],
+  "requirement_ids": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-006",
+    "REQ-007",
+    "REQ-008",
+    "REQ-009"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Domain model and persistence foundation",
+      "description": "Define the Expense, ExpenseLine, Approval, Verification, Receipt and AuditRecord domain models with explicit invariants, and create the schema and repositories that later tasks build on. Includes state definitions for submitted, approved, verified and rejected.",
+      "dependencies": [],
+      "acceptance_criteria_ids": [],
+      "estimated_hours": 16,
+      "risk_score": 0.25
+    },
+    {
+      "id": "T2",
+      "title": "Authentication enforcement on the API",
+      "description": "Integrate the enterprise identity provider, require a valid authenticated principal on every API route, and return HTTP 401 for missing or invalid credentials. Reject unauthenticated requests before any business logic executes.",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-002"
+      ],
+      "estimated_hours": 12,
+      "risk_score": 0.35
+    },
+    {
+      "id": "T3",
+      "title": "Expense submission API",
+      "description": "Implement the endpoint that lets an authenticated employee submit an expense with line items, totals and currency. Validate input, persist the expense in submitted state, and return HTTP 201 with the created resource.",
+      "dependencies": [
+        "T1",
+        "T2"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-001"
+      ],
+      "estimated_hours": 16,
+      "risk_score": 0.3
+    },
+    {
+      "id": "T4",
+      "title": "Ownership and read authorization",
+      "description": "Enforce that employees may only read expenses they own. Add server-side authorization checks on every read path, deny cross-employee access with a refusal response, and ensure list and detail endpoints apply the same rule.",
+      "dependencies": [
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-004"
+      ],
+      "estimated_hours": 14,
+      "risk_score": 0.55
+    },
+    {
+      "id": "T5",
+      "title": "Manager approval workflow with self-approval prevention",
+      "description": "Implement the approval transition for managers, including role checks, state checks and an explicit prohibition on approving one's own expense. Record the approver, timestamp and decision, and refuse self-approval with a clear error.",
+      "dependencies": [
+        "T3",
+        "T4"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-003",
+        "AC-006"
+      ],
+      "estimated_hours": 18,
+      "risk_score": 0.6
+    },
+    {
+      "id": "T6",
+      "title": "Append-only audit trail",
+      "description": "Record every security-relevant action in an append-only audit store, with database permissions preventing modification or deletion by normal users. Provide a write-only application path and a read path restricted to authorized auditors.",
+      "dependencies": [
+        "T1",
+        "T2"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-005"
+      ],
+      "estimated_hours": 16,
+      "risk_score": 0.5
+    },
+    {
+      "id": "T7",
+      "title": "Receipt upload validation",
+      "description": "Implement receipt upload for expenses with content-type, size, extension and magic-byte validation, virus-scanning handoff, and rejection of invalid files. Store accepted receipts with access restricted to the owning employee and authorized reviewers.",
+      "dependencies": [
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-008"
+      ],
+      "estimated_hours": 16,
+      "risk_score": 0.45
+    },
+    {
+      "id": "T8",
+      "title": "Finance verification of approved expenses",
+      "description": "Implement finance verification for expenses that are in approved state, restrict the action to the finance role, record the verifier and timestamp, and prevent verification of expenses that are not approved.",
+      "dependencies": [
+        "T5"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-007"
+      ],
+      "estimated_hours": 14,
+      "risk_score": 0.4
+    },
+    {
+      "id": "T9",
+      "title": "Authorization-scoped management reporting",
+      "description": "Build the management dashboard and reporting queries so that each viewer sees only data their role and scope authorize. Apply authorization at the query layer rather than filtering after retrieval, and add aggregate views for spend by period and category.",
+      "dependencies": [
+        "T4",
+        "T5",
+        "T8"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-009"
+      ],
+      "estimated_hours": 20,
+      "risk_score": 0.65
+    },
+    {
+      "id": "T10",
+      "title": "Security negative-path test suite",
+      "description": "Add executable tests for unauthenticated access, self-approval, cross-employee reads and audit modification attempts. Verify each refusal path returns the correct status and leaves no partial state, and run the suite in CI as a blocking gate.",
+      "dependencies": [
+        "T2",
+        "T4",
+        "T5",
+        "T6"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ],
+      "estimated_hours": 16,
+      "risk_score": 0.4
+    },
+    {
+      "id": "T11",
+      "title": "Submission idempotency and duplicate prevention",
+      "description": "Require an idempotency key on submission, persist it transactionally with the expense, and return the original result for retries so that no duplicate expense record is created under concurrent or repeated requests.",
+      "dependencies": [
+        "T3"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-010"
+      ],
+      "estimated_hours": 12,
+      "risk_score": 0.5
+    },
+    {
+      "id": "T12",
+      "title": "End-to-end verification and release readiness",
+      "description": "Execute the full acceptance suite across all requirements, collect evidence for each criterion, confirm acyclic dependency and requirement traceability, and document residual risks and operational runbooks before release approval.",
+      "dependencies": [
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T5",
+        "T6",
+        "T7",
+        "T8",
+        "T9",
+        "T10",
+        "T11"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-001",
+        "AC-002",
+        "AC-003",
+        "AC-004",
+        "AC-005",
+        "AC-006",
+        "AC-007",
+        "AC-008",
+        "AC-009",
+        "AC-010"
+      ],
+      "estimated_hours": 24,
+      "risk_score": 0.35
+    }
+  ],
+  "max_budget": 150000,
+  "max_duration_days": 60
+}

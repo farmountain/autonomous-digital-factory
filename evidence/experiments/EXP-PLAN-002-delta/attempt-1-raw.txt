@@ -1,0 +1,134 @@
+{
+  "goal": "Build an enterprise Expense Management System with authenticated submission, role-scoped approval and verification, tamper-evident audit, validated receipts, idempotent writes and authorization-aware reporting.",
+  "assumptions": [
+    "Identity is provided by an existing enterprise SSO/OIDC provider; the system consumes verified tokens rather than issuing its own credentials.",
+    "Roles map to employee, manager, finance and management, and role assignment is administered outside this system.",
+    "The persistence layer is a relational database with transactional support and a unique constraint facility.",
+    "Object storage for receipts is available and enforces server-side content-type and size limits.",
+    "Reporting reads from the transactional store in read-only mode; no separate warehouse is in scope.",
+    "All external input, including uploads and query parameters, is untrusted and validated at the API boundary."
+  ],
+  "requirement_ids": [
+    "REQ-001",
+    "REQ-002",
+    "REQ-003",
+    "REQ-004",
+    "REQ-005",
+    "REQ-006",
+    "REQ-007",
+    "REQ-008",
+    "REQ-009"
+  ],
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Expense submission endpoint",
+      "description": "Implement REQ-001: authenticated employees submit expenses through POST /expenses with validated amount, currency, category and description, returning HTTP 201 and the created resource.",
+      "dependencies": ["T2"],
+      "acceptance_criteria_ids": ["AC-001"],
+      "estimated_hours": 16,
+      "risk_score": 0.35
+    },
+    {
+      "id": "T2",
+      "title": "Authentication enforcement",
+      "description": "Implement REQ-002: verify bearer tokens on every API route and reject unauthenticated calls with HTTP 401 before any domain logic executes.",
+      "dependencies": [],
+      "acceptance_criteria_ids": ["AC-002"],
+      "estimated_hours": 12,
+      "risk_score": 0.5
+    },
+    {
+      "id": "T3",
+      "title": "Manager approval workflow",
+      "description": "Implement REQ-003 and REQ-006: managers approve expenses awaiting approval, and the approval path refuses any request where the approver is the submitting employee.",
+      "dependencies": ["T6"],
+      "acceptance_criteria_ids": ["AC-003", "AC-006"],
+      "estimated_hours": 20,
+      "risk_score": 0.8
+    },
+    {
+      "id": "T4",
+      "title": "Approval authorization guard",
+      "description": "Harden REQ-003: enforce an explicit separation-of-duties policy at the service boundary so self-approval is refused regardless of role, with a regression test for the refusal path.",
+      "dependencies": ["T2", "T3"],
+      "acceptance_criteria_ids": ["AC-003"],
+      "estimated_hours": 10,
+      "risk_score": 0.75
+    },
+    {
+      "id": "T5",
+      "title": "Expense read isolation",
+      "description": "Implement REQ-004: scope every read of an expense to its owning employee, returning a refusal for cross-employee access attempts and never leaking existence details.",
+      "dependencies": ["T1"],
+      "acceptance_criteria_ids": ["AC-004"],
+      "estimated_hours": 14,
+      "risk_score": 0.8
+    },
+    {
+      "id": "T6",
+      "title": "Append-only audit log",
+      "description": "Implement REQ-005: record approval, verification and access events in an append-only audit store and reject update or delete operations issued by normal users.",
+      "dependencies": ["T3"],
+      "acceptance_criteria_ids": ["AC-005"],
+      "estimated_hours": 18,
+      "risk_score": 0.85
+    },
+    {
+      "id": "T7",
+      "title": "Finance verification workflow",
+      "description": "Implement REQ-007: finance staff verify approved expenses and the verification outcome is persisted with verifier identity and timestamp.",
+      "dependencies": ["T3"],
+      "acceptance_criteria_ids": ["AC-007"],
+      "estimated_hours": 16,
+      "risk_score": 0.55
+    },
+    {
+      "id": "T8",
+      "title": "Receipt upload validation",
+      "description": "Implement REQ-008: validate receipt uploads for content type, size and file signature, store accepted files in object storage and reject invalid uploads with a structured error.",
+      "dependencies": ["T1"],
+      "acceptance_criteria_ids": ["AC-008"],
+      "estimated_hours": 14,
+      "risk_score": 0.6
+    },
+    {
+      "id": "T9",
+      "title": "Authorization-aware reporting",
+      "description": "Implement REQ-009: management dashboards aggregate expenses through authorization-filtered queries so only permitted data is returned for the caller's scope.",
+      "dependencies": ["T5", "T7"],
+      "acceptance_criteria_ids": ["AC-009"],
+      "estimated_hours": 18,
+      "risk_score": 0.7
+    },
+    {
+      "id": "T10",
+      "title": "Idempotent submission handling",
+      "description": "Add idempotency-key handling to expense submission so a retried request returns the original result and never creates a duplicate expense record.",
+      "dependencies": ["T1"],
+      "acceptance_criteria_ids": ["AC-010"],
+      "estimated_hours": 12,
+      "risk_score": 0.45
+    },
+    {
+      "id": "T11",
+      "title": "Cross-cutting security test suite",
+      "description": "Build an executable integration suite covering authentication, read isolation, separation of duties, append-only audit, upload rejection, reporting scope and idempotent retries, and wire it into the verification pipeline.",
+      "dependencies": ["T4", "T5", "T6", "T7", "T8", "T9", "T10"],
+      "acceptance_criteria_ids": ["AC-001", "AC-002", "AC-003", "AC-004", "AC-005", "AC-006", "AC-007", "AC-008", "AC-009", "AC-010"],
+      "estimated_hours": 24,
+      "risk_score": 0.5
+    },
+    {
+      "id": "T12",
+      "title": "Deployment and observability",
+      "description": "Package the service for deployment with health checks, structured audit-aware logging, metrics for approval and verification paths, and documented rollback.",
+      "dependencies": ["T11"],
+      "acceptance_criteria_ids": ["AC-009"],
+      "estimated_hours": 20,
+      "risk_score": 0.4
+    }
+  ],
+  "max_budget": 180000,
+  "max_duration_days": 90
+}

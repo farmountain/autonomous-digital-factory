@@ -54,6 +54,13 @@ error, latency, token usage (`input_tokens` 3976-4016, `output_tokens`
    for the curated fixture, not model-generated.
 4. **Cost figures are endpoint-reported**, not reconciled against billing.
 
+## Follow-up
+
+The delta analysis in 48-exp-plan-004.md was applied to this experiment: a
+revision that repairs a defect while changing the goal or loosening a constraint
+is now `REJECTED_SCOPE`, not accepted. Two live re-runs of EXP-PLAN-002 reproduced
+the scope change, so the gate is exercised against real model behaviour.
+
 ## Guard note
 
 The Week 3 guard was not changed for this experiment and still denies

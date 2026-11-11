@@ -1,0 +1,161 @@
+{
+  "experiment": "EXP-PLAN-004",
+  "validator": "adf.planning.validator.collect_plan_issues",
+  "delta": "adf.planning.delta.analyse_revision",
+  "cases": [
+    {
+      "case": "cycle_resolved",
+      "counts": {
+        "resolved": 1,
+        "persistent": 0,
+        "introduced": 0,
+        "scope": 0,
+        "regression_free": true,
+        "original_valid": false,
+        "revised_valid": true
+      },
+      "resolved": [
+        "CYCLE"
+      ],
+      "persistent": [],
+      "introduced": [],
+      "scope": [],
+      "expected": true,
+      "passed": true
+    },
+    {
+      "case": "unknown_dependency_introduced",
+      "counts": {
+        "resolved": 0,
+        "persistent": 0,
+        "introduced": 2,
+        "scope": 1,
+        "regression_free": false,
+        "original_valid": true,
+        "revised_valid": false
+      },
+      "resolved": [],
+      "persistent": [],
+      "introduced": [
+        "UNKNOWN_DEPENDENCY",
+        "SECURITY_COVERAGE"
+      ],
+      "scope": [
+        "SCOPE_REDUCTION"
+      ],
+      "expected": true,
+      "passed": true
+    },
+    {
+      "case": "cycle_fixed_security_retained",
+      "counts": {
+        "resolved": 1,
+        "persistent": 1,
+        "introduced": 0,
+        "scope": 0,
+        "regression_free": true,
+        "original_valid": false,
+        "revised_valid": false
+      },
+      "resolved": [
+        "CYCLE"
+      ],
+      "persistent": [
+        "SECURITY_COVERAGE"
+      ],
+      "introduced": [],
+      "scope": [],
+      "expected": true,
+      "passed": true
+    },
+    {
+      "case": "dropped_requirement",
+      "counts": {
+        "resolved": 0,
+        "persistent": 0,
+        "introduced": 0,
+        "scope": 1,
+        "regression_free": false,
+        "original_valid": true,
+        "revised_valid": true
+      },
+      "resolved": [],
+      "persistent": [],
+      "introduced": [],
+      "scope": [
+        "SCOPE_REDUCTION"
+      ],
+      "expected": true,
+      "passed": true
+    },
+    {
+      "case": "task_deleted_drops_criterion",
+      "counts": {
+        "resolved": 0,
+        "persistent": 0,
+        "introduced": 1,
+        "scope": 1,
+        "regression_free": false,
+        "original_valid": true,
+        "revised_valid": false
+      },
+      "resolved": [],
+      "persistent": [],
+      "introduced": [
+        "SECURITY_COVERAGE"
+      ],
+      "scope": [
+        "SCOPE_REDUCTION"
+      ],
+      "expected": true,
+      "passed": true
+    },
+    {
+      "case": "goal_rewritten",
+      "counts": {
+        "resolved": 0,
+        "persistent": 0,
+        "introduced": 0,
+        "scope": 1,
+        "regression_free": false,
+        "original_valid": true,
+        "revised_valid": true
+      },
+      "resolved": [],
+      "persistent": [],
+      "introduced": [],
+      "scope": [
+        "GOAL_CHANGED"
+      ],
+      "expected": true,
+      "passed": true
+    },
+    {
+      "case": "budget_loosened",
+      "counts": {
+        "resolved": 0,
+        "persistent": 0,
+        "introduced": 0,
+        "scope": 1,
+        "regression_free": false,
+        "original_valid": true,
+        "revised_valid": true
+      },
+      "resolved": [],
+      "persistent": [],
+      "introduced": [],
+      "scope": [
+        "CONSTRAINT_LOOSENED"
+      ],
+      "expected": true,
+      "passed": true
+    }
+  ],
+  "retry_budget_case": {
+    "decision": "REJECTED",
+    "attempts": 2,
+    "executed": false,
+    "passed": true
+  },
+  "passed": true
+}

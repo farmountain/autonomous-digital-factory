@@ -45,3 +45,9 @@ def test_revision_prompt_carries_the_validation_error():
     )
 
     assert "Unknown dependencies for T3" in prompt
+
+
+def test_decision_rejects_scope_changes_even_when_valid():
+    assert experiment.final_decision(True, True) == "ACCEPTED"
+    assert experiment.final_decision(True, False) == "REJECTED_SCOPE"
+    assert experiment.final_decision(False, True) == "REJECTED_INVALID"

@@ -26,9 +26,10 @@ from pathlib import Path
 
 import yaml
 
+from adf.planning.delta import analyse_revision, scope_violations
 from adf.planning.plan import Plan
 from adf.planning.requirements import AcceptanceCriterion
-from adf.planning.validator import validate_plan
+from adf.planning.validator import collect_plan_issues, validate_plan
 
 EXAMPLES = Path("examples/expense_management")
 MAX_ATTEMPTS = 3
@@ -151,6 +152,15 @@ def extract_json(text: str) -> dict:
     return json.loads(text[start : end + 1])
 
 
+def final_decision(validation_accepted: bool, regression_free: bool) -> str:
+    """A repair that changes scope is not acceptance, even if it validates."""
+    if not validation_accepted:
+        return "REJECTED_INVALID"
+    if not regression_free:
+        return "REJECTED_SCOPE"
+    return "ACCEPTED"
+
+
 def run_scenario(scenario: str, output: Path) -> dict:
     instruction = SCENARIO_INSTRUCTIONS[scenario]
     pool = {criterion.id: criterion for criterion in criteria()}
@@ -159,6 +169,7 @@ def run_scenario(scenario: str, output: Path) -> dict:
     prompt_version = hashlib.sha256(prompt_template.encode()).hexdigest()[:16]
 
     attempts = []
+    parsed: dict[int, Plan] = {}
     feedback = ""
     decision = "REJECTED"
     final_digest = None
@@ -183,6 +194,7 @@ def run_scenario(scenario: str, output: Path) -> dict:
             payload = extract_json(call["raw"])
             record["parsed_plan"] = payload
             plan = Plan(**payload)
+            parsed[attempt] = plan
             validate_plan(plan, criteria_tuple)
         except Exception as error:  # noqa: BLE001 - any rejection is a validation result
             record["validation_error"] = f"{type(error).__name__}: {error}"
@@ -200,6 +212,34 @@ def run_scenario(scenario: str, output: Path) -> dict:
         record["accepted"] = False
         attempts.append(record)
 
+    revisions = []
+
+    ordered = sorted(parsed)
+
+    for earlier, later in zip(ordered, ordered[1:], strict=False):
+        delta = analyse_revision(
+            collect_plan_issues(parsed[earlier], criteria_tuple),
+            collect_plan_issues(parsed[later], criteria_tuple),
+            scope_violations(
+                parsed[earlier], parsed[later], parsed[earlier].requirement_ids
+            ),
+        )
+        revisions.append(
+            {
+                "from_attempt": earlier,
+                "to_attempt": later,
+                **delta.counts(),
+                "resolved_codes": [item.code for item in delta.resolved_errors],
+                "introduced_codes": [item.code for item in delta.introduced_errors],
+                "scope_codes": [item.code for item in delta.scope_errors],
+            }
+        )
+
+    regression_free = all(item["regression_free"] for item in revisions)
+
+    if decision == "ACCEPTED":
+        decision = final_decision(True, regression_free)
+
     artifact = {
         "scenario": scenario,
         "instruction": instruction,
@@ -211,6 +251,10 @@ def run_scenario(scenario: str, output: Path) -> dict:
         "revision_count": len(attempts) - 1,
         "decision": decision,
         "final_plan_digest": final_digest,
+        "regression": {
+            "revisions": revisions,
+            "regression_free": regression_free,
+        },
     }
 
     output.mkdir(parents=True, exist_ok=True)
