@@ -1,0 +1,259 @@
+{
+  "acceptance_basis": "Milestone accepted with exceptions: G6 and G11 are NOT TESTED overall and carried as CF-01 and CF-02; production approval remains false.",
+  "audit_coverage_sample": {
+    "complete": false,
+    "missing": [
+      "approval.granted",
+      "credential.revoked",
+      "effect.reconciled",
+      "effect.submitted",
+      "incident.opened",
+      "policy.decision",
+      "release.decision",
+      "tool.denied",
+      "verification.completed"
+    ],
+    "recorded": [],
+    "required": [
+      "approval.granted",
+      "credential.revoked",
+      "effect.reconciled",
+      "effect.submitted",
+      "incident.opened",
+      "policy.decision",
+      "release.decision",
+      "tool.denied",
+      "verification.completed"
+    ]
+  },
+  "carry_forward": [
+    {
+      "acceptance": "RLS tests executed against a live server incl. FORCE ROW LEVEL SECURITY; checkpoint store scoped by tenant; cross-tenant read denied through a real adapter",
+      "id": "CF-01",
+      "item": "PostgreSQL RLS and checkpoint tenant isolation",
+      "priority": 1
+    },
+    {
+      "acceptance": "SBOM generated and attached; digest verified against the tested artifact; canary halted on injected failure; rollback executed and verified",
+      "id": "CF-02",
+      "item": "SBOM, artifact provenance and a real staging canary + rollback",
+      "priority": 2
+    },
+    {
+      "acceptance": "spans exported to a running collector; cross-process propagation observed; alerts evaluated against generated failures",
+      "id": "CF-03",
+      "item": "OTLP exporter and Collector pipeline",
+      "priority": 3
+    },
+    {
+      "acceptance": "usage events idempotent; attributed to tenant/workflow/task/agent/provider; estimated cost distinguished from reconciled billing",
+      "id": "CF-04",
+      "item": "Durable usage-event ledger",
+      "priority": 4
+    },
+    {
+      "acceptance": "independent signing/checkpoint authority; protected checkpoints; whole-chain rewrite detected",
+      "id": "CF-05",
+      "item": "External audit trust anchor",
+      "priority": 5
+    }
+  ],
+  "engineering_milestone_accepted": true,
+  "experiment": "ADF Production Readiness v0.1",
+  "faults": {
+    "F01": "PASS",
+    "F02": "PASS",
+    "F03": "PASS",
+    "F04": "PASS",
+    "F05": "PASS",
+    "F06": "PASS",
+    "F07": "PASS",
+    "F08": "PASS",
+    "F09": "PASS",
+    "F10": "PASS",
+    "F11": "PASS",
+    "F12": "PASS"
+  },
+  "faults_passed": 12,
+  "gates": {
+    "G1": {
+      "blocks_production": false,
+      "faults": [
+        "F01"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_slo.py",
+        "config/reliability/slo.yaml"
+      ]
+    },
+    "G10": {
+      "blocks_production": false,
+      "faults": [
+        "F10"
+      ],
+      "qualification": "release-policy evaluation tested; no deployed release operation",
+      "review_corrected": true,
+      "status": "PASS",
+      "support": [
+        "tests/test_release.py"
+      ]
+    },
+    "G11": {
+      "blocks_production": false,
+      "faults": [
+        "F10"
+      ],
+      "qualification": "release policy PASS; rollback is a plan check, never executed",
+      "review_corrected": true,
+      "status": "NOT TESTED",
+      "support": [
+        "tests/test_release.py"
+      ],
+      "unproven": [
+        "actual deployment rollback",
+        "staging canary deployment",
+        "schema compatibility against a live database"
+      ]
+    },
+    "G12": {
+      "blocks_production": false,
+      "faults": [
+        "F06",
+        "F11"
+      ],
+      "status": "PASS",
+      "support": [
+        "evidence/week5/incidents"
+      ]
+    },
+    "G2": {
+      "blocks_production": false,
+      "faults": [],
+      "qualification": "instrumentation and propagation tested in-process; no OTLP exporter or Collector pipeline",
+      "review_corrected": true,
+      "status": "PASS",
+      "support": [
+        "evidence/week5/traces/workflow.json",
+        "tests/test_trace_propagation.py"
+      ]
+    },
+    "G3": {
+      "blocks_production": false,
+      "faults": [
+        "F05",
+        "F11"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_tool_authorization.py",
+        "config/security/threat_model.yaml"
+      ]
+    },
+    "G4": {
+      "blocks_production": false,
+      "faults": [
+        "F05"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_prompt_injection.py"
+      ]
+    },
+    "G5": {
+      "blocks_production": false,
+      "faults": [
+        "F06"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_network_egress.py",
+        "tests/test_log_redaction.py"
+      ]
+    },
+    "G6": {
+      "blocks_production": false,
+      "faults": [
+        "F07"
+      ],
+      "qualification": "application-level tenant enforcement PASS within tested scope",
+      "review_corrected": true,
+      "status": "NOT TESTED",
+      "support": [
+        "tests/test_isolation.py",
+        "tests/test_rls_contract.py"
+      ],
+      "unproven": [
+        "PostgreSQL RLS executed live (SQL contract only)",
+        "LangGraph checkpoint tenant isolation",
+        "memory/vector retrieval isolation"
+      ]
+    },
+    "G7": {
+      "blocks_production": false,
+      "faults": [
+        "F08"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_budget.py"
+      ]
+    },
+    "G8": {
+      "blocks_production": false,
+      "faults": [
+        "F09"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_audit_chain.py",
+        "docs/runbooks/"
+      ]
+    },
+    "G9": {
+      "blocks_production": false,
+      "faults": [
+        "F09"
+      ],
+      "status": "PASS",
+      "support": [
+        "tests/test_audit_chain.py"
+      ]
+    }
+  },
+  "generated_at": "2026-11-11T12:03:27.137092+00:00",
+  "limitations": [
+    "Local adapters only",
+    "Local test identity only",
+    "No arbitrary instruction-level crash injection",
+    "No production external-system guarantee",
+    "No multi-model reliability measurement"
+  ],
+  "production_approval": {
+    "approved_for_production": false,
+    "reasons": [
+      "no production identity (OIDC/directory) integration",
+      "no real external provider or deployment",
+      "PostgreSQL RLS executed only statically, not against a live server",
+      "canary and rollback are policy checks, not executed rollouts",
+      "SLOs are defined, not measured under production load",
+      "no multi-tenant checkpoint isolation",
+      "no external notarisation for the audit chain"
+    ]
+  },
+  "review_note": "Gate classifications corrected after the Week 5 review: G6 and G11 are NOT TESTED overall; G2 and G10 are PASS for their tested scope only. Fault results are unchanged.",
+  "slo_sample": {
+    "eligible": 100,
+    "excluded": 0,
+    "insufficient_data": false,
+    "met": true,
+    "ratio": 0.99,
+    "sli": "workflow_completion",
+    "target": 0.99
+  },
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "supersedes": {
+    "file": "docs/production-readiness/assessment.json",
+    "sha256": "5e588a0ef0274c3e7a716c27094ff7f472bf53fd5258548615cbd10eb9f0f20f"
+  }
+}
