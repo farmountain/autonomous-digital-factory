@@ -42,6 +42,7 @@ def test_phases_are_distinct_and_terminal_set_is_small():
         Phase.REJECTED,
         Phase.REFUSED,
         Phase.FAILED,
+        Phase.OUTCOME_UNKNOWN,
     }
 
 
