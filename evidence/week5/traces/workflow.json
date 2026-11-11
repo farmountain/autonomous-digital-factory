@@ -1,0 +1,137 @@
+{
+  "root": {
+    "attributes": {
+      "adf.environment": "local",
+      "adf.plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "adf.workflow_id": "RUN-W5-TRACE",
+      "service.name": "control-plane",
+      "workflow.phase": "DONE",
+      "workflow.tasks": 4
+    },
+    "children": [
+      {
+        "attributes": {
+          "service.name": "control-plane"
+        },
+        "children": [],
+        "events": [],
+        "name": "planning",
+        "parent_span_id": "6b411ab7a8da2641",
+        "span_id": "ee380c9ece96b62d",
+        "status": "OK",
+        "trace_id": "39572527015cebe774a9c84251e2066d"
+      },
+      {
+        "attributes": {
+          "plan.accepted": true,
+          "service.name": "control-plane"
+        },
+        "children": [],
+        "events": [],
+        "name": "verification",
+        "parent_span_id": "6b411ab7a8da2641",
+        "span_id": "2a43eaa43ac6fead",
+        "status": "OK",
+        "trace_id": "39572527015cebe774a9c84251e2066d"
+      },
+      {
+        "attributes": {
+          "approval.authorized": true,
+          "service.name": "control-plane"
+        },
+        "children": [],
+        "events": [],
+        "name": "approval",
+        "parent_span_id": "6b411ab7a8da2641",
+        "span_id": "0da537b1f254e791",
+        "status": "OK",
+        "trace_id": "39572527015cebe774a9c84251e2066d"
+      },
+      {
+        "attributes": {
+          "service.name": "control-plane"
+        },
+        "children": [
+          {
+            "attributes": {
+              "service.name": "control-plane",
+              "task_id": "T1"
+            },
+            "children": [],
+            "events": [],
+            "name": "external.effect",
+            "parent_span_id": "c656b3dd25b07b09",
+            "span_id": "65aada8f41525dc0",
+            "status": "OK",
+            "trace_id": "39572527015cebe774a9c84251e2066d"
+          },
+          {
+            "attributes": {
+              "service.name": "control-plane",
+              "task_id": "T2"
+            },
+            "children": [],
+            "events": [],
+            "name": "external.effect",
+            "parent_span_id": "c656b3dd25b07b09",
+            "span_id": "193f0b6b9e71948b",
+            "status": "OK",
+            "trace_id": "39572527015cebe774a9c84251e2066d"
+          },
+          {
+            "attributes": {
+              "service.name": "control-plane",
+              "task_id": "T3"
+            },
+            "children": [],
+            "events": [],
+            "name": "external.effect",
+            "parent_span_id": "c656b3dd25b07b09",
+            "span_id": "c59ac4459c29e5d6",
+            "status": "OK",
+            "trace_id": "39572527015cebe774a9c84251e2066d"
+          },
+          {
+            "attributes": {
+              "service.name": "control-plane",
+              "task_id": "T4"
+            },
+            "children": [],
+            "events": [],
+            "name": "external.effect",
+            "parent_span_id": "c656b3dd25b07b09",
+            "span_id": "af989abd1f36f06f",
+            "status": "OK",
+            "trace_id": "39572527015cebe774a9c84251e2066d"
+          }
+        ],
+        "events": [],
+        "name": "execution",
+        "parent_span_id": "6b411ab7a8da2641",
+        "span_id": "c656b3dd25b07b09",
+        "status": "OK",
+        "trace_id": "39572527015cebe774a9c84251e2066d"
+      },
+      {
+        "attributes": {
+          "service.name": "control-plane"
+        },
+        "children": [],
+        "events": [],
+        "name": "final_verification",
+        "parent_span_id": "6b411ab7a8da2641",
+        "span_id": "9f71ce27fb58153d",
+        "status": "OK",
+        "trace_id": "39572527015cebe774a9c84251e2066d"
+      }
+    ],
+    "events": [],
+    "name": "workflow",
+    "parent_span_id": "",
+    "span_id": "6b411ab7a8da2641",
+    "status": "OK",
+    "trace_id": "39572527015cebe774a9c84251e2066d"
+  },
+  "service": "control-plane",
+  "trace_id": "39572527015cebe774a9c84251e2066d"
+}

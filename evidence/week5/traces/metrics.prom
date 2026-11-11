@@ -1,0 +1,27 @@
+# HELP adf_workflow_spans_total spans by name
+# TYPE adf_workflow_spans_total counter
+adf_workflow_spans_total{name="approval"} 1
+adf_workflow_spans_total{name="execution"} 1
+adf_workflow_spans_total{name="external.effect"} 4
+adf_workflow_spans_total{name="final_verification"} 1
+adf_workflow_spans_total{name="planning"} 1
+adf_workflow_spans_total{name="verification"} 1
+adf_workflow_spans_total{name="workflow"} 1
+# HELP adf_effects_total external effects
+# TYPE adf_effects_total counter
+adf_effects_total{provider="sqlite"} 4
+# HELP adf_effect_latency_seconds effect latency
+# TYPE adf_effect_latency_seconds histogram
+adf_effect_latency_seconds_bucket{provider="sqlite",le="0.005"} 0
+adf_effect_latency_seconds_bucket{provider="sqlite",le="0.01"} 4
+adf_effect_latency_seconds_bucket{provider="sqlite",le="0.05"} 4
+adf_effect_latency_seconds_bucket{provider="sqlite",le="0.1"} 4
+adf_effect_latency_seconds_bucket{provider="sqlite",le="0.5"} 4
+adf_effect_latency_seconds_bucket{provider="sqlite",le="1"} 4
+adf_effect_latency_seconds_bucket{provider="sqlite",le="5"} 4
+adf_effect_latency_seconds_bucket{provider="sqlite",le="+Inf"} 4
+adf_effect_latency_seconds_sum{provider="sqlite"} 0.04
+adf_effect_latency_seconds_count{provider="sqlite"} 4
+# HELP adf_error_budget_remaining_ratio budget
+# TYPE adf_error_budget_remaining_ratio gauge
+adf_error_budget_remaining_ratio{sli="workflow_completion"} 0.72

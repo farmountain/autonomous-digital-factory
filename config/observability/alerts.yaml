@@ -1,0 +1,15 @@
+alerts:
+  - name: WorkflowTraceMissing
+    severity: SEV-3
+    expr: absent(adf_workflow_spans_total)
+    for: 10m
+    owner: platform-observability
+    runbook: docs/runbooks/deployment-failure.md
+    response_minutes: 30
+  - name: ToolFailureRate
+    severity: SEV-3
+    expr: rate(adf_tool_failures_total[5m]) / rate(adf_tool_calls_total[5m]) > 0.1
+    for: 10m
+    owner: control-plane
+    runbook: docs/runbooks/infinite-agent-loop.md
+    response_minutes: 30

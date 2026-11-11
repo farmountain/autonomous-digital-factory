@@ -1,0 +1,38 @@
+# Week 5 Day 2: minimal collector for the local lab.
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 256
+  attributes/redact:
+    actions:
+      - key: adf.tenant_id
+        action: hash
+      - key: authentication_context
+        action: delete
+      - key: token
+        action: delete
+
+exporters:
+  logging:
+    loglevel: warn
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redact, batch]
+      exporters: [logging]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [logging]
