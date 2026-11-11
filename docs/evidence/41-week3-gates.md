@@ -8,11 +8,11 @@ Sandbox: `docker compose run --rm adf-verifier` -> 251 passed, exit 0
 
 | Gate | Requirement | Result | Evidence |
 |---|---|---|---|
-| G1 | `CLAUDE.md` and Rules load | PARTIAL | 5 rules present (`.claude/rules/*.md`), `tests/test_harness_config.py::test_five_rules_exist`; `CLAUDE.md` still the Week 1 version — the Week 3 expansion is staged at `docs/evidence/CLAUDE-md-proposed-week3.md` because writes to protected agent-instruction files need explicit approval (the prompt timed out). Core rules asserted by `::test_claude_md_carries_the_core_rules` |
-| G2 | 4 skills callable | PASS | `.claude/skills/{tdd,implement-task,code-review,verify-release}/SKILL.md`, frontmatter validated by `::test_four_skills_have_trigger_frontmatter` |
-| G3 | 4 subagents with defined duties | PASS | `.claude/agents/{architect,implementer,test-engineer,security-reviewer}.md`, `::test_four_agents_exist_with_names` |
-| G4 | Disallowed operations actually restricted | PASS | `.claude/settings.json` deny list (`.env`, `secrets/**`, production paths) + `scripts/guard_command.py`; `tests/test_guard_command.py` (10 cases: force-push, kubectl delete, docker push blocked; pytest/ruff allowed) |
-| G5 | Dangerous operations blocked by hooks | PASS (policy level) | `PreToolUse` Bash hook wired to `guard_command.py` in settings; `::test_settings_deny_dangerous_paths_and_wire_the_guard`. The hook is exercised as a subprocess, not through a live Claude Code session |
+| G1 | `CLAUDE.md` and Rules load | PASS | `CLAUDE.md` rewritten after approval; a live session quoted the Mission sentence and the control-plane boundary (43-week3-closure.md C02) |
+| G2 | 4 skills callable | PASS | All four have frontmatter; runtime invoked `code-review` by name via the Skill tool |
+| G3 | 4 subagents with defined duties | PASS | Definition tests plus a live run: `security-reviewer` spawned and returned a BLOCK verdict |
+| G4 | Disallowed operations actually restricted | PASS | Unit tests plus live session: `kubectl delete` denied under an allowed `Bash` permission while `pytest` executed |
+| G5 | Dangerous operations blocked by hooks | PASS | PreToolUse denial path proven in-session; PostToolUse wrote `evidence/tool_events.jsonl` for a Write call |
 | G6 | Verification environment has least privilege | PASS | `compose.yaml`: `read_only: true`, `tmpfs /tmp`, `cap_drop: ALL`, `no-new-privileges`, `network_mode: none`; image built and `pytest` ran inside it (251 passed) |
 | G7 | Real exit codes, logs and hashes saved | PASS | `adf.harness.evidence`: `execute_verification` (no shell, allowlist, timeout 124, redaction, SHA-256 digest); `tests/test_harness_evidence.py` (11 cases); capstone records in `evidence/ADF-W3-001/` |
 | G8 | Illegal state transitions rejected | PASS | `adf.harness.execution` 9-state machine; `tests/test_execution.py` (12 cases: EXECUTING→ACCEPTED rejected, ACCEPTED terminal, evidence required) |

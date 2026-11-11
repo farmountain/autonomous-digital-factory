@@ -14,18 +14,22 @@ def frontmatter(path: Path) -> dict:
     return yaml.safe_load(block) or {}
 
 
-def test_claude_md_carries_the_core_rules():
-    # The full Week 3 expansion is staged at
-    # docs/evidence/CLAUDE-md-proposed-week3.md: CLAUDE.md is a protected
-    # agent-instruction file and the write needs explicit user approval.
+def test_claude_md_carries_the_week3_context():
     text = (ROOT / "CLAUDE.md").read_text()
 
-    for phrase in (
-        "No task can be accepted without evidence",
-        "Tests must not be weakened",
-        "Never expose secrets",
+    for heading in (
+        "## Mission",
+        "## Architecture Principles",
+        "## Technology Stack",
+        "## Engineering Workflow",
+        "## Evidence Requirements",
+        "## Definition of Done",
     ):
-        assert phrase in text
+        assert heading in text
+
+    flat = " ".join(text.split())
+    assert "not the source of truth for ADF state" in flat
+    assert "Never weaken tests" in flat
 
 
 def test_five_rules_exist():

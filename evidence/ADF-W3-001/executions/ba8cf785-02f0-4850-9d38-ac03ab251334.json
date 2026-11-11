@@ -1,0 +1,14 @@
+{
+  "execution": {
+    "execution_id": "ba8cf785-02f0-4850-9d38-ac03ab251334",
+    "task_id": "ADF-W3-001",
+    "status": "ACCEPTED",
+    "created_at": "2026-11-11T01:16:03.680670Z",
+    "updated_at": "2026-11-11T01:16:04.563031Z"
+  },
+  "attempt": 1,
+  "git_commit": "43d83db35468b8e401b89ce70733aec366ef65ec",
+  "evidence_id": "17fb9420-db54-484a-9616-f24222b08282",
+  "evidence_status": "PASSED",
+  "action": "accepted with passing evidence"
+}

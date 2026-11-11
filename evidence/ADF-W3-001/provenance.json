@@ -1,0 +1,38 @@
+{
+  "task_id": "ADF-W3-001",
+  "git_commit": "43d83db35468b8e401b89ce70733aec366ef65ec",
+  "attempts": [
+    {
+      "attempt": 1,
+      "execution_id": "ba8cf785-02f0-4850-9d38-ac03ab251334",
+      "final_status": "ACCEPTED",
+      "evidence_id": "17fb9420-db54-484a-9616-f24222b08282",
+      "evidence_status": "PASSED",
+      "exit_code": 0,
+      "git_commit": "43d83db35468b8e401b89ce70733aec366ef65ec",
+      "action": "accepted with passing evidence"
+    },
+    {
+      "attempt": 2,
+      "execution_id": "0b83b414-94c3-493f-885f-a812f428e5e9",
+      "final_status": "REPLANNING",
+      "evidence_id": "5a590df5-82e6-496e-ace6-f44457902827",
+      "evidence_status": "FAILED",
+      "exit_code": 2,
+      "git_commit": "43d83db35468b8e401b89ce70733aec366ef65ec",
+      "action": "classified CODE_DEFECT, retryable=False"
+    },
+    {
+      "attempt": 3,
+      "execution_id": "8ea43be1-8f75-4863-b005-9b88e27d0f27",
+      "final_status": "ACCEPTED",
+      "evidence_id": "5ca3434c-ce31-46e5-b786-a2b8dfbdd39b",
+      "evidence_status": "PASSED",
+      "exit_code": 0,
+      "git_commit": "43d83db35468b8e401b89ce70733aec366ef65ec",
+      "action": "accepted with passing evidence"
+    }
+  ],
+  "evidence_ids_distinct": true,
+  "execution_ids_distinct": true
+}

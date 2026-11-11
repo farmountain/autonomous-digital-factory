@@ -1,0 +1,20 @@
+{
+  "evidence_id": "5ca3434c-ce31-46e5-b786-a2b8dfbdd39b",
+  "task_id": "ADF-W3-001",
+  "criterion_id": "AC-W3-002",
+  "evidence_type": "TEST",
+  "command": [
+    "python",
+    "-m",
+    "pytest",
+    "tests/test_harness_evidence.py",
+    "-q"
+  ],
+  "exit_code": 0,
+  "status": "PASSED",
+  "stdout": "............                                                             [100%]\n12 passed in 0.62s\n",
+  "stderr": "",
+  "timestamp": "2026-11-11T01:16:05.438744+00:00",
+  "artifact_ref": null,
+  "verifier": "adf-verifier"
+}

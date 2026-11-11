@@ -1,0 +1,14 @@
+{
+  "execution": {
+    "execution_id": "0b83b414-94c3-493f-885f-a812f428e5e9",
+    "task_id": "ADF-W3-001",
+    "status": "REPLANNING",
+    "created_at": "2026-11-11T01:16:04.564085Z",
+    "updated_at": "2026-11-11T01:16:04.574536Z"
+  },
+  "attempt": 2,
+  "git_commit": "43d83db35468b8e401b89ce70733aec366ef65ec",
+  "evidence_id": "5a590df5-82e6-496e-ace6-f44457902827",
+  "evidence_status": "FAILED",
+  "action": "classified CODE_DEFECT, retryable=False"
+}

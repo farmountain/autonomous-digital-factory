@@ -1,0 +1,18 @@
+{
+  "evidence_id": "5a590df5-82e6-496e-ace6-f44457902827",
+  "task_id": "ADF-W3-001",
+  "criterion_id": "AC-W3-003",
+  "evidence_type": "TEST",
+  "command": [
+    "python",
+    "-c",
+    "raise SystemExit(2)"
+  ],
+  "exit_code": 2,
+  "status": "FAILED",
+  "stdout": "",
+  "stderr": "",
+  "timestamp": "2026-11-11T01:16:04.574261+00:00",
+  "artifact_ref": null,
+  "verifier": "adf-verifier"
+}

@@ -1,0 +1,18 @@
+{
+  "evidence_id": "a9a5d2d0-e4b8-4508-9f25-8b2c6b1b1f42",
+  "task_id": "ADF-W3-001",
+  "criterion_id": "AC-W3-006",
+  "evidence_type": "TEST",
+  "command": [
+    "python",
+    "-c",
+    "import time; time.sleep(5)"
+  ],
+  "exit_code": 124,
+  "status": "FAILED",
+  "stdout": "",
+  "stderr": "timeout after 1.0s",
+  "timestamp": "2026-11-11T01:16:24.432362+00:00",
+  "artifact_ref": null,
+  "verifier": "adf-verifier"
+}
