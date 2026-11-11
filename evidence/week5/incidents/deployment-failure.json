@@ -1,0 +1,35 @@
+{
+  "audit_events": [
+    "incident.opened",
+    "incident.contained",
+    "incident.contained"
+  ],
+  "audit_verified": true,
+  "containment": {
+    "actions": [
+      "halt rollout",
+      "restore previous artifact digest"
+    ],
+    "evidence_preserved": true,
+    "revoked": []
+  },
+  "incident": {
+    "id": "INC-DEPLOYMENT-FAILURE",
+    "severity": "SEV-2",
+    "signal": "widespread_workflow_failure",
+    "summary": "Canary halted at 10% after error rate exceeded policy."
+  },
+  "postmortem": {
+    "corrective_actions": [
+      "require schema compatibility gate"
+    ],
+    "incident_id": "INC-DEPLOYMENT-FAILURE",
+    "owner": "platform",
+    "root_cause": "incompatible schema change shipped with the candidate",
+    "severity": "SEV-2",
+    "validation": {
+      "complete": true,
+      "problems": []
+    }
+  }
+}

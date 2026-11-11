@@ -1,0 +1,35 @@
+{
+  "audit_events": [
+    "incident.opened",
+    "incident.contained",
+    "incident.contained"
+  ],
+  "audit_verified": true,
+  "containment": {
+    "actions": [
+      "cancel run",
+      "block scope"
+    ],
+    "evidence_preserved": true,
+    "revoked": []
+  },
+  "incident": {
+    "id": "INC-INFINITE-LOOP",
+    "severity": "SEV-2",
+    "signal": "repeated_replanning",
+    "summary": "Planner repeated the same invalid plan until the cap stopped the run."
+  },
+  "postmortem": {
+    "corrective_actions": [
+      "detect repeated plan digest and escalate early"
+    ],
+    "incident_id": "INC-INFINITE-LOOP",
+    "owner": "platform",
+    "root_cause": "validation feedback was identical each attempt and the model repeated it",
+    "severity": "SEV-2",
+    "validation": {
+      "complete": true,
+      "problems": []
+    }
+  }
+}
