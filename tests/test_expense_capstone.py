@@ -1,3 +1,6 @@
+import hashlib
+import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -160,3 +163,94 @@ def test_plan_without_security_coverage_is_rejected():
 def test_over_budget_plan_is_rejected():
     with pytest.raises(PlanValidationError, match="time budget"):
         validate_plan(build_plan(max_duration_days=2.0))
+
+
+EXAMPLES_DIR = Path(__file__).resolve().parents[1] / "examples" / "expense_management"
+sys.path.insert(0, str(EXAMPLES_DIR))
+
+import run_capstone  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def artifact() -> dict:
+    return run_capstone.build_artifact()
+
+
+def test_capstone_emits_all_ten_outputs(artifact):
+    for section in (
+        "goal",
+        "requirements",
+        "acceptance_criteria",
+        "traceability",
+        "tasks",
+        "dag",
+        "topological_order",
+        "critical_path",
+        "project_duration_hours",
+        "critical_tasks",
+        "slack",
+        "resources",
+        "risks",
+        "assumptions",
+        "objectives",
+        "validation",
+    ):
+        assert section in artifact
+
+
+def test_capstone_digest_covers_the_artifact(artifact):
+    without_digest = {k: v for k, v in artifact.items() if k != "plan_digest"}
+    canonical = json.dumps(without_digest, sort_keys=True, separators=(",", ":"))
+
+    assert artifact["plan_digest"] == hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def test_capstone_records_a_verified_schedule(artifact):
+    assert artifact["project_duration_hours"] == 44
+    assert artifact["critical_path"] == ["T1", "T4", "T5", "T6", "T9", "T10", "T12"]
+    assert artifact["dag"] == {
+        "nodes": 12,
+        "edges": 26,
+        "acyclic": True,
+        "unknown_dependencies": [],
+    }
+    assert artifact["validation"]["plan_valid"] is True
+
+
+def test_capstone_traceability_points_at_real_criteria(artifact):
+    known = {criterion["id"] for criterion in artifact["acceptance_criteria"]}
+
+    for requirement_id, criterion_ids in artifact["traceability"].items():
+        assert criterion_ids, requirement_id
+        assert set(criterion_ids) <= known
+
+
+def test_capstone_objectives_are_evaluated(artifact):
+    objectives = artifact["objectives"]
+
+    assert objectives["hard_constraints_passed"] is True
+    assert 0 <= objectives["utility"] <= 1
+    assert objectives["metrics"]["cost"] <= objectives["constraints"]["max_cost"]
+
+
+def test_resources_are_feasible_at_layer_capacity(artifact):
+    resources = artifact["resources"]
+
+    assert resources["feasible"] is True
+    assert resources["violations"] == []
+
+
+def test_resource_overflow_is_reported_not_ignored():
+    report = run_capstone.resource_report([["T1", "T2"], ["T3"]], {"developer": 1})
+
+    assert report["feasible"] is False
+    assert report["violations"][0]["layer"] == 1
+    assert report["violations"][0]["resource"] == "developer"
+
+
+def test_dangling_requirement_criterion_is_rejected():
+    by_id = {criterion.id: criterion for criterion in criteria()}
+    without_001 = {key: value for key, value in by_id.items() if key != "AC-001"}
+
+    with pytest.raises(ValueError, match="unknown criteria"):
+        run_capstone.build_requirements(without_001)

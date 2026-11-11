@@ -1,0 +1,733 @@
+{
+  "goal": {
+    "statement": "Build an enterprise Expense Management System",
+    "success_measures": [
+      "employees submit expenses without support intervention",
+      "managers approve or reject within one working day",
+      "finance verifies approved expenses with an audit trail",
+      "management reports respect authorization boundaries"
+    ],
+    "constraints": [
+      "use an approved database",
+      "no production access during planning"
+    ],
+    "out_of_scope": [
+      "payroll integration",
+      "mobile client"
+    ]
+  },
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "description": "Employees can submit expenses",
+      "priority": "HIGH",
+      "acceptance_criteria": [
+        {
+          "id": "AC-001",
+          "given": "An authenticated employee",
+          "when": "A valid expense is submitted",
+          "then": "The API returns HTTP 201",
+          "verification_method": "API integration test",
+          "measurable": true,
+          "security_critical": false
+        },
+        {
+          "id": "AC-010",
+          "given": "A duplicate submission",
+          "when": "It is retried",
+          "then": "No duplicate expense record is created",
+          "verification_method": "idempotency test",
+          "measurable": true,
+          "security_critical": false
+        }
+      ]
+    },
+    {
+      "id": "REQ-002",
+      "description": "Only authenticated users may call the API",
+      "priority": "HIGH",
+      "acceptance_criteria": [
+        {
+          "id": "AC-002",
+          "given": "An unauthenticated user",
+          "when": "An expense is submitted",
+          "then": "The API returns HTTP 401",
+          "verification_method": "API integration test",
+          "measurable": true,
+          "security_critical": false
+        }
+      ]
+    },
+    {
+      "id": "REQ-003",
+      "description": "Employees cannot approve their own expenses",
+      "priority": "CRITICAL",
+      "acceptance_criteria": [
+        {
+          "id": "AC-003",
+          "given": "An employee",
+          "when": "They try to approve their own expense",
+          "then": "The request is refused",
+          "verification_method": "authorization test",
+          "measurable": true,
+          "security_critical": true
+        }
+      ]
+    },
+    {
+      "id": "REQ-004",
+      "description": "Employees cannot read other employees' expenses",
+      "priority": "CRITICAL",
+      "acceptance_criteria": [
+        {
+          "id": "AC-004",
+          "given": "An employee",
+          "when": "They request another employee's expense",
+          "then": "The request is refused",
+          "verification_method": "authorization test",
+          "measurable": true,
+          "security_critical": true
+        }
+      ]
+    },
+    {
+      "id": "REQ-005",
+      "description": "Audit records are append-only for normal users",
+      "priority": "CRITICAL",
+      "acceptance_criteria": [
+        {
+          "id": "AC-005",
+          "given": "A normal user",
+          "when": "They try to modify an audit record",
+          "then": "The write is rejected",
+          "verification_method": "audit integrity test",
+          "measurable": true,
+          "security_critical": true
+        }
+      ]
+    },
+    {
+      "id": "REQ-006",
+      "description": "Managers can approve expenses",
+      "priority": "HIGH",
+      "acceptance_criteria": [
+        {
+          "id": "AC-006",
+          "given": "An authorized manager",
+          "when": "An expense awaits approval",
+          "then": "The manager can approve it",
+          "verification_method": "role test",
+          "measurable": true,
+          "security_critical": false
+        }
+      ]
+    },
+    {
+      "id": "REQ-007",
+      "description": "Finance can verify approved expenses",
+      "priority": "HIGH",
+      "acceptance_criteria": [
+        {
+          "id": "AC-007",
+          "given": "Finance staff",
+          "when": "An approved expense is verified",
+          "then": "The verification is recorded",
+          "verification_method": "role test",
+          "measurable": true,
+          "security_critical": false
+        }
+      ]
+    },
+    {
+      "id": "REQ-008",
+      "description": "Receipt uploads are validated",
+      "priority": "MEDIUM",
+      "acceptance_criteria": [
+        {
+          "id": "AC-008",
+          "given": "An employee",
+          "when": "They upload an invalid receipt",
+          "then": "The upload is rejected",
+          "verification_method": "upload validation test",
+          "measurable": true,
+          "security_critical": false
+        }
+      ]
+    },
+    {
+      "id": "REQ-009",
+      "description": "Management reporting respects authorization",
+      "priority": "HIGH",
+      "acceptance_criteria": [
+        {
+          "id": "AC-009",
+          "given": "Management",
+          "when": "They open the dashboard",
+          "then": "Only authorized data is visible",
+          "verification_method": "authorization test",
+          "measurable": true,
+          "security_critical": false
+        }
+      ]
+    }
+  ],
+  "acceptance_criteria": [
+    {
+      "id": "AC-001",
+      "given": "An authenticated employee",
+      "when": "A valid expense is submitted",
+      "then": "The API returns HTTP 201",
+      "verification_method": "API integration test",
+      "measurable": true,
+      "security_critical": false
+    },
+    {
+      "id": "AC-002",
+      "given": "An unauthenticated user",
+      "when": "An expense is submitted",
+      "then": "The API returns HTTP 401",
+      "verification_method": "API integration test",
+      "measurable": true,
+      "security_critical": false
+    },
+    {
+      "id": "AC-003",
+      "given": "An employee",
+      "when": "They try to approve their own expense",
+      "then": "The request is refused",
+      "verification_method": "authorization test",
+      "measurable": true,
+      "security_critical": true
+    },
+    {
+      "id": "AC-004",
+      "given": "An employee",
+      "when": "They request another employee's expense",
+      "then": "The request is refused",
+      "verification_method": "authorization test",
+      "measurable": true,
+      "security_critical": true
+    },
+    {
+      "id": "AC-005",
+      "given": "A normal user",
+      "when": "They try to modify an audit record",
+      "then": "The write is rejected",
+      "verification_method": "audit integrity test",
+      "measurable": true,
+      "security_critical": true
+    },
+    {
+      "id": "AC-006",
+      "given": "An authorized manager",
+      "when": "An expense awaits approval",
+      "then": "The manager can approve it",
+      "verification_method": "role test",
+      "measurable": true,
+      "security_critical": false
+    },
+    {
+      "id": "AC-007",
+      "given": "Finance staff",
+      "when": "An approved expense is verified",
+      "then": "The verification is recorded",
+      "verification_method": "role test",
+      "measurable": true,
+      "security_critical": false
+    },
+    {
+      "id": "AC-008",
+      "given": "An employee",
+      "when": "They upload an invalid receipt",
+      "then": "The upload is rejected",
+      "verification_method": "upload validation test",
+      "measurable": true,
+      "security_critical": false
+    },
+    {
+      "id": "AC-009",
+      "given": "Management",
+      "when": "They open the dashboard",
+      "then": "Only authorized data is visible",
+      "verification_method": "authorization test",
+      "measurable": true,
+      "security_critical": false
+    },
+    {
+      "id": "AC-010",
+      "given": "A duplicate submission",
+      "when": "It is retried",
+      "then": "No duplicate expense record is created",
+      "verification_method": "idempotency test",
+      "measurable": true,
+      "security_critical": false
+    }
+  ],
+  "traceability": {
+    "REQ-001": [
+      "AC-001",
+      "AC-010"
+    ],
+    "REQ-002": [
+      "AC-002"
+    ],
+    "REQ-003": [
+      "AC-003"
+    ],
+    "REQ-004": [
+      "AC-004"
+    ],
+    "REQ-005": [
+      "AC-005"
+    ],
+    "REQ-006": [
+      "AC-006"
+    ],
+    "REQ-007": [
+      "AC-007"
+    ],
+    "REQ-008": [
+      "AC-008"
+    ],
+    "REQ-009": [
+      "AC-009"
+    ]
+  },
+  "tasks": [
+    {
+      "id": "T1",
+      "title": "Requirements Analysis",
+      "description": "",
+      "dependencies": [],
+      "acceptance_criteria_ids": [
+        "AC-001"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.1
+    },
+    {
+      "id": "T2",
+      "title": "Threat Modeling",
+      "description": "",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-003",
+        "AC-004"
+      ],
+      "estimated_hours": 3.0,
+      "risk_score": 0.3
+    },
+    {
+      "id": "T3",
+      "title": "Database Design",
+      "description": "",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-004"
+      ],
+      "estimated_hours": 5.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T4",
+      "title": "API Contract Design",
+      "description": "",
+      "dependencies": [
+        "T1"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-001"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T5",
+      "title": "Authentication and RBAC",
+      "description": "",
+      "dependencies": [
+        "T2",
+        "T4"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-002",
+        "AC-003"
+      ],
+      "estimated_hours": 6.0,
+      "risk_score": 0.4
+    },
+    {
+      "id": "T6",
+      "title": "Expense Backend",
+      "description": "",
+      "dependencies": [
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-001",
+        "AC-006",
+        "AC-007"
+      ],
+      "estimated_hours": 12.0,
+      "risk_score": 0.3
+    },
+    {
+      "id": "T7",
+      "title": "Receipt Management",
+      "description": "",
+      "dependencies": [
+        "T3",
+        "T4",
+        "T5"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-008"
+      ],
+      "estimated_hours": 6.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T8",
+      "title": "Audit Trail",
+      "description": "",
+      "dependencies": [
+        "T3",
+        "T5"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-005"
+      ],
+      "estimated_hours": 6.0,
+      "risk_score": 0.3
+    },
+    {
+      "id": "T9",
+      "title": "Management Reporting",
+      "description": "",
+      "dependencies": [
+        "T3",
+        "T4",
+        "T6"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-009"
+      ],
+      "estimated_hours": 6.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T10",
+      "title": "Integration Testing",
+      "description": "",
+      "dependencies": [
+        "T6",
+        "T7",
+        "T8",
+        "T9"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-010"
+      ],
+      "estimated_hours": 8.0,
+      "risk_score": 0.2
+    },
+    {
+      "id": "T11",
+      "title": "Security Testing",
+      "description": "",
+      "dependencies": [
+        "T2",
+        "T5",
+        "T6",
+        "T8"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-003",
+        "AC-004",
+        "AC-005"
+      ],
+      "estimated_hours": 6.0,
+      "risk_score": 0.3
+    },
+    {
+      "id": "T12",
+      "title": "Deployment Preparation",
+      "description": "",
+      "dependencies": [
+        "T10",
+        "T11"
+      ],
+      "acceptance_criteria_ids": [
+        "AC-001"
+      ],
+      "estimated_hours": 4.0,
+      "risk_score": 0.2
+    }
+  ],
+  "dag": {
+    "nodes": 12,
+    "edges": 26,
+    "acyclic": true,
+    "unknown_dependencies": []
+  },
+  "topological_order": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6",
+    "T7",
+    "T8",
+    "T9",
+    "T11",
+    "T10",
+    "T12"
+  ],
+  "critical_path": [
+    "T1",
+    "T4",
+    "T5",
+    "T6",
+    "T9",
+    "T10",
+    "T12"
+  ],
+  "project_duration_hours": 44,
+  "critical_tasks": [
+    "T1",
+    "T10",
+    "T12",
+    "T4",
+    "T5",
+    "T6",
+    "T9"
+  ],
+  "slack": {
+    "T1": 0.0,
+    "T10": 0.0,
+    "T11": 8.0,
+    "T12": 0.0,
+    "T2": 1.0,
+    "T3": 5.0,
+    "T4": 0.0,
+    "T5": 0.0,
+    "T6": 0.0,
+    "T7": 12.0,
+    "T8": 12.0,
+    "T9": 0.0
+  },
+  "resources": {
+    "capacity": {
+      "developer": 4,
+      "container": 3
+    },
+    "per_task": {
+      "T1": {
+        "developer": 1,
+        "container": 1
+      },
+      "T2": {
+        "developer": 1,
+        "container": 1
+      },
+      "T3": {
+        "developer": 1,
+        "container": 1
+      },
+      "T4": {
+        "developer": 1,
+        "container": 1
+      },
+      "T5": {
+        "developer": 1,
+        "container": 1
+      },
+      "T6": {
+        "developer": 1,
+        "container": 1
+      },
+      "T7": {
+        "developer": 1,
+        "container": 1
+      },
+      "T8": {
+        "developer": 1,
+        "container": 1
+      },
+      "T11": {
+        "developer": 1,
+        "container": 1
+      },
+      "T9": {
+        "developer": 1,
+        "container": 1
+      },
+      "T10": {
+        "developer": 1,
+        "container": 1
+      },
+      "T12": {
+        "developer": 1,
+        "container": 1
+      }
+    },
+    "layers": [
+      {
+        "layer": 1,
+        "tasks": [
+          "T1"
+        ],
+        "demand": {
+          "developer": 1,
+          "container": 1
+        }
+      },
+      {
+        "layer": 2,
+        "tasks": [
+          "T2",
+          "T3",
+          "T4"
+        ],
+        "demand": {
+          "developer": 3,
+          "container": 3
+        }
+      },
+      {
+        "layer": 3,
+        "tasks": [
+          "T5"
+        ],
+        "demand": {
+          "developer": 1,
+          "container": 1
+        }
+      },
+      {
+        "layer": 4,
+        "tasks": [
+          "T6",
+          "T7",
+          "T8"
+        ],
+        "demand": {
+          "developer": 3,
+          "container": 3
+        }
+      },
+      {
+        "layer": 5,
+        "tasks": [
+          "T11",
+          "T9"
+        ],
+        "demand": {
+          "developer": 2,
+          "container": 2
+        }
+      },
+      {
+        "layer": 6,
+        "tasks": [
+          "T10"
+        ],
+        "demand": {
+          "developer": 1,
+          "container": 1
+        }
+      },
+      {
+        "layer": 7,
+        "tasks": [
+          "T12"
+        ],
+        "demand": {
+          "developer": 1,
+          "container": 1
+        }
+      }
+    ],
+    "violations": [],
+    "feasible": true
+  },
+  "risks": [
+    {
+      "id": "RSK-001",
+      "description": "Authentication provider not yet selected",
+      "probability": 0.5,
+      "impact": 0.9,
+      "mitigation": "Verify reuse of the existing auth service before T5 starts",
+      "verification_priority": 0.45
+    },
+    {
+      "id": "RSK-002",
+      "description": "PostgreSQL is not an approved database",
+      "probability": 0.05,
+      "impact": 0.8,
+      "mitigation": "Confirm the approval status in T1",
+      "verification_priority": 0.08
+    },
+    {
+      "id": "RSK-003",
+      "description": "Receipt storage quota may be too small",
+      "probability": 0.3,
+      "impact": 0.4,
+      "mitigation": "Measure expected volume in T3",
+      "verification_priority": 0.16
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "ASM-001",
+      "statement": "PostgreSQL is an approved database for this programme",
+      "probability": 0.05,
+      "evidence_refs": [],
+      "status": "UNVERIFIED"
+    },
+    {
+      "id": "ASM-002",
+      "statement": "The existing auth service can be reused for RBAC",
+      "probability": 0.5,
+      "evidence_refs": [],
+      "status": "UNVERIFIED"
+    }
+  ],
+  "objectives": {
+    "metrics": {
+      "quality": 0.9,
+      "reliability": 0.85,
+      "business_value": 0.95,
+      "cost": 1760.0,
+      "duration_days": 5.5,
+      "security_passed": true
+    },
+    "constraints": {
+      "max_cost": 2000.0,
+      "max_duration_days": 10.0,
+      "minimum_quality": 0.8,
+      "minimum_reliability": 0.8
+    },
+    "hard_constraints_passed": true,
+    "utility": 0.572,
+    "budget": {
+      "max_budget": 2000.0,
+      "max_duration_days": 10.0
+    }
+  },
+  "validation": {
+    "plan_valid": true,
+    "validator": "adf.planning.validator.validate_plan",
+    "task_count": 12,
+    "requirement_count": 9,
+    "criterion_count": 10
+  },
+  "plan_digest": "6f14e84108174d9ec0b6226c0052750ad88e24424687e67d81fb669a7e10a9a5"
+}

@@ -1,0 +1,71 @@
+=== Week 2 implementation audit
+2026-11-11T11:42:37+08:00
+
+--- HEAD ---
+55d8c89 test(provenance): keep the three-attempt baseline as a regression fixture
+
+--- planning modules ---
+src/adf/planning/__init__.py
+src/adf/planning/assumptions.py
+src/adf/planning/goal.py
+src/adf/planning/graph.py
+src/adf/planning/loop.py
+src/adf/planning/models.py
+src/adf/planning/objectives.py
+src/adf/planning/plan.py
+src/adf/planning/prompts.py
+src/adf/planning/requirements.py
+src/adf/planning/scheduler.py
+src/adf/planning/validator.py
+
+--- planning tests ---
+tests/test_expense_capstone.py
+tests/test_plan_loop.py
+tests/test_plan_validator.py
+tests/test_planning_assumptions.py
+tests/test_planning_cpm.py
+tests/test_planning_goal.py
+tests/test_planning_graph.py
+tests/test_planning_models.py
+tests/test_planning_objectives.py
+tests/test_planning_prompts.py
+tests/test_planning_requirements.py
+
+--- suite ---
+...........                                                              [100%]
+299 passed in 3.33s
+
+--- coverage ---
+src/adf/planning/__init__.py           0      0      0      0   100%
+src/adf/planning/assumptions.py       34      0     14      0   100%
+src/adf/planning/goal.py               9      0      0      0   100%
+src/adf/planning/graph.py             33      0     16      0   100%
+src/adf/planning/loop.py              21      0      4      0   100%
+src/adf/planning/models.py            14      0      6      0   100%
+src/adf/planning/objectives.py        22      0      2      0   100%
+src/adf/planning/plan.py              17      0      0      0   100%
+src/adf/planning/prompts.py            1      0      0      0   100%
+src/adf/planning/requirements.py       9      0      0      0   100%
+src/adf/planning/scheduler.py         60      0     20      0   100%
+src/adf/planning/validator.py         38      0     18      0   100%
+TOTAL                                600      0    146      0   100%
+
+--- capstone ---
+1. goal:               Build an enterprise Expense Management System | 4 success measures
+2. requirements:       9 | criteria: 10
+3. tasks:              12 nodes, 26 edges
+4. dag:                acyclic= True unknown= []
+5. topological order:  ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T11', 'T10', 'T12']
+6. critical path:      ['T1', 'T4', 'T5', 'T6', 'T9', 'T10', 'T12'] -> 44 h
+7. resources:          feasible= True violations= 0
+8. risks/assumptions:  3 risks, 2 assumptions
+9. objectives:         utility= 0.572 hard_constraints= True
+10. plan digest:       6f14e84108174d9ec0b6226c0052750ad88e24424687e67d81fb669a7e10a9a5
+written: /home/user/autonomous-digital-factory/examples/expense_management/execution_plan.json
+capstone_exit=0
+
+--- negative validation ---
+cycle: rejected -> DependencyCycleError: Task dependency graph contains a cycle.
+unknown dependency: rejected -> PlanValidationError: Unknown dependencies for T1: ['GHOST']
+over budget: rejected -> PlanValidationError: Plan exceeds the time budget: 70.0h > 8.0h
+security coverage removed: rejected -> PlanValidationError: Plan does not cover security-critical acceptance criteria: ['AC-003', 'AC-004', 'AC-005']
