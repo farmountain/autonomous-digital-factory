@@ -1,0 +1,80 @@
+{
+  "approval_example_redacted": {
+    "approval_id": "APR-V4",
+    "run_id": "RUN-V4",
+    "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+    "specification_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+    "approver_subject": "ops-lead",
+    "authentication_context": "local-test-fixture:879b9...",
+    "approval_scope": "execute:plan",
+    "policy_version": "policy-2026-11",
+    "issued_at": "2026-11-11T08:34:38.438110+00:00",
+    "expires_at": "2026-11-11T09:34:38.438110+00:00",
+    "decision": "APPROVED",
+    "issuer": "local-test-issuer",
+    "revocation_ref": ""
+  },
+  "negative_cases": [
+    {
+      "case": "valid approval",
+      "authorized": true,
+      "reason": "Approved by ops-lead (local-test-issuer)."
+    },
+    {
+      "case": "no evidence",
+      "authorized": false,
+      "reason": "ACCEPTED does not authorize execution: no approval evidence."
+    },
+    {
+      "case": "tampered principal",
+      "authorized": false,
+      "reason": "Authentication failed: Approval signature does not verify"
+    },
+    {
+      "case": "wrong run",
+      "authorized": false,
+      "reason": "Approval belongs to a different run."
+    },
+    {
+      "case": "wrong plan",
+      "authorized": false,
+      "reason": "Approval does not match the verified plan."
+    },
+    {
+      "case": "wrong specification",
+      "authorized": false,
+      "reason": "Approval does not match the frozen specification."
+    },
+    {
+      "case": "wrong scope",
+      "authorized": false,
+      "reason": "Authorization denied: Scope 'execute:single-task' is not 'execute:plan'"
+    },
+    {
+      "case": "expired",
+      "authorized": false,
+      "reason": "Approval has expired."
+    },
+    {
+      "case": "denied decision",
+      "authorized": false,
+      "reason": "Approval decision is 'DENIED', not APPROVED."
+    },
+    {
+      "case": "rejected phase",
+      "authorized": false,
+      "reason": "Plan is not in a verified state (phase=REJECTED)."
+    },
+    {
+      "case": "revoked",
+      "authorized": false,
+      "reason": "Approval has been revoked."
+    },
+    {
+      "case": "revocation unavailable",
+      "authorized": false,
+      "reason": "Revocation check unavailable, failing closed: Revocation store is unavailable"
+    }
+  ],
+  "identity_mode": "local-test-fixture (NOT production authentication)"
+}

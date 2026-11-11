@@ -37,6 +37,29 @@ CREATE TABLE IF NOT EXISTS sink_steps (
     applied_at TEXT NOT NULL,
     PRIMARY KEY (key, step)
 );
+CREATE TABLE IF NOT EXISTS task_state (
+    run_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    plan_digest TEXT NOT NULL,
+    state TEXT NOT NULL,
+    steps_applied INTEGER NOT NULL DEFAULT 0,
+    updated_at TEXT NOT NULL,
+    PRIMARY KEY (run_id, task_id, plan_digest)
+);
+CREATE TABLE IF NOT EXISTS task_transitions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    run_id TEXT NOT NULL,
+    task_id TEXT NOT NULL,
+    plan_digest TEXT NOT NULL,
+    seq INTEGER NOT NULL,
+    from_state TEXT NOT NULL,
+    to_state TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    attempt_id TEXT NOT NULL DEFAULT '',
+    idempotency_key TEXT NOT NULL DEFAULT '',
+    evidence_ref TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 """
 
 
@@ -96,6 +119,101 @@ class EffectLedger:
             "SELECT 1 FROM effects WHERE key = ?", (key,)
         ).fetchone()
         return row is not None
+
+    # -- execution state ----------------------------------------------------
+
+    def task_state(self, run_id: str, task_id: str, plan_digest: str) -> str | None:
+        row = self._connection.execute(
+            "SELECT state, steps_applied FROM task_state "
+            "WHERE run_id = ? AND task_id = ? AND plan_digest = ?",
+            (run_id, task_id, plan_digest),
+        ).fetchone()
+        return row[0] if row else None
+
+    def save_task_state(
+        self,
+        run_id: str,
+        task_id: str,
+        plan_digest: str,
+        state: str,
+        steps_applied: int,
+    ) -> None:
+        self._connection.execute(
+            "INSERT INTO task_state VALUES (?, ?, ?, ?, ?, ?) "
+            "ON CONFLICT(run_id, task_id, plan_digest) DO UPDATE SET "
+            "state = excluded.state, steps_applied = excluded.steps_applied, "
+            "updated_at = excluded.updated_at",
+            (
+                run_id,
+                task_id,
+                plan_digest,
+                state,
+                steps_applied,
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+        self._connection.commit()
+
+    def append_transition(
+        self,
+        run_id: str,
+        task_id: str,
+        plan_digest: str,
+        from_state: str,
+        to_state: str,
+        reason: str = "",
+        attempt_id: str = "",
+        idempotency_key: str = "",
+        evidence_ref: str = "",
+    ) -> int:
+        seq = self._connection.execute(
+            "SELECT COUNT(*) FROM task_transitions WHERE run_id = ? AND task_id = ?",
+            (run_id, task_id),
+        ).fetchone()[0]
+        self._connection.execute(
+            "INSERT INTO task_transitions "
+            "(run_id, task_id, plan_digest, seq, from_state, to_state, reason, "
+            "attempt_id, idempotency_key, evidence_ref, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                run_id,
+                task_id,
+                plan_digest,
+                seq + 1,
+                from_state,
+                to_state,
+                reason,
+                attempt_id,
+                idempotency_key,
+                evidence_ref,
+                datetime.now(UTC).isoformat(),
+            ),
+        )
+        self._connection.commit()
+        return seq + 1
+
+    def transitions(self, run_id: str) -> list[dict]:
+        rows = self._connection.execute(
+            "SELECT task_id, plan_digest, seq, from_state, to_state, reason, "
+            "attempt_id, idempotency_key, evidence_ref, created_at "
+            "FROM task_transitions WHERE run_id = ? ORDER BY id",
+            (run_id,),
+        ).fetchall()
+        return [
+            {
+                "task_id": row[0],
+                "plan_digest": row[1],
+                "seq": row[2],
+                "from_state": row[3],
+                "to_state": row[4],
+                "reason": row[5],
+                "attempt_id": row[6],
+                "idempotency_key": row[7],
+                "evidence_ref": row[8],
+                "created_at": row[9],
+            }
+            for row in rows
+        ]
 
     # -- atomic path (controlled sink only) ---------------------------------
 

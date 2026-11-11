@@ -44,23 +44,6 @@ class Transition(BaseModel):
     timestamp: str = Field(default_factory=lambda: datetime.now(UTC).isoformat())
 
 
-class Approval(BaseModel):
-    """Human authorization, bound to one plan digest and one run."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    approval_id: str
-    run_id: str
-    plan_digest: str
-    approver: str
-    approved_at: str
-    expires_at: str
-    note: str = ""
-
-    def is_valid_at(self, now: datetime) -> bool:
-        return datetime.fromisoformat(self.expires_at) > now
-
-
 class Attempt(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -106,7 +89,7 @@ class RunState(TypedDict, total=False):
     authorized: bool
     authorization: dict | None
 
-    results: Annotated[list[dict], operator.add]
+    results: list[dict]
     transitions: Annotated[list[dict], operator.add]
 
     error: str | None
@@ -123,7 +106,7 @@ def initial_state(
     spec_digest: str,
     goal: str,
     max_retries: int = 2,
-    approval: Approval | None = None,
+    approval: object | None = None,
 ) -> RunState:
     return {
         "run_id": run_id,

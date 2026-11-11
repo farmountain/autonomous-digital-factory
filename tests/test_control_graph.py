@@ -128,7 +128,7 @@ def test_invalid_plan_is_repaired_then_refused_without_approval():
 
 def test_approved_valid_plan_executes_every_task():
     planner, _ = sequence(valid_plan())
-    approval = approval_for("RUN-1", canonical_plan_digest(valid_plan()))
+    approval = approval_for("RUN-1", canonical_plan_digest(valid_plan()), SPEC.digest)
     out, ledger = run(planner, approval=approval)
 
     assert out["phase"] == Phase.DONE.value
@@ -145,7 +145,7 @@ def test_approved_valid_plan_executes_every_task():
 
 def test_replayed_run_does_not_duplicate_effects():
     planner, _ = sequence(valid_plan())
-    approval = approval_for("RUN-1", canonical_plan_digest(valid_plan()))
+    approval = approval_for("RUN-1", canonical_plan_digest(valid_plan()), SPEC.digest)
     ledger = EffectLedger()
     cp = ControlPlane(SPEC, planner, ledger)
     graph = cp.build()
@@ -159,7 +159,7 @@ def test_replayed_run_does_not_duplicate_effects():
         "RUN-1",
         SPEC.digest,
         SPEC.goal.statement,
-        approval=approval_for("RUN-1", digest),
+        approval=approval_for("RUN-1", digest, SPEC.digest),
     )
     out = graph.invoke(replay, {"recursion_limit": 30})
 
@@ -218,7 +218,7 @@ def test_interrupted_run_resumes_from_a_checkpoint(tmp_path: Path):
     ledger = EffectLedger()
     planner, _ = sequence(valid_plan())
     cp = ControlPlane(SPEC, planner, ledger)
-    approval = approval_for("RUN-1", canonical_plan_digest(valid_plan()))
+    approval = approval_for("RUN-1", canonical_plan_digest(valid_plan()), SPEC.digest)
 
     with SqliteSaver.from_conn_string(str(checkpoint)) as saver:
         graph = cp.build(checkpointer=saver, interrupt_before_execute=True)
@@ -292,7 +292,7 @@ def test_execution_follows_dependency_order():
     )
     ledger = EffectLedger()
     cp = ControlPlane(SPEC, sequence(plan)[0], ledger)
-    approval = approval_for("RUN-1", canonical_plan_digest(plan))
+    approval = approval_for("RUN-1", canonical_plan_digest(plan), SPEC.digest)
 
     out = cp.build().invoke(
         initial_state("RUN-1", SPEC.digest, SPEC.goal.statement, approval=approval),
@@ -340,7 +340,11 @@ def test_pause_before_authorize_approves_the_exact_plan_on_the_table(tmp_path):
         digest = paused["plan_digest"]
         graph.update_state(
             config,
-            {"approval": approval_for("RUN-HITL", digest).model_dump(mode="json")},
+            {
+                "approval": approval_for("RUN-HITL", digest, SPEC.digest).model_dump(
+                    mode="json"
+                )
+            },
         )
 
         out = graph.invoke(None, config)

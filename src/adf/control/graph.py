@@ -16,6 +16,7 @@ infer permission from a verified plan.
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from datetime import UTC, datetime
 from typing import Any
@@ -24,17 +25,23 @@ from langgraph.graph import END, StateGraph
 
 from adf.control.authorization import authorize
 from adf.control.crash import CrashPlan
+from adf.control.identity import (
+    ApprovalEvidence,
+    ApprovalPolicy,
+    LocalTestAuthenticator,
+)
 from adf.control.ledger import EffectLedger, idempotency_key
 from adf.control.planner import PLANNER_CONTRACT_VERSION as PLANNER_CONTRACT_VERSION
 from adf.control.planner import PlannerProtocol, as_planner
+from adf.control.revocation import RevocationStore
 from adf.control.state import (
-    Approval,
     Attempt,
     Phase,
     RunState,
     TaskResult,
     Transition,
 )
+from adf.control.task_state import TaskExecution, TaskState
 from adf.planning.delta import canonical_plan_digest
 from adf.planning.graph import topological_sort, validate_dag
 from adf.planning.plan import Plan
@@ -73,6 +80,9 @@ class ControlPlane:
         verifier=None,
         crash_plan: CrashPlan | None = None,
         steps_by_task: dict[str, int] | None = None,
+        authenticator: LocalTestAuthenticator | None = None,
+        approval_policy: ApprovalPolicy | None = None,
+        revocation: RevocationStore | None = None,
     ) -> None:
         self.specification = specification
         self.planner = as_planner(planner)
@@ -83,6 +93,17 @@ class ControlPlane:
         self.verifier = verifier or InProcessVerifier()
         self.crash_plan = crash_plan
         self.steps_by_task = steps_by_task or {}
+        # Fail closed unless an identity stack is configured. The local test
+        # fixture is only enabled when the environment says so explicitly.
+        self.identity_mode = "external"
+
+        if authenticator is None and os.environ.get("ADF_TEST_IDENTITY") == "1":
+            authenticator, approval_policy, revocation = local_test_authorities()
+            self.identity_mode = "local-test-fixture"
+
+        self.authenticator = authenticator
+        self.approval_policy = approval_policy
+        self.revocation = revocation
 
     # -- nodes ---------------------------------------------------------------
 
@@ -205,7 +226,11 @@ class ControlPlane:
             phase=state.get("phase", ""),
             run_id=state["run_id"],
             plan_digest=state.get("plan_digest"),
-            approval=state.get("approval"),
+            specification_digest=self.specification.digest,
+            evidence=state.get("approval"),
+            authenticator=self.authenticator,
+            policy=self.approval_policy,
+            revocation=self.revocation,
         )
         phase = Phase.AUTHORIZED if decision.authorized else Phase.REFUSED
 
@@ -234,6 +259,7 @@ class ControlPlane:
         plan = Plan(**state["plan"])
         plan_digest = state["plan_digest"]
         run_id = state["run_id"]
+        attempt_id = f"{run_id}:attempt-{state.get('retries', 0)}"
         results = []
         recovery: list[dict] = []
 
@@ -246,13 +272,50 @@ class ControlPlane:
             steps_total = self.steps_by_task.get(task_id, 1)
             self._crash("before_task", task_id)
 
-            if self.ledger.is_confirmed(key):
+            persisted = self.ledger.task_state(run_id, task_id, plan_digest)
+            execution = TaskExecution(
+                task_id=task_id,
+                state=TaskState(persisted) if persisted else TaskState.PLANNED,
+                steps_applied=self.ledger.sink_step_count(key),
+                steps_total=steps_total,
+            )
+
+            def move(
+                target: TaskState,
+                reason: str,
+                task_id: str = task_id,
+                key: str = key,
+                steps_total: int = steps_total,
+            ) -> None:
+                nonlocal execution
+                previous = execution.state
+                execution = execution.move(target)
+                self.ledger.save_task_state(
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    execution.state.value,
+                    self.ledger.sink_step_count(key),
+                )
+                self.ledger.append_transition(
+                    run_id,
+                    task_id,
+                    plan_digest,
+                    previous.value,
+                    execution.state.value,
+                    reason=reason,
+                    attempt_id=attempt_id,
+                    idempotency_key=key,
+                    evidence_ref=f"sink:{self.ledger.sink_step_count(key)}/{steps_total}",
+                )
+
+            if execution.state is TaskState.VERIFIED:
                 results.append(
                     TaskResult(
                         task_id=task_id,
                         idempotency_key=key,
-                        status="VERIFIED",
-                        detail="already confirmed in the ledger",
+                        status=execution.state.value,
+                        detail="already verified",
                         created=False,
                     ).model_dump()
                 )
@@ -261,15 +324,29 @@ class ControlPlane:
             applied = self.ledger.sink_step_count(key)
 
             if applied >= steps_total:
-                # The sink is complete but the ledger is not: OUTCOME_UNKNOWN.
                 self._crash("during_recovery", task_id)
-                self.ledger.confirm(
-                    key,
-                    run_id,
-                    task_id,
-                    plan_digest,
-                    {"title": task.title, "hours": task.estimated_hours},
-                )
+
+                if execution.state is TaskState.PLANNED:
+                    # Sink evidence exists for a task this process never started:
+                    # treat it as started, never as succeeded.
+                    move(TaskState.STARTED, "sink evidence precedes local start")
+
+                if execution.state is TaskState.STARTED:
+                    move(TaskState.OUTCOME_UNKNOWN, "restart with unconfirmed sink")
+
+                if execution.state is TaskState.OUTCOME_UNKNOWN:
+                    move(TaskState.RECONCILIATION_REQUIRED, "sink evidence is complete")
+
+                if execution.state is not TaskState.EFFECT_CONFIRMED:
+                    self.ledger.confirm(
+                        key,
+                        run_id,
+                        task_id,
+                        plan_digest,
+                        {"title": task.title, "hours": task.estimated_hours},
+                    )
+                    move(TaskState.EFFECT_CONFIRMED, "reconciled from sink")
+
                 recovery.append(
                     {"task_id": task_id, "action": "reconciled", "steps": applied}
                 )
@@ -277,12 +354,17 @@ class ControlPlane:
                     TaskResult(
                         task_id=task_id,
                         idempotency_key=key,
-                        status="RECONCILED",
-                        detail=f"effect already applied ({applied} step(s)); confirmed",
+                        status=execution.state.value,
+                        detail=(
+                            f"effect already applied ({applied} step(s)); reconciled"
+                        ),
                         created=False,
                     ).model_dump()
                 )
                 continue
+
+            if execution.state is TaskState.PLANNED:
+                move(TaskState.STARTED, "execution begins")
 
             for step in range(applied + 1, steps_total + 1):
                 if step > 1:
@@ -299,11 +381,13 @@ class ControlPlane:
                 plan_digest,
                 {"title": task.title, "hours": task.estimated_hours},
             )
+            move(TaskState.EFFECT_CONFIRMED, f"{steps_total} step(s) applied")
+
             results.append(
                 TaskResult(
                     task_id=task_id,
                     idempotency_key=key,
-                    status="EFFECT_CONFIRMED",
+                    status=execution.state.value,
                     detail=f"{steps_total} step(s) applied",
                     created=True,
                 ).model_dump()
@@ -328,22 +412,78 @@ class ControlPlane:
 
     def final_verify_node(self, state: RunState) -> dict:
         self._crash("before_final_verify")
-        plan = Plan(**state["plan"])
-        expected = {task.id for task in plan.tasks}
-        done = {result["task_id"] for result in state.get("results", [])}
-        ok = expected == done
 
+        plan = Plan(**state["plan"])
+        run_id = state["run_id"]
+        plan_digest = state["plan_digest"]
+        failures = []
+        verified = 0
+        order = topological_sort(
+            validate_dag({task.id: list(task.dependencies) for task in plan.tasks})
+        )
+        tasks_by_id = {task.id: task for task in plan.tasks}
+
+        for task in (tasks_by_id[task_id] for task_id in order):
+            key = idempotency_key(run_id, task.id, plan_digest)
+            persisted = self.ledger.task_state(run_id, task.id, plan_digest)
+
+            if persisted is None:
+                failures.append(f"{task.id}: no execution state")
+                continue
+
+            execution = TaskExecution(task_id=task.id, state=TaskState(persisted))
+
+            if execution.state is TaskState.EFFECT_CONFIRMED:
+                execution = execution.move(TaskState.VERIFIED)
+                self.ledger.save_task_state(
+                    run_id,
+                    task.id,
+                    plan_digest,
+                    execution.state.value,
+                    self.ledger.sink_step_count(key),
+                )
+                self.ledger.append_transition(
+                    run_id,
+                    task.id,
+                    plan_digest,
+                    TaskState.EFFECT_CONFIRMED.value,
+                    TaskState.VERIFIED.value,
+                    reason="final verification",
+                    idempotency_key=key,
+                )
+
+            if execution.state is TaskState.VERIFIED:
+                verified += 1
+            else:
+                failures.append(f"{task.id}: state {execution.state.value}")
+
+        ok = verified == len(plan.tasks) and not failures
         phase = Phase.DONE if ok else Phase.FAILED
 
+        results = []
+        for task in (tasks_by_id[task_id] for task_id in order):
+            key = idempotency_key(run_id, task.id, plan_digest)
+            state_value = self.ledger.task_state(run_id, task.id, plan_digest)
+            results.append(
+                TaskResult(
+                    task_id=task.id,
+                    idempotency_key=key,
+                    status=state_value or "MISSING",
+                    detail="projected from persisted execution state",
+                    created=False,
+                ).model_dump()
+            )
+
         return {
+            "results": results,
             "phase": phase.value,
-            "error": None if ok else f"Missing task results: {sorted(expected - done)}",
+            "error": None if ok else f"Unverified tasks: {failures}",
             "transitions": [
                 _transition(
                     state,
                     "final_verify",
                     phase,
-                    f"{len(done)}/{len(expected)} tasks reported",
+                    f"{verified}/{len(plan.tasks)} verified",
                 )
             ],
         }
@@ -412,17 +552,40 @@ class ControlPlane:
 def approval_for(
     run_id: str,
     plan_digest: str,
+    specification_digest: str,
+    authenticator: LocalTestAuthenticator | None = None,
     approver: str = "ops-lead",
+    scope: str = "execute:plan",
+    policy_version: str = "policy-2026-11",
     minutes: int = 60,
-) -> Approval:
+    approval_id: str | None = None,
+) -> ApprovalEvidence:
+    """Build a signed test approval. Local fixture, not production identity."""
+    auth = authenticator or LocalTestAuthenticator()
     now = datetime.now(UTC)
-    return Approval(
-        approval_id=f"APR-{run_id}",
+    evidence = ApprovalEvidence(
+        approval_id=approval_id or f"APR-{run_id}",
         run_id=run_id,
         plan_digest=plan_digest,
-        approver=approver,
-        approved_at=now.isoformat(),
+        specification_digest=specification_digest,
+        approver_subject=approver,
+        authentication_context="",
+        approval_scope=scope,
+        policy_version=policy_version,
+        issued_at=now.isoformat(),
         expires_at=datetime.fromtimestamp(
             now.timestamp() + minutes * 60, tz=UTC
         ).isoformat(),
+        decision="APPROVED",
+        issuer=auth.issuer,
     )
+
+    return evidence.model_copy(
+        update={"authentication_context": auth.context_for(evidence)}
+    )
+
+
+def local_test_authorities():
+    """Fixture bundle for tests: authenticator, policy, revocation store."""
+    authenticator = LocalTestAuthenticator()
+    return authenticator, ApprovalPolicy(), RevocationStore()

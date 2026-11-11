@@ -5,6 +5,11 @@
 
 from __future__ import annotations
 
+import os
+
+# Experiments use the local identity fixture, not production identity.
+os.environ.setdefault("ADF_TEST_IDENTITY", "1")
+
 import json
 import tempfile
 from pathlib import Path
@@ -51,7 +56,7 @@ def run_phase(
                 run_id,
                 SPEC.digest,
                 SPEC.goal.statement,
-                approval=approval_for(run_id, DIGEST),
+                approval=approval_for(run_id, DIGEST, SPEC.digest),
             )
         )
         out = graph.invoke(payload, config)

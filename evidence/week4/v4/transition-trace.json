@@ -1,0 +1,202 @@
+{
+  "phase": "DONE",
+  "authorization": {
+    "authorized": true,
+    "reason": "Approved by ops-lead (local-test-issuer).",
+    "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+    "subject": "ops-lead",
+    "token": "f6f5bc5349273268770d415bdfbcc3a8d794ba5242cecfbf498e5e8cf544714c"
+  },
+  "transitions": [
+    {
+      "task_id": "T1",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 1,
+      "from_state": "PLANNED",
+      "to_state": "STARTED",
+      "reason": "execution begins",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "9cd6f53cf9c0f5d3c4e90918ca30d43dafa10158adb60ca3c0df98bff7320cb3",
+      "evidence_ref": "sink:0/1",
+      "created_at": "2026-11-11T08:34:38.318928+00:00"
+    },
+    {
+      "task_id": "T1",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 2,
+      "from_state": "STARTED",
+      "to_state": "EFFECT_CONFIRMED",
+      "reason": "1 step(s) applied",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "9cd6f53cf9c0f5d3c4e90918ca30d43dafa10158adb60ca3c0df98bff7320cb3",
+      "evidence_ref": "sink:1/1",
+      "created_at": "2026-11-11T08:34:38.336071+00:00"
+    },
+    {
+      "task_id": "T2",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 1,
+      "from_state": "PLANNED",
+      "to_state": "STARTED",
+      "reason": "execution begins",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "255ff314cc23170085785e9e6588c33c825f012f8a6bd44aa9153c93cf9f5ec3",
+      "evidence_ref": "sink:0/1",
+      "created_at": "2026-11-11T08:34:38.343924+00:00"
+    },
+    {
+      "task_id": "T2",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 2,
+      "from_state": "STARTED",
+      "to_state": "EFFECT_CONFIRMED",
+      "reason": "1 step(s) applied",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "255ff314cc23170085785e9e6588c33c825f012f8a6bd44aa9153c93cf9f5ec3",
+      "evidence_ref": "sink:1/1",
+      "created_at": "2026-11-11T08:34:38.361510+00:00"
+    },
+    {
+      "task_id": "T3",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 1,
+      "from_state": "PLANNED",
+      "to_state": "STARTED",
+      "reason": "execution begins",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "4fc8362bcd8bf8965238f4125a4ef547bd5eeae5683e7dfa8d2d2d56ecc5693c",
+      "evidence_ref": "sink:0/1",
+      "created_at": "2026-11-11T08:34:38.367786+00:00"
+    },
+    {
+      "task_id": "T3",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 2,
+      "from_state": "STARTED",
+      "to_state": "EFFECT_CONFIRMED",
+      "reason": "1 step(s) applied",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "4fc8362bcd8bf8965238f4125a4ef547bd5eeae5683e7dfa8d2d2d56ecc5693c",
+      "evidence_ref": "sink:1/1",
+      "created_at": "2026-11-11T08:34:38.380324+00:00"
+    },
+    {
+      "task_id": "T4",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 1,
+      "from_state": "PLANNED",
+      "to_state": "STARTED",
+      "reason": "execution begins",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "d4ebb2e652d70bfcdcf93cb8b169ee7c9ee1e4d21fc1edd3c2cd75f93ce705f5",
+      "evidence_ref": "sink:0/1",
+      "created_at": "2026-11-11T08:34:38.387445+00:00"
+    },
+    {
+      "task_id": "T4",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 2,
+      "from_state": "STARTED",
+      "to_state": "EFFECT_CONFIRMED",
+      "reason": "1 step(s) applied",
+      "attempt_id": "RUN-V4:attempt-1",
+      "idempotency_key": "d4ebb2e652d70bfcdcf93cb8b169ee7c9ee1e4d21fc1edd3c2cd75f93ce705f5",
+      "evidence_ref": "sink:1/1",
+      "created_at": "2026-11-11T08:34:38.399856+00:00"
+    },
+    {
+      "task_id": "T1",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 3,
+      "from_state": "EFFECT_CONFIRMED",
+      "to_state": "VERIFIED",
+      "reason": "final verification",
+      "attempt_id": "",
+      "idempotency_key": "9cd6f53cf9c0f5d3c4e90918ca30d43dafa10158adb60ca3c0df98bff7320cb3",
+      "evidence_ref": "",
+      "created_at": "2026-11-11T08:34:38.409862+00:00"
+    },
+    {
+      "task_id": "T2",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 3,
+      "from_state": "EFFECT_CONFIRMED",
+      "to_state": "VERIFIED",
+      "reason": "final verification",
+      "attempt_id": "",
+      "idempotency_key": "255ff314cc23170085785e9e6588c33c825f012f8a6bd44aa9153c93cf9f5ec3",
+      "evidence_ref": "",
+      "created_at": "2026-11-11T08:34:38.415793+00:00"
+    },
+    {
+      "task_id": "T3",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 3,
+      "from_state": "EFFECT_CONFIRMED",
+      "to_state": "VERIFIED",
+      "reason": "final verification",
+      "attempt_id": "",
+      "idempotency_key": "4fc8362bcd8bf8965238f4125a4ef547bd5eeae5683e7dfa8d2d2d56ecc5693c",
+      "evidence_ref": "",
+      "created_at": "2026-11-11T08:34:38.422347+00:00"
+    },
+    {
+      "task_id": "T4",
+      "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+      "seq": 3,
+      "from_state": "EFFECT_CONFIRMED",
+      "to_state": "VERIFIED",
+      "reason": "final verification",
+      "attempt_id": "",
+      "idempotency_key": "d4ebb2e652d70bfcdcf93cb8b169ee7c9ee1e4d21fc1edd3c2cd75f93ce705f5",
+      "evidence_ref": "",
+      "created_at": "2026-11-11T08:34:38.428274+00:00"
+    }
+  ],
+  "projection": [
+    {
+      "task_id": "T1",
+      "projected_status": "VERIFIED",
+      "persisted_state": "VERIFIED",
+      "agree": true
+    },
+    {
+      "task_id": "T2",
+      "projected_status": "VERIFIED",
+      "persisted_state": "VERIFIED",
+      "agree": true
+    },
+    {
+      "task_id": "T3",
+      "projected_status": "VERIFIED",
+      "persisted_state": "VERIFIED",
+      "agree": true
+    },
+    {
+      "task_id": "T4",
+      "projected_status": "VERIFIED",
+      "persisted_state": "VERIFIED",
+      "agree": true
+    }
+  ],
+  "effects": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "verification": {
+    "ok": true,
+    "issues": [],
+    "checks_run": [
+      "plan_digest",
+      "spec_digest",
+      "structure",
+      "graph",
+      "scope",
+      "coverage",
+      "budget"
+    ],
+    "verifier_version": "1.0.0"
+  }
+}

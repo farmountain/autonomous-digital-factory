@@ -6,6 +6,11 @@ Run: .venv/bin/python scripts/week4_capstone.py
 
 from __future__ import annotations
 
+import os
+
+# Experiments use the local identity fixture, not production identity.
+os.environ.setdefault("ADF_TEST_IDENTITY", "1")
+
 import json
 import sys
 import tempfile
@@ -76,7 +81,7 @@ def run_capstone(output: Path | None = None) -> dict:
     checkpoint = Path(tempfile.mkstemp(suffix=".db")[1])
     ledger2 = EffectLedger()
     cp2 = ControlPlane(spec, planner, ledger2, max_retries=2)
-    approval = approval_for("RUN-CAP-2", digest)
+    approval = approval_for("RUN-CAP-2", digest, spec.digest)
 
     with SqliteSaver.from_conn_string(str(checkpoint)) as saver:
         graph = cp2.build(checkpointer=saver, interrupt_before_execute=True)
@@ -107,7 +112,7 @@ def run_capstone(output: Path | None = None) -> dict:
                 "RUN-CAP-2",
                 spec.digest,
                 spec.goal.statement,
-                approval=approval_for("RUN-CAP-2", digest),
+                approval=approval_for("RUN-CAP-2", digest, spec.digest),
             ),
             {"configurable": {"thread_id": "capstone-replay"}, "recursion_limit": 30},
         )

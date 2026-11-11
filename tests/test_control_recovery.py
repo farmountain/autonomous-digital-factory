@@ -45,7 +45,7 @@ class Harness:
                     RUN,
                     SPEC.digest,
                     SPEC.goal.statement,
-                    approval=approval_for(RUN, self.digest),
+                    approval=approval_for(RUN, self.digest, SPEC.digest),
                 )
             )
             out = graph.invoke(payload, config)
@@ -117,7 +117,7 @@ def test_v3_03_crash_after_effect_before_ledger_reconciles(harness):
     assert harness.counts() == (2, 2)
     assert out["recovery"] == [{"task_id": "T1", "action": "reconciled", "steps": 1}]
     statuses = {result["task_id"]: result["status"] for result in out["results"]}
-    assert statuses["T1"] == "RECONCILED"
+    assert statuses["T1"] == "VERIFIED"  # final projection of persisted state
 
 
 def test_v3_04_crash_after_ledger_before_checkpoint(harness):

@@ -11,6 +11,11 @@ reduction, EXP-005 provider failure (injected, no model call).
 
 from __future__ import annotations
 
+import os
+
+# Experiments use the local identity fixture, not production identity.
+os.environ.setdefault("ADF_TEST_IDENTITY", "1")
+
 import json
 import sys
 from datetime import UTC, datetime
@@ -124,7 +129,7 @@ def approve_and_execute(name: str, planner, spec) -> dict:
                 "model_calls": 0,
             }
 
-        approval = approval_for(f"RUN-{name}-APPROVED", digest)
+        approval = approval_for(f"RUN-{name}-APPROVED", digest, spec.digest)
         graph.update_state(config, {"approval": approval.model_dump(mode="json")})
         out = graph.invoke(None, config)
 

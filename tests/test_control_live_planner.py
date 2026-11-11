@@ -65,7 +65,9 @@ def test_valid_live_plan_is_verified_then_refused_without_approval():
 
 def test_approved_live_plan_executes_in_the_controlled_sink():
     client = FakeClient([payload(valid_plan())])
-    approval = approval_for("RUN-LIVE", canonical_plan_digest(valid_plan()))
+    approval = approval_for(
+        "RUN-LIVE", canonical_plan_digest(valid_plan()), SPEC.digest
+    )
     out, ledger = run_live(client, approval=approval)
 
     assert out["phase"] == Phase.DONE.value

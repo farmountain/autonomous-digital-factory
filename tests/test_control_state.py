@@ -4,9 +4,9 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from adf.control.identity import ApprovalEvidence
 from adf.control.state import (
     TERMINAL_PHASES,
-    Approval,
     Attempt,
     Phase,
     TaskResult,
@@ -15,18 +15,24 @@ from adf.control.state import (
 )
 
 
-def approval(**overrides) -> Approval:
+def approval(**overrides) -> ApprovalEvidence:
     now = datetime.now(UTC)
     fields = {
         "approval_id": "APR-1",
         "run_id": "RUN-1",
         "plan_digest": "a" * 64,
-        "approver": "ops-lead",
-        "approved_at": now.isoformat(),
+        "specification_digest": "b" * 64,
+        "approver_subject": "ops-lead",
+        "authentication_context": "local-test-fixture:deadbeef",
+        "approval_scope": "execute:plan",
+        "policy_version": "policy-2026-11",
+        "issued_at": now.isoformat(),
         "expires_at": (now + timedelta(hours=1)).isoformat(),
+        "decision": "APPROVED",
+        "issuer": "local-test-issuer",
     }
     fields.update(overrides)
-    return Approval(**fields)
+    return ApprovalEvidence(**fields)
 
 
 def test_phases_are_distinct_and_terminal_set_is_small():
