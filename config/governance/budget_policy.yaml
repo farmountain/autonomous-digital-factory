@@ -1,0 +1,16 @@
+# Cost governance: four scope levels, all durable in the budget ledger.
+workflow:
+  default_limit_usd: 5.00
+  max_iterations: 12
+task:
+  default_limit_usd: 1.00
+  max_retries: 3
+agent:
+  default_limit_usd: 2.00
+  max_model_calls: 40
+tool:
+  default_limit_usd: 0.50
+  max_calls: 200
+notes:
+  - Reservation is atomic; an exhausted budget blocks the next action before any external effect.
+  - Estimated model cost is recorded separately from reconciled provider billing.

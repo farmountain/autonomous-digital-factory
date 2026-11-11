@@ -1,0 +1,5 @@
+tenant_context: authenticated-principal-only
+storage:
+  isolation: tenant column on every row, filtered on every query
+  rls: required in PostgreSQL deployments (see docs/production-readiness/tenant-isolation.md)
+  cross_tenant: deny at the data boundary
