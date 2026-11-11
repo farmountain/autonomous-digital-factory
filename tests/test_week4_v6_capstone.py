@@ -51,8 +51,17 @@ def payload(**overrides):
         scenarios[name] = passing_scenario(trace=passing_trace())
     scenarios["provider_response_lost"] = passing_scenario(provider_effects=1)
     scenarios["provider_outcome_unknown"] = passing_scenario(phase="OUTCOME_UNKNOWN")
+    scenarios["query_unavailable"] = passing_scenario(
+        state="RECONCILIATION_REQUIRED",
+        provider_effects_total=1,
+        submit_calls=1,
+        query_error="ProviderUnavailable: query down",
+    )
     scenarios["expired_key_after_applied_effect"] = passing_scenario(
-        state="RECONCILIATION_REQUIRED"
+        state="RECONCILIATION_REQUIRED",
+        provider_effects_total=1,
+        additional_effects_during_recovery=0,
+        recovery_submit_calls=0,
     )
     scenarios["mid_task_recovery_regression"] = passing_scenario(cases_passed=8)
     scenarios.update(overrides)
@@ -114,6 +123,93 @@ def test_expired_key_reported_as_clean_failure_fails():
     )
 
     assert "expired key reported as a clean failure or success" in problems
+
+
+def test_expired_key_losing_the_original_effect_fails():
+    problems = capstone.evaluate(
+        payload(
+            expired_key_after_applied_effect=passing_scenario(
+                state="RECONCILIATION_REQUIRED",
+                provider_effects_total=0,
+                additional_effects_during_recovery=0,
+                recovery_submit_calls=0,
+            )
+        )
+    )
+
+    assert "original applied effect disappeared from accounting" in problems
+
+
+def test_expired_key_creating_a_new_effect_fails():
+    problems = capstone.evaluate(
+        payload(
+            expired_key_after_applied_effect=passing_scenario(
+                state="RECONCILIATION_REQUIRED",
+                provider_effects_total=2,
+                additional_effects_during_recovery=1,
+                recovery_submit_calls=1,
+            )
+        )
+    )
+
+    assert "recovery created an additional effect" in problems
+    assert "recovery resubmitted the effect" in problems
+
+
+def test_expired_key_leaving_reconciliation_fails():
+    problems = capstone.evaluate(
+        payload(
+            expired_key_after_applied_effect=passing_scenario(
+                state="RECONCILIATION_REQUIRED",
+                provider_effects_total=1,
+                additional_effects_during_recovery=0,
+                recovery_submit_calls=0,
+            )
+        )
+    )
+
+    assert problems == []
+
+    problems = capstone.evaluate(
+        payload(
+            expired_key_after_applied_effect=passing_scenario(
+                state="OUTCOME_UNKNOWN",
+                provider_effects_total=1,
+            )
+        )
+    )
+
+    assert "expired key did not stay in reconciliation" in problems
+
+
+def test_query_unavailable_without_an_applied_effect_fails():
+    problems = capstone.evaluate(
+        payload(
+            query_unavailable=passing_scenario(
+                state="RECONCILIATION_REQUIRED",
+                provider_effects_total=0,
+                submit_calls=1,
+                query_error="ProviderUnavailable: query down",
+            )
+        )
+    )
+
+    assert "query-unavailable case recorded no applied effect" in problems
+
+
+def test_query_unavailable_with_blind_retry_fails():
+    problems = capstone.evaluate(
+        payload(
+            query_unavailable=passing_scenario(
+                state="RECONCILIATION_REQUIRED",
+                provider_effects_total=1,
+                submit_calls=3,
+                query_error="ProviderUnavailable: query down",
+            )
+        )
+    )
+
+    assert "query-unavailable case retried blindly" in problems
 
 
 def test_lost_response_duplicating_the_effect_fails():
@@ -183,6 +279,55 @@ def test_render_lists_every_required_scenario():
 
     assert len(lines) == len(capstone.REQUIRED)
     assert all("passed=True" in line for line in lines)
+
+
+TRACE_FIELDS = (
+    "run_id",
+    "spec_digest",
+    "plan_digest",
+    "approval_id",
+    "approval_digest",
+    "approval_binding",
+    "tasks",
+    "verification_evidence_ref",
+)
+
+SECRET_MARKERS = ("signature", "authentic", "token", "secret", "password")
+
+
+def test_every_live_trace_is_complete_and_secret_free():
+    """All three live runs, not just live-valid, must be fully traceable."""
+    capstone_path = ROOT / "evidence/week4/v6/capstone.json"
+    if not capstone_path.exists():
+        pytest.skip("capstone.json not generated yet")
+    data = json.loads(capstone_path.read_text())
+
+    for name in ("live_valid", "live_repair", "live_crash_resume"):
+        trace = data["scenarios"][name]["trace"]
+        for field in TRACE_FIELDS:
+            assert trace.get(field), f"{name}: missing {field}"
+
+        binding = trace["approval_binding"]
+        assert binding["run_id"] == trace["run_id"]
+        assert binding["plan_digest"] == trace["plan_digest"]
+        assert binding["specification_digest"] == trace["spec_digest"]
+
+        assert Path(trace["verification_evidence_ref"]).exists()
+        assert trace["tasks"], f"{name}: no tasks"
+
+        for task in trace["tasks"]:
+            for field in (
+                "task_id",
+                "task_transition_ids",
+                "effect_idempotency_key",
+                "effect_transition_ids",
+                "provider_outcome",
+            ):
+                assert task.get(field), f"{name}/{task.get('task_id')}: {field}"
+
+        serialized = json.dumps(trace).lower()
+        for marker in SECRET_MARKERS:
+            assert marker not in serialized, f"{name}: artifact contains {marker}"
 
 
 def test_committed_capstone_is_internally_consistent():

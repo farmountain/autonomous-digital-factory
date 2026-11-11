@@ -56,41 +56,61 @@
       "provider_effects": 0
     },
     "expired_key_after_applied_effect": {
+      "additional_effects_during_recovery": 0,
+      "first_state": "RECONCILIATION_REQUIRED",
+      "ledger_effect_before_restart": {
+        "attempts": 1,
+        "detail": "manual reconciliation required",
+        "fingerprint": "b5d317a647ef90221e5a9d71b750d534b25a5da9604c25763901fa334323d686",
+        "key": "0388bf0e1d3fe85923cf4ee6fc9a5e57d7a87a7dfd5b8871c61858a518213fc4",
+        "plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+        "provider_ref": null,
+        "run_id": "RUN-V6-EXPIRY",
+        "state": "RECONCILIATION_REQUIRED",
+        "task_id": "T1"
+      },
+      "original_effect_key": "0388bf0e1d3fe85923cf4ee6fc9a5e57d7a87a7dfd5b8871c61858a518213fc4",
       "passed": true,
-      "provider_effects": 0,
+      "provider_effects_after_apply": 1,
+      "provider_effects_total": 1,
+      "provider_state_for_key": "EXECUTED",
+      "recovery_submit_calls": 0,
       "state": "RECONCILIATION_REQUIRED",
-      "submit_calls": 1,
       "transitions": [
+        "SUBMITTED",
         "OUTCOME_UNKNOWN",
         "RECONCILIATION_REQUIRED"
       ]
     },
     "live_crash_resume": {
-      "attempts": 1,
+      "attempts": 2,
       "authorized": true,
-      "cost_usd": 0.035416,
+      "cost_usd": 0.092416,
       "crash_before_execute": true,
-      "distinct_tasks": 4,
+      "distinct_tasks": 5,
       "effects_before_resume": 0,
       "issue_codes": [
+        [
+          "TIME_BUDGET"
+        ],
         []
       ],
       "passed": true,
       "phase": "DONE",
-      "provider_effects": 4,
+      "provider_effects": 5,
       "trace": {
         "approval_binding": {
           "decision": "APPROVED",
-          "expires_at": "2026-11-11T12:00:57.086297+00:00",
-          "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+          "expires_at": "2026-11-11T12:12:32.514511+00:00",
+          "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
           "policy_version": "policy-2026-11",
           "run_id": "RUN-V6-LIVE-CRASH-RESUME",
           "scope": "execute:plan",
           "specification_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125"
         },
-        "approval_digest": "39876b3ddd6db14681e56418608d477e8adc4cf12d77ea67419d87b6c3baf733",
+        "approval_digest": "b3197cc1f6300ae400be7ce63b14a0f85b8a16c95b441c8c38f49bb51fe546e0",
         "approval_id": "APR-RUN-V6-LIVE-CRASH-RESUME",
-        "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+        "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
         "plan_evidence_ref": "evidence/week4/v6/runs/live-crash-resume/plan.json",
         "run_id": "RUN-V6-LIVE-CRASH-RESUME",
         "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
@@ -99,45 +119,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "208c34f442445d8f55526ab58176407ddfa320430432b4ae5352bab5594ad159",
-              "key": "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8",
-              "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
-              "provider_ref": "PRV-fb1c46b00c53d4eb",
+              "fingerprint": "34d2082cdc778cab8bc075adc21e422efd2ccdcb20a1e701199ff3d77b9591d6",
+              "key": "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d",
+              "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+              "provider_ref": "PRV-50dd344a049d79d8",
               "run_id": "RUN-V6-LIVE-CRASH-RESUME",
               "state": "VERIFIED",
               "task_id": "T1"
             },
-            "effect_idempotency_key": "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8",
+            "effect_idempotency_key": "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d",
             "effect_transition_ids": [
-              "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8#1",
-              "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8#2",
-              "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8#3",
-              "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8#4"
+              "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d#1",
+              "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d#2",
+              "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d#3",
+              "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:57.131366+00:00",
+                "created_at": "2026-11-11T11:12:32.539805+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.155216+00:00",
+                "created_at": "2026-11-11T11:12:32.567985+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.171547+00:00",
+                "created_at": "2026-11-11T11:12:32.583974+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.368923+00:00",
+                "created_at": "2026-11-11T11:12:32.912439+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -155,11 +175,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.117500+00:00",
-                "evidence_ref": "effect:f21ac9ca5faf",
+                "created_at": "2026-11-11T11:12:32.525491+00:00",
+                "evidence_ref": "effect:3d751c9bd647",
                 "from_state": "PLANNED",
-                "idempotency_key": "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T1",
@@ -167,11 +187,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.179513+00:00",
-                "evidence_ref": "effect:f21ac9ca5faf",
+                "created_at": "2026-11-11T11:12:32.592432+00:00",
+                "evidence_ref": "effect:3d751c9bd647",
                 "from_state": "STARTED",
-                "idempotency_key": "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T1",
@@ -179,11 +199,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.372613+00:00",
-                "evidence_ref": "provider:f21ac9ca5faf",
+                "created_at": "2026-11-11T11:12:32.920030+00:00",
+                "evidence_ref": "provider:3d751c9bd647",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "f21ac9ca5fafe3d53d3bc1b9a832d6bd72b2ba27c12877f6b893566be0026cd8",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "3d751c9bd647747af3dd46a8f6505bbe35327a3bab3a76d91a6c67a74cc04c6d",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T1",
@@ -195,45 +215,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "6ac3e92059a016b03273071a9bc37d6b6159e9ac0bda886ea0a99f3c84e56d20",
-              "key": "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4",
-              "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
-              "provider_ref": "PRV-f90ae0dba8248c56",
+              "fingerprint": "9ce9a7f253e11f5abbc274b97bbce70fa54bd569facfea861316e9b2aaa9cebc",
+              "key": "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407",
+              "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+              "provider_ref": "PRV-ccf9d370b782e435",
               "run_id": "RUN-V6-LIVE-CRASH-RESUME",
               "state": "VERIFIED",
               "task_id": "T2"
             },
-            "effect_idempotency_key": "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4",
+            "effect_idempotency_key": "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407",
             "effect_transition_ids": [
-              "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4#1",
-              "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4#2",
-              "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4#3",
-              "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4#4"
+              "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407#1",
+              "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407#2",
+              "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407#3",
+              "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:57.204626+00:00",
+                "created_at": "2026-11-11T11:12:32.615739+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.232275+00:00",
+                "created_at": "2026-11-11T11:12:32.643837+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.244404+00:00",
+                "created_at": "2026-11-11T11:12:32.660226+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.380239+00:00",
+                "created_at": "2026-11-11T11:12:32.936018+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -251,11 +271,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.188845+00:00",
-                "evidence_ref": "effect:1bedb90ca12f",
+                "created_at": "2026-11-11T11:12:32.600728+00:00",
+                "evidence_ref": "effect:b5aff7f8126b",
                 "from_state": "PLANNED",
-                "idempotency_key": "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T2",
@@ -263,11 +283,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.256658+00:00",
-                "evidence_ref": "effect:1bedb90ca12f",
+                "created_at": "2026-11-11T11:12:32.668033+00:00",
+                "evidence_ref": "effect:b5aff7f8126b",
                 "from_state": "STARTED",
-                "idempotency_key": "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T2",
@@ -275,11 +295,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.384100+00:00",
-                "evidence_ref": "provider:1bedb90ca12f",
+                "created_at": "2026-11-11T11:12:32.944543+00:00",
+                "evidence_ref": "provider:b5aff7f8126b",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "1bedb90ca12f67f6524c8e917db1a8d90adb440b534160fc969eed53d55a02b4",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "b5aff7f8126b34cde33bef98c6dd00435f75795871d270c48a36956cd8b76407",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T2",
@@ -291,45 +311,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "d57ae5e7251ca2dc7eb74c10d8b8f35cc7ac6850d4f11c602ba2e540febf80c9",
-              "key": "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba",
-              "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
-              "provider_ref": "PRV-6a2455eea819140b",
+              "fingerprint": "789dc128cd9a0a18d9ce0c999d01bba015b39fb522073bcedd40fb5f99a5ac01",
+              "key": "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde",
+              "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+              "provider_ref": "PRV-90b9b8c3fe227fda",
               "run_id": "RUN-V6-LIVE-CRASH-RESUME",
               "state": "VERIFIED",
               "task_id": "T3"
             },
-            "effect_idempotency_key": "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba",
+            "effect_idempotency_key": "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde",
             "effect_transition_ids": [
-              "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba#1",
-              "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba#2",
-              "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba#3",
-              "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba#4"
+              "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde#1",
+              "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde#2",
+              "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde#3",
+              "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:57.279484+00:00",
+                "created_at": "2026-11-11T11:12:32.688646+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.295445+00:00",
+                "created_at": "2026-11-11T11:12:32.720228+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.311960+00:00",
+                "created_at": "2026-11-11T11:12:32.736496+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.392084+00:00",
+                "created_at": "2026-11-11T11:12:32.954819+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -347,11 +367,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.264236+00:00",
-                "evidence_ref": "effect:26b2c226e975",
+                "created_at": "2026-11-11T11:12:32.676257+00:00",
+                "evidence_ref": "effect:6b0b89242349",
                 "from_state": "PLANNED",
-                "idempotency_key": "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T3",
@@ -359,11 +379,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.320382+00:00",
-                "evidence_ref": "effect:26b2c226e975",
+                "created_at": "2026-11-11T11:12:32.744205+00:00",
+                "evidence_ref": "effect:6b0b89242349",
                 "from_state": "STARTED",
-                "idempotency_key": "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T3",
@@ -371,11 +391,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.395696+00:00",
-                "evidence_ref": "provider:26b2c226e975",
+                "created_at": "2026-11-11T11:12:32.959190+00:00",
+                "evidence_ref": "provider:6b0b89242349",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "26b2c226e975ce631b80e567206d4a29c80746448d559cf07534f7a2b59defba",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "6b0b8924234970e6d521086b2a3d3cd2ba2b91bf138efdbf48db91b288950dde",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T3",
@@ -387,45 +407,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "bfa2543ccec1f9a6e8d8db642a78ae7e99b7e4a7ed6f240a6a8662e73424b767",
-              "key": "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411",
-              "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
-              "provider_ref": "PRV-a10a18a6738b8cb4",
+              "fingerprint": "898afea44ac2509a7eacb7fe23d94ba878d60ff1ada8e46182bc1d88629e03b2",
+              "key": "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c",
+              "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+              "provider_ref": "PRV-54d217a4d3e8b28b",
               "run_id": "RUN-V6-LIVE-CRASH-RESUME",
               "state": "VERIFIED",
               "task_id": "T4"
             },
-            "effect_idempotency_key": "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411",
+            "effect_idempotency_key": "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c",
             "effect_transition_ids": [
-              "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411#1",
-              "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411#2",
-              "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411#3",
-              "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411#4"
+              "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c#1",
+              "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c#2",
+              "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c#3",
+              "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:57.336160+00:00",
+                "created_at": "2026-11-11T11:12:32.768100+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.347776+00:00",
+                "created_at": "2026-11-11T11:12:32.796131+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.355606+00:00",
+                "created_at": "2026-11-11T11:12:32.812110+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:57.404197+00:00",
+                "created_at": "2026-11-11T11:12:32.976171+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -443,11 +463,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.327938+00:00",
-                "evidence_ref": "effect:45d3e1c86d8c",
+                "created_at": "2026-11-11T11:12:32.752488+00:00",
+                "evidence_ref": "effect:720bbf5f7ef3",
                 "from_state": "PLANNED",
-                "idempotency_key": "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T4",
@@ -455,11 +475,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.359507+00:00",
-                "evidence_ref": "effect:45d3e1c86d8c",
+                "created_at": "2026-11-11T11:12:32.819809+00:00",
+                "evidence_ref": "effect:720bbf5f7ef3",
                 "from_state": "STARTED",
-                "idempotency_key": "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T4",
@@ -467,14 +487,110 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:57.408540+00:00",
-                "evidence_ref": "provider:45d3e1c86d8c",
+                "created_at": "2026-11-11T11:12:32.983834+00:00",
+                "evidence_ref": "provider:720bbf5f7ef3",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "45d3e1c86d8c404fc05f9be00736c2b759187b09fd37b48d2ed1f41fd44a7411",
-                "plan_digest": "0dce49b0f27505f77074d0e2b89cb2625ebbf09388cc35dfe4803d40dd3cea53",
+                "idempotency_key": "720bbf5f7ef3b01c22e4c43bfccc67b92d43c12a0e3ec7d02df3f537124f562c",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T4",
+                "to_state": "VERIFIED"
+              }
+            ]
+          },
+          {
+            "effect": {
+              "attempts": 1,
+              "detail": "independently verified",
+              "fingerprint": "6f5871780b099990d721a744b3724834ba9ed81ff2ad05c7f6cc6b0360c42c6c",
+              "key": "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7",
+              "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+              "provider_ref": "PRV-b92899468fbc6a2b",
+              "run_id": "RUN-V6-LIVE-CRASH-RESUME",
+              "state": "VERIFIED",
+              "task_id": "T5"
+            },
+            "effect_idempotency_key": "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7",
+            "effect_transition_ids": [
+              "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7#1",
+              "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7#2",
+              "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7#3",
+              "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7#4"
+            ],
+            "effect_transitions": [
+              {
+                "created_at": "2026-11-11T11:12:32.844250+00:00",
+                "from_state": "",
+                "reason": "request sent",
+                "seq": 1,
+                "to_state": "SUBMITTED"
+              },
+              {
+                "created_at": "2026-11-11T11:12:32.872068+00:00",
+                "from_state": "SUBMITTED",
+                "reason": "provider acknowledged the request",
+                "seq": 2,
+                "to_state": "PROVIDER_ACKNOWLEDGED"
+              },
+              {
+                "created_at": "2026-11-11T11:12:32.887760+00:00",
+                "from_state": "PROVIDER_ACKNOWLEDGED",
+                "reason": "reconciled from provider evidence",
+                "seq": 3,
+                "to_state": "RECONCILED"
+              },
+              {
+                "created_at": "2026-11-11T11:12:32.998975+00:00",
+                "from_state": "RECONCILED",
+                "reason": "verified against provider state",
+                "seq": 4,
+                "to_state": "VERIFIED"
+              }
+            ],
+            "provider_outcome": "VERIFIED",
+            "status": "VERIFIED",
+            "task_id": "T5",
+            "task_transition_ids": [
+              "T5#1",
+              "T5#2",
+              "T5#3"
+            ],
+            "task_transitions": [
+              {
+                "attempt_id": "",
+                "created_at": "2026-11-11T11:12:32.828422+00:00",
+                "evidence_ref": "effect:45b23571c402",
+                "from_state": "PLANNED",
+                "idempotency_key": "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+                "reason": "external execution begins",
+                "seq": 1,
+                "task_id": "T5",
+                "to_state": "STARTED"
+              },
+              {
+                "attempt_id": "",
+                "created_at": "2026-11-11T11:12:32.896028+00:00",
+                "evidence_ref": "effect:45b23571c402",
+                "from_state": "STARTED",
+                "idempotency_key": "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+                "reason": "provider: RECONCILED",
+                "seq": 2,
+                "task_id": "T5",
+                "to_state": "EFFECT_CONFIRMED"
+              },
+              {
+                "attempt_id": "",
+                "created_at": "2026-11-11T11:12:33.007549+00:00",
+                "evidence_ref": "provider:45b23571c402",
+                "from_state": "EFFECT_CONFIRMED",
+                "idempotency_key": "45b23571c40216d89482d47696b92bafe0386e3a76f3bfa78f4d72ef5f0738e7",
+                "plan_digest": "e8aefb72894c6129716adb1b383020b26bd50baf3dec0e240927330426d2c815",
+                "reason": "independent provider verification",
+                "seq": 3,
+                "task_id": "T5",
                 "to_state": "VERIFIED"
               }
             ]
@@ -501,32 +617,33 @@
     "live_repair": {
       "attempts": 2,
       "authorized": true,
-      "cost_usd": 0.080212,
+      "cost_usd": 0.07564,
       "crash_before_execute": false,
-      "distinct_tasks": 6,
+      "distinct_tasks": 5,
       "effects_before_resume": 0,
       "issue_codes": [
         [
-          "CYCLE"
+          "CYCLE",
+          "TIME_BUDGET"
         ],
         []
       ],
       "passed": true,
       "phase": "DONE",
-      "provider_effects": 6,
+      "provider_effects": 5,
       "trace": {
         "approval_binding": {
           "decision": "APPROVED",
-          "expires_at": "2026-11-11T12:00:50.095498+00:00",
-          "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+          "expires_at": "2026-11-11T12:12:14.230372+00:00",
+          "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
           "policy_version": "policy-2026-11",
           "run_id": "RUN-V6-LIVE-REPAIR",
           "scope": "execute:plan",
           "specification_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125"
         },
-        "approval_digest": "2b351f3756166d0d48a120dc22cd190b58b8e28002e7396586875615e03c3f51",
+        "approval_digest": "d7039c730d522c54e1d60a4346c51181081051587bba603e3d1677bb77a36745",
         "approval_id": "APR-RUN-V6-LIVE-REPAIR",
-        "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+        "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
         "plan_evidence_ref": "evidence/week4/v6/runs/live-repair/plan.json",
         "run_id": "RUN-V6-LIVE-REPAIR",
         "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
@@ -535,45 +652,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "ca1ca70af5795da1eced16fe840a4c7b584df29fb0787cb5e916c3b1f96b3979",
-              "key": "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf",
-              "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-              "provider_ref": "PRV-f8bdace20b2f6ab0",
+              "fingerprint": "aead95ef25c53ad9332d4481e421407bfc99567018749b5bb7d3b71a3b64a28a",
+              "key": "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325",
+              "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
+              "provider_ref": "PRV-088eb15e1b43e83b",
               "run_id": "RUN-V6-LIVE-REPAIR",
               "state": "VERIFIED",
               "task_id": "T1"
             },
-            "effect_idempotency_key": "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf",
+            "effect_idempotency_key": "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325",
             "effect_transition_ids": [
-              "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf#1",
-              "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf#2",
-              "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf#3",
-              "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf#4"
+              "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325#1",
+              "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325#2",
+              "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325#3",
+              "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:50.127036+00:00",
+                "created_at": "2026-11-11T11:12:14.251299+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.154214+00:00",
+                "created_at": "2026-11-11T11:12:14.280372+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.167087+00:00",
+                "created_at": "2026-11-11T11:12:14.295659+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.586239+00:00",
+                "created_at": "2026-11-11T11:12:14.632561+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -591,11 +708,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.103225+00:00",
-                "evidence_ref": "effect:303c192b87fa",
+                "created_at": "2026-11-11T11:12:14.236368+00:00",
+                "evidence_ref": "effect:1c79f46ffef7",
                 "from_state": "PLANNED",
-                "idempotency_key": "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T1",
@@ -603,11 +720,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.175123+00:00",
-                "evidence_ref": "effect:303c192b87fa",
+                "created_at": "2026-11-11T11:12:14.304752+00:00",
+                "evidence_ref": "effect:1c79f46ffef7",
                 "from_state": "STARTED",
-                "idempotency_key": "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T1",
@@ -615,11 +732,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.591124+00:00",
-                "evidence_ref": "provider:303c192b87fa",
+                "created_at": "2026-11-11T11:12:14.640503+00:00",
+                "evidence_ref": "provider:1c79f46ffef7",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "303c192b87faad6795c6151acf5cb6a424ca161a1b97b98162dc5606d01019bf",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "1c79f46ffef7b9f7e087078f30fffe9c124221df797b103477ae3af8e7933325",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T1",
@@ -631,45 +748,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "6932a0a9ae904d9f19c7ee00b4d0cd892d6064205e2afa8560d84a66b05a1de4",
-              "key": "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1",
-              "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-              "provider_ref": "PRV-ea9133b7f191abfe",
+              "fingerprint": "b2f0eb8b9154f987fdb1825dd09290600caf4160292c0bb566fd7ba754d238ae",
+              "key": "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf",
+              "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
+              "provider_ref": "PRV-22b28df1c25e695a",
               "run_id": "RUN-V6-LIVE-REPAIR",
               "state": "VERIFIED",
               "task_id": "T2"
             },
-            "effect_idempotency_key": "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1",
+            "effect_idempotency_key": "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf",
             "effect_transition_ids": [
-              "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1#1",
-              "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1#2",
-              "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1#3",
-              "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1#4"
+              "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf#1",
+              "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf#2",
+              "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf#3",
+              "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:50.200435+00:00",
+                "created_at": "2026-11-11T11:12:14.327202+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.228082+00:00",
+                "created_at": "2026-11-11T11:12:14.356196+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.243988+00:00",
+                "created_at": "2026-11-11T11:12:14.372078+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.607982+00:00",
+                "created_at": "2026-11-11T11:12:14.656580+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -687,11 +804,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.183525+00:00",
-                "evidence_ref": "effect:84a2a23e0964",
+                "created_at": "2026-11-11T11:12:14.311368+00:00",
+                "evidence_ref": "effect:c9a4cef62a1b",
                 "from_state": "PLANNED",
-                "idempotency_key": "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T2",
@@ -699,11 +816,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.252094+00:00",
-                "evidence_ref": "effect:84a2a23e0964",
+                "created_at": "2026-11-11T11:12:14.380209+00:00",
+                "evidence_ref": "effect:c9a4cef62a1b",
                 "from_state": "STARTED",
-                "idempotency_key": "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T2",
@@ -711,11 +828,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.616113+00:00",
-                "evidence_ref": "provider:84a2a23e0964",
+                "created_at": "2026-11-11T11:12:14.663634+00:00",
+                "evidence_ref": "provider:c9a4cef62a1b",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "84a2a23e096484406074e165a364717c0db7e56e5517b170d044847eca7fcea1",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "c9a4cef62a1ba2112136ca96a2b526ffbe1663570e88f6de1db78f85f553e1bf",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T2",
@@ -727,45 +844,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "b65723a4cad5d28950a754dc724cacbb803ed66e16c013eaa90f86ef74e72616",
-              "key": "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe",
-              "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-              "provider_ref": "PRV-da67fa3283304cd5",
+              "fingerprint": "95ad6182f33ff8adc4a0819a7a95fc8a337841e89120b8400141f6e77a9a8bb6",
+              "key": "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc",
+              "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
+              "provider_ref": "PRV-7f156b9f5715e81a",
               "run_id": "RUN-V6-LIVE-REPAIR",
               "state": "VERIFIED",
               "task_id": "T3"
             },
-            "effect_idempotency_key": "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe",
+            "effect_idempotency_key": "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc",
             "effect_transition_ids": [
-              "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe#1",
-              "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe#2",
-              "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe#3",
-              "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe#4"
+              "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc#1",
+              "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc#2",
+              "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc#3",
+              "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:50.275985+00:00",
+                "created_at": "2026-11-11T11:12:14.403622+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.304299+00:00",
+                "created_at": "2026-11-11T11:12:14.432221+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.319923+00:00",
+                "created_at": "2026-11-11T11:12:14.448463+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.632356+00:00",
+                "created_at": "2026-11-11T11:12:14.679442+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -783,11 +900,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.260377+00:00",
-                "evidence_ref": "effect:fdb6d52f72a4",
+                "created_at": "2026-11-11T11:12:14.388201+00:00",
+                "evidence_ref": "effect:539282186f18",
                 "from_state": "PLANNED",
-                "idempotency_key": "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T3",
@@ -795,11 +912,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.328091+00:00",
-                "evidence_ref": "effect:fdb6d52f72a4",
+                "created_at": "2026-11-11T11:12:14.456068+00:00",
+                "evidence_ref": "effect:539282186f18",
                 "from_state": "STARTED",
-                "idempotency_key": "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T3",
@@ -807,11 +924,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.640563+00:00",
-                "evidence_ref": "provider:fdb6d52f72a4",
+                "created_at": "2026-11-11T11:12:14.682858+00:00",
+                "evidence_ref": "provider:539282186f18",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "fdb6d52f72a4a9e40c5502d7a13130ddf679701606aee0179b01887dec1b9afe",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "539282186f184f51d1b75737feb4a26d3a022295ba181209fba75c73b6b444dc",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T3",
@@ -823,45 +940,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "d89a6b0f16a69fd0069beb0b0ae1071177f154d116bfa9d4d2b7c815b7154f38",
-              "key": "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c",
-              "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-              "provider_ref": "PRV-68ce9a4fe507b20d",
+              "fingerprint": "2b4519f711faba8ea9945945ff0d5029b1d2647376b902e3d22e79bbb9107bfd",
+              "key": "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e",
+              "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
+              "provider_ref": "PRV-a734375a72afa792",
               "run_id": "RUN-V6-LIVE-REPAIR",
               "state": "VERIFIED",
               "task_id": "T4"
             },
-            "effect_idempotency_key": "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c",
+            "effect_idempotency_key": "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e",
             "effect_transition_ids": [
-              "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c#1",
-              "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c#2",
-              "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c#3",
-              "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c#4"
+              "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e#1",
+              "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e#2",
+              "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e#3",
+              "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:50.357100+00:00",
+                "created_at": "2026-11-11T11:12:14.475539+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.383034+00:00",
+                "created_at": "2026-11-11T11:12:14.508443+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.400274+00:00",
+                "created_at": "2026-11-11T11:12:14.524499+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.655204+00:00",
+                "created_at": "2026-11-11T11:12:14.695087+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -879,11 +996,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.336447+00:00",
-                "evidence_ref": "effect:7b6c9914cf42",
+                "created_at": "2026-11-11T11:12:14.464555+00:00",
+                "evidence_ref": "effect:f1734e9c8018",
                 "from_state": "PLANNED",
-                "idempotency_key": "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T4",
@@ -891,11 +1008,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.408459+00:00",
-                "evidence_ref": "effect:7b6c9914cf42",
+                "created_at": "2026-11-11T11:12:14.532050+00:00",
+                "evidence_ref": "effect:f1734e9c8018",
                 "from_state": "STARTED",
-                "idempotency_key": "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T4",
@@ -903,11 +1020,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.659140+00:00",
-                "evidence_ref": "provider:7b6c9914cf42",
+                "created_at": "2026-11-11T11:12:14.703358+00:00",
+                "evidence_ref": "provider:f1734e9c8018",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "7b6c9914cf420ede5949e86adc02740ef7ef0a6c331b40b8ba4d42e4ece8656c",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "f1734e9c80188ab0be865320d391016331704c57f08f0d761605d0eed3db460e",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T4",
@@ -919,45 +1036,45 @@
             "effect": {
               "attempts": 1,
               "detail": "independently verified",
-              "fingerprint": "5f5a5dc2c1ed8297ba5c4e1c3bdaff8d651ed709c4126fb1185b88ba1202dd9e",
-              "key": "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a",
-              "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-              "provider_ref": "PRV-020346c2e11509c5",
+              "fingerprint": "a42b69d8a4a2d2f0ba901abb7f9454bd7c9493044c0b017f113216c94e62a6ce",
+              "key": "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc",
+              "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
+              "provider_ref": "PRV-02c89190e3a01671",
               "run_id": "RUN-V6-LIVE-REPAIR",
               "state": "VERIFIED",
               "task_id": "T5"
             },
-            "effect_idempotency_key": "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a",
+            "effect_idempotency_key": "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc",
             "effect_transition_ids": [
-              "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a#1",
-              "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a#2",
-              "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a#3",
-              "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a#4"
+              "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc#1",
+              "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc#2",
+              "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc#3",
+              "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc#4"
             ],
             "effect_transitions": [
               {
-                "created_at": "2026-11-11T11:00:50.432381+00:00",
+                "created_at": "2026-11-11T11:12:14.555528+00:00",
                 "from_state": "",
                 "reason": "request sent",
                 "seq": 1,
                 "to_state": "SUBMITTED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.459868+00:00",
+                "created_at": "2026-11-11T11:12:14.584646+00:00",
                 "from_state": "SUBMITTED",
                 "reason": "provider acknowledged the request",
                 "seq": 2,
                 "to_state": "PROVIDER_ACKNOWLEDGED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.475972+00:00",
+                "created_at": "2026-11-11T11:12:14.603602+00:00",
                 "from_state": "PROVIDER_ACKNOWLEDGED",
                 "reason": "reconciled from provider evidence",
                 "seq": 3,
                 "to_state": "RECONCILED"
               },
               {
-                "created_at": "2026-11-11T11:00:50.671663+00:00",
+                "created_at": "2026-11-11T11:12:14.716674+00:00",
                 "from_state": "RECONCILED",
                 "reason": "verified against provider state",
                 "seq": 4,
@@ -975,11 +1092,11 @@
             "task_transitions": [
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.417444+00:00",
-                "evidence_ref": "effect:87c5248a4587",
+                "created_at": "2026-11-11T11:12:14.541167+00:00",
+                "evidence_ref": "effect:a5a18309083e",
                 "from_state": "PLANNED",
-                "idempotency_key": "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "external execution begins",
                 "seq": 1,
                 "task_id": "T5",
@@ -987,11 +1104,11 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.483752+00:00",
-                "evidence_ref": "effect:87c5248a4587",
+                "created_at": "2026-11-11T11:12:14.616163+00:00",
+                "evidence_ref": "effect:a5a18309083e",
                 "from_state": "STARTED",
-                "idempotency_key": "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "provider: RECONCILED",
                 "seq": 2,
                 "task_id": "T5",
@@ -999,110 +1116,14 @@
               },
               {
                 "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.680044+00:00",
-                "evidence_ref": "provider:87c5248a4587",
+                "created_at": "2026-11-11T11:12:14.724338+00:00",
+                "evidence_ref": "provider:a5a18309083e",
                 "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "87c5248a4587259ee094374660cd34cacfc9f282123d972ea252c2a6a8d4435a",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
+                "idempotency_key": "a5a18309083e24e19332e55d470cb25e7e3bac98cac8cd14835f2138a7165fcc",
+                "plan_digest": "1f9752dffc42c521ce6bd5df3b172d11dd5fff1259821d5d058a970b3c9b2e62",
                 "reason": "independent provider verification",
                 "seq": 3,
                 "task_id": "T5",
-                "to_state": "VERIFIED"
-              }
-            ]
-          },
-          {
-            "effect": {
-              "attempts": 1,
-              "detail": "independently verified",
-              "fingerprint": "bb91b69ee55f59f7b03cd297212d59ac716130393b2f92667caac7336be6e8c0",
-              "key": "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd",
-              "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-              "provider_ref": "PRV-daf9b1b2665d68a6",
-              "run_id": "RUN-V6-LIVE-REPAIR",
-              "state": "VERIFIED",
-              "task_id": "T6"
-            },
-            "effect_idempotency_key": "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd",
-            "effect_transition_ids": [
-              "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd#1",
-              "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd#2",
-              "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd#3",
-              "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd#4"
-            ],
-            "effect_transitions": [
-              {
-                "created_at": "2026-11-11T11:00:50.508590+00:00",
-                "from_state": "",
-                "reason": "request sent",
-                "seq": 1,
-                "to_state": "SUBMITTED"
-              },
-              {
-                "created_at": "2026-11-11T11:00:50.535683+00:00",
-                "from_state": "SUBMITTED",
-                "reason": "provider acknowledged the request",
-                "seq": 2,
-                "to_state": "PROVIDER_ACKNOWLEDGED"
-              },
-              {
-                "created_at": "2026-11-11T11:00:50.551496+00:00",
-                "from_state": "PROVIDER_ACKNOWLEDGED",
-                "reason": "reconciled from provider evidence",
-                "seq": 3,
-                "to_state": "RECONCILED"
-              },
-              {
-                "created_at": "2026-11-11T11:00:50.694822+00:00",
-                "from_state": "RECONCILED",
-                "reason": "verified against provider state",
-                "seq": 4,
-                "to_state": "VERIFIED"
-              }
-            ],
-            "provider_outcome": "VERIFIED",
-            "status": "VERIFIED",
-            "task_id": "T6",
-            "task_transition_ids": [
-              "T6#1",
-              "T6#2",
-              "T6#3"
-            ],
-            "task_transitions": [
-              {
-                "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.492587+00:00",
-                "evidence_ref": "effect:edc09a8a6073",
-                "from_state": "PLANNED",
-                "idempotency_key": "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-                "reason": "external execution begins",
-                "seq": 1,
-                "task_id": "T6",
-                "to_state": "STARTED"
-              },
-              {
-                "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.567945+00:00",
-                "evidence_ref": "effect:edc09a8a6073",
-                "from_state": "STARTED",
-                "idempotency_key": "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-                "reason": "provider: RECONCILED",
-                "seq": 2,
-                "task_id": "T6",
-                "to_state": "EFFECT_CONFIRMED"
-              },
-              {
-                "attempt_id": "",
-                "created_at": "2026-11-11T11:00:50.698955+00:00",
-                "evidence_ref": "provider:edc09a8a6073",
-                "from_state": "EFFECT_CONFIRMED",
-                "idempotency_key": "edc09a8a6073c72825b910d4b7fab58f27541cdd8c18f14da1269d8c7727dbfd",
-                "plan_digest": "e686e62899a4c39ddb52e908169f56b87ebbcd9426ef6d4c24d7bf45dfdbeb64",
-                "reason": "independent provider verification",
-                "seq": 3,
-                "task_id": "T6",
                 "to_state": "VERIFIED"
               }
             ]
@@ -1681,14 +1702,16 @@
     },
     "query_unavailable": {
       "passed": true,
-      "provider_effects": 1,
+      "provider_effects_total": 1,
+      "query_error": "ProviderUnavailable: query down",
       "state": "RECONCILIATION_REQUIRED",
       "submit_calls": 1,
       "transitions": [
         "SUBMITTED",
         "OUTCOME_UNKNOWN",
         "RECONCILIATION_REQUIRED"
-      ]
+      ],
+      "unresolved_reason": "the provider applied the effect but its outcome cannot be read; success and failure are both unproven"
     }
   },
   "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125"

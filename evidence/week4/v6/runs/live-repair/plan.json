@@ -1,11 +1,11 @@
 {
   "assumptions": [
-    "Employees and managers are authenticated principals whose identity and role are supplied by an existing trusted session layer; the service does not implement authentication.",
-    "Expenses are persisted in a local datastore (SQLite or in-memory repository behind an interface) with no production system access.",
-    "A manager is any principal holding the manager role; there is no multi-level approval hierarchy for this scope.",
-    "Each expense submission is idempotent per request key so retries do not create duplicate records.",
-    "Verification runs locally under pytest; execution evidence is recorded per ADF evidence rules.",
-    "The 2-day duration limit covers design, implementation and verification of the tasks below; no scope expansion beyond R1-R3."
+    "Employees and managers are identified by an authenticated identity supplied by an existing auth boundary; the service does not implement authentication itself.",
+    "A manager is authorized for an expense when their identity holds the manager role for the employee's reporting scope, and the authorization data is available at request time.",
+    "Expense records are persisted in a single store reachable by the service; no production data migration is in scope.",
+    "Submission and approval are synchronous HTTP-style operations that return a definitive success or refusal result.",
+    "The self-approval refusal must be enforced server-side regardless of client-supplied role claims.",
+    "Standard library plus the project's existing Python stack is sufficient; no new runtime dependency is required."
   ],
   "goal": "Build an expense approval service",
   "max_budget": 1000.0,
@@ -18,15 +18,14 @@
   "tasks": [
     {
       "acceptance_criteria_ids": [
-        "AC-1",
-        "AC-2"
+        "AC-1"
       ],
       "dependencies": [],
-      "description": "Create Pydantic v2 models for Expense and Approval (extra='forbid'), an ExpenseStatus StrEnum, and a repository interface with a local implementation. No I/O in adf.models. Cover model invariants with unit tests (invalid amount, missing submitter, invalid status transition).",
-      "estimated_hours": 2.0,
+      "description": "Define the expense domain model (identifier, employee identity, amount, currency, status, timestamps) with validation at the system boundary, and a narrow persistence port with an in-memory implementation for tests. No submission or approval behaviour yet.",
+      "estimated_hours": 3.0,
       "id": "T1",
-      "risk_score": 0.1,
-      "title": "Define domain models and repository boundary"
+      "risk_score": 0.2,
+      "title": "Expense record model and persistence boundary"
     },
     {
       "acceptance_criteria_ids": [
@@ -35,11 +34,11 @@
       "dependencies": [
         "T1"
       ],
-      "description": "Implement the submission use case: validate the request, require a submitter identity, create the expense record in SUBMITTED status and persist it. Return the created record id. Tests: AC-1 positive path plus invalid-input negative paths (missing fields, negative amount).",
-      "estimated_hours": 2.5,
+      "description": "Implement the submission use case: validate input, create the record with status SUBMITTED, attribute it to the authenticated employee, and persist it. Return the created record. Reject invalid input explicitly rather than returning sentinels.",
+      "estimated_hours": 3.0,
       "id": "T2",
-      "risk_score": 0.2,
-      "title": "Implement expense submission"
+      "risk_score": 0.3,
+      "title": "Submit expense (AC-1)"
     },
     {
       "acceptance_criteria_ids": [
@@ -49,26 +48,24 @@
         "T1",
         "T2"
       ],
-      "description": "Implement the approval use case: look up the expense, verify the approver holds the manager role and that the expense is in SUBMITTED status, then record an Approval with approver id and timestamp and transition status to APPROVED. Tests: AC-2 positive path plus non-manager and wrong-state negative paths.",
-      "estimated_hours": 3.0,
+      "description": "Implement the approval use case: resolve the approver's manager authorization for the expense scope, refuse unauthorized approvers, and on success record the approver, decision and timestamp and transition the expense to APPROVED. Persist the approval record atomically with the status change.",
+      "estimated_hours": 4.0,
       "id": "T3",
-      "risk_score": 0.3,
-      "title": "Implement manager approval"
+      "risk_score": 0.5,
+      "title": "Manager approval authorization and approval recording (AC-2)"
     },
     {
       "acceptance_criteria_ids": [
         "AC-SEC"
       ],
       "dependencies": [
-        "T1",
-        "T2",
         "T3"
       ],
-      "description": "Add the security rule that an approver must not approve an expense they submitted. Refusal must occur before any state change or approval record is written, must raise an explicit authorization exception, and must leave the expense in SUBMITTED status with no approval persisted. Tests: AC-SEC positive refusal, plus boundary cases (same employee id, manager who is also the submitter, approver differing only by case/whitespace normalization).",
-      "estimated_hours": 2.0,
+      "description": "Enforce that an employee cannot approve an expense they submitted. The check must be evaluated server-side from the persisted submitter identity, not from client-supplied fields, and must run before any approval is recorded. Refusal is explicit and auditable; it must not be bypassable by claiming a manager role on the same identity.",
+      "estimated_hours": 3.0,
       "id": "T4",
-      "risk_score": 0.5,
-      "title": "Enforce self-approval refusal"
+      "risk_score": 0.7,
+      "title": "Server-side self-approval refusal (AC-SEC)"
     },
     {
       "acceptance_criteria_ids": [
@@ -81,26 +78,11 @@
         "T3",
         "T4"
       ],
-      "description": "Build an end-to-end test module exercising submit-then-approve, refusal of self-approval, and confirmation that a refused self-approval writes nothing. Add regression tests mapping one-to-one to AC-1, AC-2 and AC-SEC, and verify no assertion is weakened to force a pass.",
-      "estimated_hours": 3.0,
-      "id": "T5",
-      "risk_score": 0.2,
-      "title": "End-to-end acceptance and security regression suite"
-    },
-    {
-      "acceptance_criteria_ids": [
-        "AC-1",
-        "AC-2",
-        "AC-SEC"
-      ],
-      "dependencies": [
-        "T5"
-      ],
-      "description": "Run targeted tests, then the complete pytest suite, then Ruff. Record exact commands, exit codes and skipped tests with justifications. Capture evidence records carrying evidence_id, task_id, criterion_id, evidence_type, command, exit_code, timestamp, artifact_ref, digest and verifier. Inspect the full diff for secrets and report residual risks.",
+      "description": "Add end-to-end tests covering the positive path for AC-1, AC-2 and the negative/security path for AC-SEC, including boundary cases (invalid input, unauthorized approver, self-approval attempt with an elevated claim). Run the full suite and record exact commands, exit codes and results as evidence for every criterion.",
       "estimated_hours": 2.0,
-      "id": "T6",
-      "risk_score": 0.1,
-      "title": "Run full verification and collect evidence"
+      "id": "T5",
+      "risk_score": 0.3,
+      "title": "Executable acceptance verification and evidence collection"
     }
   ]
 }

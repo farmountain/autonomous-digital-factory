@@ -4,7 +4,7 @@ Date: 2026-11-11
 Supersedes: `evidence/week4/v6/capstone-v1.json`
   sha256 `86b04c85c2c334f09787ae45dded19c4339bf0f0e1c08c52fdbf5dd0b52779c0`
 Artifact: `evidence/week4/v6/capstone.json`
-  sha256 `c67a0bc7dbbbf196e576b3f3b945fed30878ad2d1535867fdff3037671ce7ee8`
+  sha256 `84fc85cd…` (rewritten after the expired-key accounting correction)
 Runs: `evidence/week4/v6/runs/<case>/{plan,verification,trace}.json`
 
 ## Why the live runs were re-executed
@@ -15,24 +15,67 @@ no longer exist. Traceability cannot be reconstructed from aggregates, so the
 three live scenarios were re-run with durable capture. That is a harness defect,
 not a new experiment: same scenarios, same model, same graph.
 
-Additional live spend this round: $0.1528 across the three traced runs (plus
-$0.0372 lost to a harness crash before trace extraction was proven).
+Additional live spend this round: $0.2052 across the three traced runs in the
+final generation (plus earlier attempts lost to harness crashes and an
+intermediate regeneration: about $0.19). The live tier ran more than once while
+the harness was being corrected; both generations are in git, nothing was
+erased, and this document describes the final one:
+
+    earlier generation  repair e686e628…, crash 0dce49b0…  (commit fd97f28)
+    final generation    repair 1f9752df…, crash e8aefb72…  (this artifact)
 
 ## Scenario matrix
 
 | Scenario | Evidence | Verdict |
 |---|---|---|
 | live_valid | DONE, 5 tasks, 5 effects, verifier ok, $0.0372 | PASS |
-| live_repair | CYCLE + TIME_BUDGET then clean, DONE, 6 tasks, $0.0802 | PASS |
-| live_crash_resume | authorized with 0 effects, resumed to DONE, 4 tasks, $0.0354 | PASS |
+| live_repair | CYCLE + TIME_BUDGET then clean, DONE, 5 tasks, $0.0756 | PASS |
+| live_crash_resume | authorized with 0 effects, resumed to DONE, 5 tasks, $0.0924 | PASS |
 | approval_refusal | REFUSED, 0 effects | PASS |
 | approval_replay | source DONE/4 effects; replay REFUSED ("Approval belongs to a different run"), 0 effects | PASS |
 | expired_approval | REFUSED, 0 effects | PASS |
 | provider_response_lost | RECONCILED, 1 effect, 1 submit | PASS |
 | provider_outcome_unknown | phase OUTCOME_UNKNOWN, never DONE | PASS |
-| query_unavailable | RECONCILIATION_REQUIRED, 1 submit, no blind retry | PASS |
-| expired_key_after_applied_effect | RECONCILIATION_REQUIRED, 0 effects, 1 rejected submit | PASS |
+| query_unavailable | 1 effect applied, 1 submit, query error recorded, RECONCILIATION_REQUIRED | PASS |
+| expired_key_after_applied_effect | 1 original effect, 0 additional, 0 recovery submits, RECONCILIATION_REQUIRED | PASS |
 | mid_task_recovery_regression | `evidence/week4/v3/crash-matrix.json`, 8/8 | PASS |
+
+## Expired key: an effect is remembered, not erased
+
+An earlier version of this scenario fabricated a SUBMITTED ledger row and never
+had the provider apply anything, so it reported `0 effects`. That proved nothing
+about remembering an already-caused effect. The scenario now does the real thing:
+
+    apply        TIMEOUT_AFTER_COMMIT; query is down
+    provider     1 effect (the effect really happened)
+    ledger       SUBMITTED -> OUTCOME_UNKNOWN -> RECONCILIATION_REQUIRED, attempts=1
+    restart      key expired; recovery calls submit 0 times
+    provider     1 effect (still 1: nothing new created, nothing forgotten)
+    state        RECONCILIATION_REQUIRED
+    provider query for the key returns EXECUTED
+
+Counts are now separate fields, not one ambiguous number:
+
+    provider_effects_after_apply           1
+    provider_effects_total                 1
+    additional_effects_during_recovery     0
+    recovery_submit_calls                  0
+    provider_state_for_key                 EXECUTED
+
+`evaluate()` fails if the total drops to 0 ("original applied effect disappeared
+from accounting"), if any additional effect appears, if recovery submits, or if
+the state leaves reconciliation. Regression tests cover each of those four.
+
+## Query unavailable: success and failure are both unproven
+
+    provider     1 effect applied before the timeout
+    submit       1 call (no blind retry)
+    query        ProviderUnavailable: query down
+    state        RECONCILIATION_REQUIRED
+
+The control plane cannot claim DONE (no verified outcome) or FAILED (the effect
+may have happened). `evaluate()` fails this scenario if no applied effect is
+recorded, if it retried, or if the query failure is not evidenced.
 
 ## Traceability
 
@@ -49,6 +92,19 @@ $0.0372 lost to a harness crash before trace extraction was proven).
                          2 effect transition ids, provider_outcome=VERIFIED}
     verification      verification.json (path + file), ok=true
 
+All three runs are traced, not only live-valid:
+
+| Run | Trace sha256 | Tasks | Effects |
+|---|---|---|---|
+| live-valid | d458d189… | 5 | 5 |
+| live-repair | 27f012cf… | 5 | 5 |
+| live-crash-resume | 98d0d77c… | 5 | 5 |
+
+`test_every_live_trace_is_complete_and_secret_free` walks all three and asserts
+run_id, spec/plan digests, approval id and digest, binding equality, task ids,
+effect keys, transition ids, provider outcome, an existing verification file,
+and the absence of signature/token/secret markers.
+
 Every task shows PLANNED → STARTED → EFFECT_CONFIRMED → VERIFIED, and every
 effect shows SUBMITTED → PROVIDER_ACKNOWLEDGED → RECONCILED → VERIFIED. A
 reviewer can walk specification → plan → approval → task → effect → provider
@@ -62,7 +118,10 @@ evidence → verification without trusting a sentence in this document.
 - a refusal or expired approval produced an effect;
 - an approval replay produced an effect;
 - an unknown outcome reached DONE;
-- an expired key is recorded as FAILED or DONE;
+- an expired key is recorded as FAILED or DONE, leaves reconciliation, loses
+  the original effect, creates an additional effect, or resubmits;
+- a query-unavailable case records no applied effect, retries blindly, or omits
+  the query failure evidence;
 - a lost response duplicated or lost the effect;
 - a live run lacks plan digest, approval id/digest, or its approval binding
   does not match the run's run/plan/spec digests;

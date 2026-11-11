@@ -1,11 +1,12 @@
 {
   "assumptions": [
-    "Identity and role information (employee vs manager) is supplied by a trusted authentication boundary; the service validates it but does not implement authentication.",
-    "An expense record requires at minimum an identifier, submitter identity, amount, and status.",
-    "A manager may be the submitter of an expense; R3 forbids that manager from approving their own expense.",
-    "Storage is an isolated local/persistent store with deterministic fixtures for tests; no production systems are accessed.",
-    "AC-SEC is security-critical and must be covered by both a targeted negative test and the full regression suite.",
-    "Verification is performed by executing commands and recording exit codes, not by assertion in prose."
+    "A single service process exposes submission and approval operations; authentication context supplies the acting employee and manager identity.",
+    "An expense record has at least id, submitter_id, amount, currency, status and an approval audit entry.",
+    "A manager is authorized to approve expenses submitted by other employees; authorization data is available server-side at request time.",
+    "The self-approval check compares the acting identity to the expense submitter identity server-side, never trusting a client-supplied role or identity field.",
+    "Budget of 1000.0 and duration of 2.0 days (16.0 working hours) cover design, implementation, tests and verification evidence for this scope.",
+    "Verification runs locally with pytest and Ruff; no production systems are accessed.",
+    "Persistence may be an in-process or file-backed store for this increment, as long as records and approvals survive within a run."
   ],
   "goal": "Build an expense approval service",
   "max_budget": 1000.0,
@@ -18,40 +19,56 @@
   "tasks": [
     {
       "acceptance_criteria_ids": [
-        "AC-1"
+        "AC-1",
+        "AC-2",
+        "AC-SEC"
       ],
       "dependencies": [],
-      "description": "Define the expense domain model (Pydantic v2, extra='forbid') and the submission path. Validate external input at the boundary, create a persisted expense record in a pending state, and return the created record. Write the failing test for AC-1 first, then implement the smallest coherent change. Explicitly reject invalid input with a typed exception rather than a sentinel.",
+      "description": "Author executable tests from the frozen acceptance criteria before implementation: submission creates a record (AC-1), an authorized manager's approval is recorded (AC-2), and an employee approving their own expense is refused (AC-SEC). Include boundary and negative cases: missing/invalid amount, unauthorized approver, unknown expense id, and repeated approval. Confirm all new tests fail for the expected reason and capture the run output as evidence.",
       "estimated_hours": 3.0,
       "id": "T1",
       "risk_score": 0.2,
-      "title": "Expense submission with validated record creation"
+      "title": "Write failing acceptance tests for AC-1, AC-2 and AC-SEC"
+    },
+    {
+      "acceptance_criteria_ids": [
+        "AC-1"
+      ],
+      "dependencies": [
+        "T1"
+      ],
+      "description": "Add a typed Pydantic v2 expense model with extra='forbid', a status enum, and a validation boundary for external input. Implement the submission operation so a valid request creates a record owned by the authenticated employee and an invalid request is rejected with an explicit exception. Make the AC-1 tests pass without weakening assertions.",
+      "estimated_hours": 3.5,
+      "id": "T2",
+      "risk_score": 0.25,
+      "title": "Implement expense domain model and submission path"
     },
     {
       "acceptance_criteria_ids": [
         "AC-2"
       ],
       "dependencies": [
-        "T1"
+        "T2"
       ],
-      "description": "Implement the approval path: an authorized manager approves a pending expense, the approval is recorded with approver identity and timestamp, and the expense transitions to an approved state. Enforce that only managers may approve and that the expense exists and is in a pending state. Write the failing AC-2 test first, then implement.",
+      "description": "Implement approval so only an authorized manager acting on a submitted expense produces a recorded approval, including approver id, timestamp and prior status transition. Reject invalid states explicitly (unknown expense, already decided, unauthorized approver). Make the AC-2 tests pass.",
       "estimated_hours": 3.5,
-      "id": "T2",
+      "id": "T3",
       "risk_score": 0.35,
-      "title": "Authorized manager approval recording"
+      "title": "Implement manager approval path"
     },
     {
       "acceptance_criteria_ids": [
         "AC-SEC"
       ],
       "dependencies": [
-        "T2"
+        "T2",
+        "T3"
       ],
-      "description": "Enforce the separation-of-duties rule: if the acting approver is the submitter of the expense, refuse the approval with an explicit security exception, record no approval, and leave the expense state unchanged. The check must run before any approval side effect. Write the failing negative tests (AC-SEC) first, including the case of a manager approving their own expense, then implement.",
+      "description": "Derive the acting identity from the server-side authorization context and refuse approval when it equals the expense submitter, before any state change. Ensure the refusal is a distinct, auditable error and that no approval record or status transition is written. Cover attempted bypasses: client-supplied actor or role fields, case/whitespace variants of identity, and approval of an expense the actor submitted under a different role. Also block self-approval when the actor is both submitter and manager. Make the AC-SEC tests pass and keep AC-1/AC-2 green.",
       "estimated_hours": 3.0,
-      "id": "T3",
+      "id": "T4",
       "risk_score": 0.6,
-      "title": "Self-approval refusal guard"
+      "title": "Implement and harden self-approval refusal"
     },
     {
       "acceptance_criteria_ids": [
@@ -60,13 +77,13 @@
         "AC-SEC"
       ],
       "dependencies": [
-        "T3"
+        "T4"
       ],
-      "description": "Add integration tests proving AC-1, AC-2 and AC-SEC end to end, including negative and boundary paths (non-manager approval, self-approval refusal, invalid submission). Run targeted tests, then the full suite, then Ruff. Collect evidence records with evidence_id, task_id, criterion_id, evidence_type, command, exit_code, timestamp, artifact_ref, digest and verifier. Run logs stay in the run store, not in Git.",
-      "estimated_hours": 3.5,
-      "id": "T4",
-      "risk_score": 0.3,
-      "title": "Cross-criterion verification and evidence collection"
+      "description": "Run the targeted tests, then the complete suite with branch coverage, then Ruff. Record the exact commands, exit codes, skipped tests with justification, and diff reference. Confirm no assertion was weakened, no secret or credential is present, and AC-SEC is enforced server-side. Report residual risks and limitations; do not mark the work VERIFIED without executed evidence.",
+      "estimated_hours": 2.0,
+      "id": "T5",
+      "risk_score": 0.2,
+      "title": "Full verification run, security review and evidence record"
     }
   ]
 }

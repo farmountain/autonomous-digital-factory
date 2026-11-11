@@ -408,25 +408,40 @@ def scenario_query_unavailable() -> dict:
     ledger = EffectLedger(directory / "ledger.db")
 
     class QueryDown(FaultyProvider):
+        error = ""
+
         def query(self, key):
             from adf.control.provider import ProviderUnavailable
 
+            type(self).error = "ProviderUnavailable: query down"
             raise ProviderUnavailable("query down")
 
     down = QueryDown(inner, FaultMode.TIMEOUT_AFTER_COMMIT)
     result = effect_case("query-unavailable", down, ledger)
+    provider_state = down.error or "not queried"
 
     return {
         "passed": result["state"] is EffectState.RECONCILIATION_REQUIRED
-        and down.submit_calls == 1,
+        and down.submit_calls == 1
+        and inner.effect_count() == 1,
         "state": result["state"].value,
-        "provider_effects": inner.effect_count(),
+        "provider_effects_total": inner.effect_count(),
         "submit_calls": down.submit_calls,
+        "query_error": provider_state,
+        "unresolved_reason": (
+            "the provider applied the effect but its outcome cannot be read; "
+            "success and failure are both unproven"
+        ),
         "transitions": [row["to_state"] for row in result["transitions"]],
     }
 
 
 def scenario_expired_key_after_applied() -> dict:
+    """The provider applies the effect; the response is lost; the key expires.
+
+    The point is accounting: after restart the original effect must still be
+    visible to the provider and to the ledger, and recovery must not resubmit.
+    """
     directory = Path(tempfile.mkdtemp(prefix="v6x-expiry-"))
     inner = SqliteProviderAdapter(directory / "provider.db")
     ledger = EffectLedger(directory / "ledger.db")
@@ -434,31 +449,51 @@ def scenario_expired_key_after_applied() -> dict:
     run_id = "RUN-V6-EXPIRY"
     key = idempotency_key(run_id, "T1", plan_digest)
 
-    ledger.save_effect(
-        {
-            "key": key,
-            "run_id": run_id,
-            "task_id": "T1",
-            "plan_digest": plan_digest,
-            "state": "SUBMITTED",
-            "fingerprint": "fp",
-            "provider_ref": None,
-            "attempts": 1,
-            "detail": "response lost",
-        }
-    )
+    class AppliedButUnqueryable(FaultyProvider):
+        def query(self, lookup_key):
+            from adf.control.provider import ProviderUnavailable
+
+            raise ProviderUnavailable("query down")
+
+    first = EffectExecutor(
+        AppliedButUnqueryable(inner, FaultMode.TIMEOUT_AFTER_COMMIT), ledger
+    ).execute(run_id, "T1", plan_digest, {"title": "Task T1", "hours": 2.0})
+    effects_after_apply = inner.effect_count()
+    ledger_before_restart = ledger.get_effect(key)
+
     expired = FaultyProvider(inner, FaultMode.KEY_EXPIRED)
-    record = EffectExecutor(expired, ledger).execute(
+    second = EffectExecutor(expired, ledger).execute(
         run_id, "T1", plan_digest, {"title": "Task T1", "hours": 2.0}
     )
+    effects_after_restart = inner.effect_count()
+
+    try:
+        provider_state = inner.query(key).state.value
+    except Exception as error:  # noqa: BLE001 - recorded as evidence
+        provider_state = f"ERROR: {type(error).__name__}: {error}"
 
     return {
-        "passed": record.state is EffectState.RECONCILIATION_REQUIRED
-        and expired.submit_calls <= 1
-        and inner.effect_count() == 0,
-        "state": record.state.value,
-        "submit_calls": expired.submit_calls,
-        "provider_effects": inner.effect_count(),
+        "passed": (
+            first.state is EffectState.RECONCILIATION_REQUIRED
+            and second.state is EffectState.RECONCILIATION_REQUIRED
+            and effects_after_apply == 1
+            and effects_after_restart == 1
+            and expired.submit_calls == 0
+            and ledger_before_restart is not None
+            and ledger_before_restart["state"]
+            == EffectState.RECONCILIATION_REQUIRED.value
+        ),
+        "original_effect_key": key,
+        "first_state": first.state.value,
+        "state": second.state.value,
+        "provider_effects_after_apply": effects_after_apply,
+        "provider_effects_total": effects_after_restart,
+        "additional_effects_during_recovery": (
+            effects_after_restart - effects_after_apply
+        ),
+        "recovery_submit_calls": expired.submit_calls,
+        "ledger_effect_before_restart": ledger_before_restart,
+        "provider_state_for_key": provider_state,
         "transitions": [row["to_state"] for row in ledger.effect_transitions(key)],
     }
 
@@ -508,6 +543,22 @@ def evaluate(payload: dict) -> list[str]:
     expiry = scenarios.get("expired_key_after_applied_effect", {})
     if expiry.get("state") in {EffectState.FAILED.value, Phase.DONE.value}:
         problems.append("expired key reported as a clean failure or success")
+    if expiry.get("state") != EffectState.RECONCILIATION_REQUIRED.value:
+        problems.append("expired key did not stay in reconciliation")
+    if expiry.get("provider_effects_total") != 1:
+        problems.append("original applied effect disappeared from accounting")
+    if expiry.get("additional_effects_during_recovery"):
+        problems.append("recovery created an additional effect")
+    if expiry.get("recovery_submit_calls"):
+        problems.append("recovery resubmitted the effect")
+
+    query_down = scenarios.get("query_unavailable", {})
+    if query_down.get("provider_effects_total", 0) < 1:
+        problems.append("query-unavailable case recorded no applied effect")
+    if query_down.get("submit_calls", 0) > 1:
+        problems.append("query-unavailable case retried blindly")
+    if not query_down.get("query_error"):
+        problems.append("query-unavailable case has no query failure evidence")
 
     if scenarios.get("provider_response_lost", {}).get("provider_effects") != 1:
         problems.append("lost response duplicated or lost the effect")
