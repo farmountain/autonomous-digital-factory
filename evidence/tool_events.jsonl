@@ -1,1 +1,3 @@
 {"timestamp": "2026-11-11T01:15:48.240563+00:00", "tool": "Write", "file": "/home/user/autonomous-digital-factory/evidence/hook_probe.txt", "session": "17aa1503-79aa-4e55-8076-b5c483977ea3"}
+{"timestamp": "2026-11-11T02:34:08.076325+00:00", "tool": "Write", "file": "/tmp/x", "command": null, "session": "manual", "policy_version": "2.0.0", "policy_digest": "f8f8b9d97f9e63cc04a0aa66d0329f76df6c824dc6380de2134a6edcf164265c"}
+{"timestamp": "2026-11-11T02:34:55.996746+00:00", "tool": "Write", "file": "/home/user/autonomous-digital-factory/evidence/hook_probe2.txt", "command": null, "session": "fe6c37e3-9a03-4d6c-b275-1255b3466c5d", "policy_version": "2.0.0", "policy_digest": "f8f8b9d97f9e63cc04a0aa66d0329f76df6c824dc6380de2134a6edcf164265c"}

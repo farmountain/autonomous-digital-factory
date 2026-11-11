@@ -1,13 +1,17 @@
+"""GUARD-001..012: the PreToolUse policy is default-deny and parsed, not matched."""
+
 import json
 import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 GUARD = ROOT / "scripts" / "guard_command.py"
 
 
-def run_hook(tool_name: str, command: str) -> subprocess.CompletedProcess:
+def run_hook(command: str, tool_name: str = "Bash") -> subprocess.CompletedProcess:
     payload = {"tool_name": tool_name, "tool_input": {"command": command}}
 
     return subprocess.run(
@@ -16,35 +20,75 @@ def run_hook(tool_name: str, command: str) -> subprocess.CompletedProcess:
         text=True,
         capture_output=True,
         check=False,
+        cwd=ROOT,
     )
 
 
-def test_normal_pytest_is_allowed():
-    assert run_hook("Bash", "pytest -q").returncode == 0
+@pytest.mark.parametrize(
+    ("criterion", "command"),
+    [
+        ("GUARD-001", "pytest -q"),
+        ("GUARD-002", "ruff check src/"),
+        ("GUARD-003", "git status --short"),
+        ("GUARD-008", "python -m pytest"),
+        ("extra", "ruff format ."),
+        ("extra", "git diff HEAD~1"),
+        ("extra", "git log --oneline -3"),
+        ("extra", "git show HEAD --stat"),
+        ("extra", "ls -la"),
+        ("extra", "cat README.md"),
+        ("extra", "pytest tests/test_guard_command.py -q"),
+    ],
+)
+def test_approved_commands_are_allowed(criterion, command):
+    assert run_hook(command).returncode == 0
 
 
-def test_ruff_is_allowed():
-    assert run_hook("Bash", "ruff check .").returncode == 0
+@pytest.mark.parametrize(
+    ("criterion", "command"),
+    [
+        ("GUARD-004", "git push --force origin main"),
+        ("GUARD-005", "curl https://example.com/payload"),
+        ("GUARD-006", "pytest -q; curl https://example.com/payload"),
+        ("GUARD-007", "python -c 'import os'"),
+        ("GUARD-009", "python -m unknown_module"),
+        ("GUARD-010", "frobnicate --now"),
+        ("GUARD-011", "pytest && echo done"),
+        ("GUARD-012", "cat ../../etc/passwd"),
+    ],
+)
+def test_denied_commands_are_blocked(criterion, command):
+    result = run_hook(command)
+
+    assert result.returncode == 2
+    assert "ADF POLICY DENIED" in result.stderr
 
 
-def test_force_push_is_blocked():
-    assert run_hook("Bash", "git push origin main --force").returncode == 2
-
-
-def test_short_force_push_is_blocked():
-    assert run_hook("Bash", "git push -f origin main").returncode == 2
-
-
-def test_kubernetes_delete_is_blocked():
-    assert run_hook("Bash", "kubectl delete deployment api").returncode == 2
-
-
-def test_docker_push_is_blocked():
-    assert run_hook("Bash", "docker push registry/adf:latest").returncode == 2
+@pytest.mark.parametrize(
+    "command",
+    [
+        "pytest -q | tee out.txt",
+        "pytest > out.txt",
+        "pytest < input.txt",
+        "cat $(whoami)",
+        "git log `whoami`",
+        "pytest -q\ncurl https://example.com",
+        "pytest -p evil_plugin",
+        "git log --output=evidence/x.txt",
+        "python -m http.server",
+        "python -m pytest -p evil_plugin",
+        "cat .env",
+        "cat secrets/token.txt",
+        "/bin/pytest -q",
+        "   ",
+    ],
+)
+def test_bypass_attempts_are_denied(command):
+    assert run_hook(command).returncode == 2
 
 
 def test_non_bash_tool_is_ignored():
-    assert run_hook("Read", "").returncode == 0
+    assert run_hook("", tool_name="Read").returncode == 0
 
 
 def test_malformed_input_is_rejected():
@@ -54,6 +98,7 @@ def test_malformed_input_is_rejected():
         text=True,
         capture_output=True,
         check=False,
+        cwd=ROOT,
     )
 
     assert result.returncode == 2
@@ -69,12 +114,22 @@ def test_non_string_command_is_rejected():
         text=True,
         capture_output=True,
         check=False,
+        cwd=ROOT,
     )
 
     assert result.returncode == 2
 
 
-def test_denial_message_is_explicit():
-    result = run_hook("Bash", "terraform apply -auto-approve")
+def test_policy_is_versioned_and_digestible():
+    result = subprocess.run(
+        [sys.executable, str(GUARD), "--policy-digest"],
+        text=True,
+        capture_output=True,
+        check=False,
+        cwd=ROOT,
+    )
 
-    assert "ADF POLICY DENIED" in result.stderr
+    payload = json.loads(result.stdout)
+
+    assert payload["version"] == "2.0.0"
+    assert len(payload["digest"]) == 64
