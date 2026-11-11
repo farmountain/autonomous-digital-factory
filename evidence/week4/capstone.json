@@ -1,0 +1,147 @@
+{
+  "run": "WEEK4-CAPSTONE",
+  "spec_digest": "628a48d2b63ff3b3e6b37c86c7cb3d71095d6a322d70ce91c2363133bb45a125",
+  "accepted_plan_digest": "1b182e8a9279f49f1ecf7b17518dbb40c8207d6830b613b3159d71aafe1b8f0c",
+  "refused_phase": "REFUSED",
+  "resumed_phase": "DONE",
+  "tasks": [
+    "T1",
+    "T2",
+    "T3",
+    "T4"
+  ],
+  "effects": [
+    {
+      "task_id": "T1",
+      "key": "a9dd85ab77f3df04ba15b9702bfc9e0cb001b9ffd6a0cf7af66b9f29fa1f0863"
+    },
+    {
+      "task_id": "T2",
+      "key": "3e944d77e2776e5d39f06edf08059ed15b5bf2766b5a12fad8a36f612bc0b16a"
+    },
+    {
+      "task_id": "T3",
+      "key": "271f58579d6743799785ae78ad924659e3caedada4041153874170704dc6331d"
+    },
+    {
+      "task_id": "T4",
+      "key": "17ff84cb7f507be125b855f342b99df2756256e2ae62dcf53addd8e670ed22f3"
+    }
+  ],
+  "transitions": [
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 1,
+      "node": "plan",
+      "phase": "VERIFYING",
+      "detail": "attempt 1",
+      "timestamp": "2026-11-11T07:01:33.482291+00:00"
+    },
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 2,
+      "node": "verify",
+      "phase": "PLANNING",
+      "detail": "3 issue(s)",
+      "timestamp": "2026-11-11T07:01:33.483331+00:00"
+    },
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 3,
+      "node": "plan",
+      "phase": "VERIFYING",
+      "detail": "attempt 2",
+      "timestamp": "2026-11-11T07:01:33.484743+00:00"
+    },
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 4,
+      "node": "verify",
+      "phase": "VERIFIED",
+      "detail": "clean",
+      "timestamp": "2026-11-11T07:01:33.485721+00:00"
+    },
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 5,
+      "node": "authorize",
+      "phase": "AUTHORIZED",
+      "detail": "Approved by ops-lead.",
+      "timestamp": "2026-11-11T07:01:33.486659+00:00"
+    },
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 6,
+      "node": "execute",
+      "phase": "EXECUTING",
+      "detail": "4 task(s)",
+      "timestamp": "2026-11-11T07:01:33.551154+00:00"
+    },
+    {
+      "run_id": "RUN-CAP-2",
+      "seq": 7,
+      "node": "final_verify",
+      "phase": "DONE",
+      "detail": "4/4 tasks reported",
+      "timestamp": "2026-11-11T07:01:33.552294+00:00"
+    }
+  ],
+  "checks": [
+    {
+      "check": "repair_then_refusal",
+      "passed": true,
+      "detail": "REFUSED"
+    },
+    {
+      "check": "two_attempts_recorded",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_effects_without_approval",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "check": "authorization_reason_is_explicit",
+      "passed": true,
+      "detail": "ACCEPTED does not authorize execution: no human approval."
+    },
+    {
+      "check": "paused_at_authorized",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "no_effects_before_resume",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "resumed_to_done",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "every_task_executed",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "effects_recorded_once",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "replay_duplicates_nothing",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "check": "replay_reports_existing_effects",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "passed": true
+}
