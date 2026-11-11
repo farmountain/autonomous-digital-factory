@@ -18,6 +18,7 @@ import yaml
 from adf.planning.assumptions import Assumption, AssumptionStatus, verification_priority
 from adf.planning.goal import Goal
 from adf.planning.graph import validate_dag
+from adf.planning.inversion import FailureModeCheck, validate_failure_modes
 from adf.planning.models import TaskPlan, can_allocate
 from adf.planning.objectives import (
     PlanMetrics,
@@ -237,6 +238,22 @@ def build_artifact() -> dict:
     analysis = analyze_schedule(graph, durations)
     resources = resource_report(execution_layers(graph), CAPACITY)
 
+    failure_modes = tuple(
+        FailureModeCheck(**item) for item in load("failure_modes.yaml")["checks"]
+    )
+    security_requirements = {
+        requirement.id
+        for requirement in requirements
+        if any(
+            criterion.security_critical for criterion in requirement.acceptance_criteria
+        )
+    }
+    validate_failure_modes(
+        failure_modes,
+        {requirement.id for requirement in requirements},
+        security_requirements,
+    )
+
     artifact = {
         "goal": goal.model_dump(),
         "requirements": [requirement.model_dump() for requirement in requirements],
@@ -261,6 +278,14 @@ def build_artifact() -> dict:
         "slack": dict(sorted(analysis.slack.items())),
         "resources": resources,
         "risks": list(risk_register()),
+        "failure_modes": [check.model_dump(mode="json") for check in failure_modes],
+        "inversion": {
+            "checks": len(failure_modes),
+            "requirements_covered": len(
+                {check.requirement_id for check in failure_modes}
+            ),
+            "security_requirements": sorted(security_requirements),
+        },
         "assumptions": [
             assumption.model_dump(mode="json") for assumption in assumption_register()
         ],
@@ -330,7 +355,9 @@ def main() -> None:
         len(artifact["risks"]),
         "risks,",
         len(artifact["assumptions"]),
-        "assumptions",
+        "assumptions,",
+        artifact["inversion"]["checks"],
+        "failure checks",
     )
     print(
         "9. objectives:         utility=",

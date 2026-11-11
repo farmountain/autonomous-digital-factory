@@ -8,6 +8,9 @@ Artifact: `examples/expense_management/execution_plan.json`,
 
 ## Audit finding
 
+Update: inversion was closed in the following commit (see 46-week2-inversion.md),
+so Week 2 now stands at 13 PASS / 0 PARTIAL.
+
 Week 2 was not unimplemented. The modules existed, were exercised, and sat at
 100% statement and branch coverage. What was missing was end-to-end evidence:
 the capstone printed five of the ten required outputs, and three capabilities
@@ -23,7 +26,7 @@ the capstone printed five of the ten required outputs, and three capabilities
 | Resource constraints | `planning/models.py`, capstone `resource_report` | `test_planning_models.py`, overflow test | PARTIAL (no plan-level check) | PASS |
 | Multi-objective optimisation | `planning/objectives.py` | `test_planning_objectives.py`, capstone objectives test | PASS (not exercised) | PASS |
 | Bayesian reasoning | `planning/assumptions.py` | `test_planning_goal.py` | MISSING (priority heuristic only) | PASS |
-| Paul-Elder / inversion | `risk_register.yaml` + verification priority | `test_expense_capstone.py` | PARTIAL | PARTIAL |
+| Paul-Elder / inversion | `planning/inversion.py` + `failure_modes.yaml` | `test_planning_inversion.py`, `test_expense_capstone.py` | PARTIAL | PASS |
 | LLM plan schema | `planning/plan.py`, `planning/prompts.py` | `test_planning_prompts.py`, `test_plan_validator.py` | PASS | PASS |
 | Plan validator | `planning/validator.py` | `test_plan_validator.py`, negative checks | PASS | PASS |
 | ReAct planning loop | `planning/loop.py` | `test_plan_loop.py` | PASS | PASS |
@@ -61,20 +64,16 @@ security coverage removed:   PlanValidationError: Plan does not cover security-c
 
 ## What is still not proven
 
-1. **Inversion / Paul-Elder is PARTIAL.** Risks carry probability, impact,
-   mitigation and a verification priority, but there is no per-requirement
-   inversion checklist ("how could this fail?") and no pre-mortem step that a
-   validator enforces.
-2. **No live LLM generation.** `prompts.py` holds the planner prompt as data and
+1. **No live LLM generation.** `prompts.py` holds the planner prompt as data and
    `loop.py` is tested with injected generators; no session actually asked a
    model to produce a plan and then validated it. That belongs with the Week 3
    harness, not here.
-3. **No tool-using ReAct loop.** The loop is generate -> validate -> revise with
+2. **No tool-using ReAct loop.** The loop is generate -> validate -> revise with
    a bounded budget; it does not take actions between iterations.
-4. **Effort estimates are fixture data.** The 44-hour path is correct for the
+3. **Effort estimates are fixture data.** The 44-hour path is correct for the
    supplied estimates; nothing here proves those estimates.
 
 ## Gate
 
-299 tests, 100% statement (600) and branch (146) coverage of `src/adf`, Ruff
+308 tests, 100% statement (636) and branch (162) coverage of `src/adf`, Ruff
 clean, container suite green.

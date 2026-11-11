@@ -1,0 +1,92 @@
+# Inversion checklist: how each expense-management requirement could fail.
+# Derived from requirements.yaml and acceptance_criteria.yaml.
+checks:
+  - id: FM-001
+    requirement_id: REQ-001
+    failure_scenario: A submitted expense is accepted but its receipt is silently dropped
+    consequence: Finance cannot verify the expense and the reimbursement is unsubstantiated
+    detection_method: Compare stored receipt references against submitted payloads
+    prevention_or_mitigation: Reject the submission when the receipt reference is missing
+    verification_criterion: AC-001 API test fails when a receipt reference is absent
+    severity: MEDIUM
+
+  - id: FM-002
+    requirement_id: REQ-001
+    failure_scenario: A retried submission creates a duplicate expense record
+    consequence: An employee is reimbursed twice for one expense
+    detection_method: Idempotency-key replay against the expense table
+    prevention_or_mitigation: Enforce the idempotency key at the database boundary
+    verification_criterion: AC-010 replay test returns the original record only
+    severity: HIGH
+
+  - id: FM-003
+    requirement_id: REQ-002
+    failure_scenario: An unauthenticated request reaches the expense API
+    consequence: Expense data is exposed without identity
+    detection_method: Unauthenticated request suite in CI
+    prevention_or_mitigation: Deny-by-default middleware on every route
+    verification_criterion: AC-002 returns HTTP 401 for every endpoint
+    severity: CRITICAL
+
+  - id: FM-004
+    requirement_id: REQ-003
+    failure_scenario: An employee approves their own expense
+    consequence: Self-dealing goes undetected and the approval is fraudulent
+    detection_method: Segregation-of-duties test with the same principal on both sides
+    prevention_or_mitigation: Reject any approval where approver equals submitter
+    verification_criterion: AC-003 authorization test refuses the request
+    severity: CRITICAL
+
+  - id: FM-005
+    requirement_id: REQ-004
+    failure_scenario: An employee retrieves another employee's expense by changing an id
+    consequence: Cross-tenant data disclosure
+    detection_method: Cross-tenant authorization test with two principals
+    prevention_or_mitigation: Scope every query by the authenticated principal
+    verification_criterion: AC-004 authorization test refuses the request
+    severity: CRITICAL
+
+  - id: FM-006
+    requirement_id: REQ-005
+    failure_scenario: An approval is edited without leaving an audit record
+    consequence: The audit trail cannot reconstruct who approved what
+    detection_method: Attempt an update and assert an append-only event exists
+    prevention_or_mitigation: Append-only audit store with denied updates for normal users
+    verification_criterion: AC-005 audit integrity test rejects the write
+    severity: CRITICAL
+
+  - id: FM-007
+    requirement_id: REQ-006
+    failure_scenario: An approval bypasses the workflow state machine
+    consequence: An expense is paid without the required approvals
+    detection_method: Forced transition from the wrong state is attempted
+    prevention_or_mitigation: Only the state machine may move an expense
+    verification_criterion: AC-006 role test observes an invalid transition error
+    severity: HIGH
+
+  - id: FM-008
+    requirement_id: REQ-007
+    failure_scenario: Finance verifies an expense that was never approved
+    consequence: Unapproved spend is released
+    detection_method: Verification attempted against an unapproved record
+    prevention_or_mitigation: Require APPROVED state before verification
+    verification_criterion: AC-007 role test refuses the request
+    severity: HIGH
+
+  - id: FM-009
+    requirement_id: REQ-008
+    failure_scenario: An invalid or oversized receipt is accepted
+    consequence: Storage exhaustion or malicious content in the pipeline
+    detection_method: Malformed-file and size-limit upload suite
+    prevention_or_mitigation: Validate type and size before persisting
+    verification_criterion: AC-008 upload validation test rejects the file
+    severity: MEDIUM
+
+  - id: FM-010
+    requirement_id: REQ-009
+    failure_scenario: A management report silently omits approved expenses
+    consequence: Reported spend understates reality
+    detection_method: Reconcile report totals against source records
+    prevention_or_mitigation: Report from the same source of truth, never a cache
+    verification_criterion: AC-009 reconciliation count matches the source
+    severity: HIGH

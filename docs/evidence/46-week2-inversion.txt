@@ -1,0 +1,48 @@
+=== Week 2 inversion checklist — live verification
+2026-11-11T11:51:31+08:00
+4f65386 feat(planning): close the Week 2 audit gaps and emit the execution plan
+
+--- capstone ---
+1. goal:               Build an enterprise Expense Management System | 4 success measures
+2. requirements:       9 | criteria: 10
+3. tasks:              12 nodes, 26 edges
+4. dag:                acyclic= True unknown= []
+5. topological order:  ['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T11', 'T10', 'T12']
+6. critical path:      ['T1', 'T4', 'T5', 'T6', 'T9', 'T10', 'T12'] -> 44 h
+7. resources:          feasible= True violations= 0
+8. risks/assumptions:  3 risks, 2 assumptions, 10 failure checks
+9. objectives:         utility= 0.572 hard_constraints= True
+10. plan digest:       9054b405d10f3130a4448ed494a490f895073647f2dfd720b3f3cbd2fd27c252
+written: /home/user/autonomous-digital-factory/examples/expense_management/execution_plan.json
+exit=0
+
+--- checklist summary ---
+checks: 10 | requirements covered: 9 | security: ['REQ-003', 'REQ-004', 'REQ-005']
+  FM-001  REQ-001  MEDIUM    Compare stored receipt references against submitted payloa
+  FM-002  REQ-001  HIGH      Idempotency-key replay against the expense table
+  FM-003  REQ-002  CRITICAL  Unauthenticated request suite in CI
+  FM-004  REQ-003  CRITICAL  Segregation-of-duties test with the same principal on both
+  FM-005  REQ-004  CRITICAL  Cross-tenant authorization test with two principals
+  FM-006  REQ-005  CRITICAL  Attempt an update and assert an append-only event exists
+  FM-007  REQ-006  HIGH      Forced transition from the wrong state is attempted
+  FM-008  REQ-007  HIGH      Verification attempted against an unapproved record
+  FM-009  REQ-008  MEDIUM    Malformed-file and size-limit upload suite
+  FM-010  REQ-009  HIGH      Reconcile report totals against source records
+
+--- negative cases ---
+collecting ... collected 8 items
+
+tests/test_planning_inversion.py::test_all_requirements_are_covered PASSED [ 12%]
+tests/test_planning_inversion.py::test_omitted_requirement_is_rejected PASSED [ 25%]
+tests/test_planning_inversion.py::test_unknown_requirement_is_rejected PASSED [ 37%]
+tests/test_planning_inversion.py::test_missing_detection_method_is_rejected PASSED [ 50%]
+tests/test_planning_inversion.py::test_high_severity_without_mitigation_is_rejected PASSED [ 62%]
+tests/test_planning_inversion.py::test_security_scenario_removal_is_rejected PASSED [ 75%]
+tests/test_planning_inversion.py::test_duplicate_check_id_is_rejected PASSED [ 87%]
+tests/test_planning_inversion.py::test_valid_checklist_serializes_round_trip PASSED [100%]
+
+============================== 8 passed in 0.14s ===============================
+
+--- gate ---
+308 passed in 3.73s
+TOTAL                                636      0    162      0   100%

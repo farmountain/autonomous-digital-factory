@@ -254,3 +254,18 @@ def test_dangling_requirement_criterion_is_rejected():
 
     with pytest.raises(ValueError, match="unknown criteria"):
         run_capstone.build_requirements(without_001)
+
+
+def test_capstone_covers_every_requirement_with_a_failure_mode(artifact):
+    requirement_ids = {requirement["id"] for requirement in artifact["requirements"]}
+    covered = {check["requirement_id"] for check in artifact["failure_modes"]}
+
+    assert covered == requirement_ids
+    assert set(artifact["inversion"]["security_requirements"]) <= covered
+
+    for check in artifact["failure_modes"]:
+        assert check["detection_method"].strip()
+        assert check["verification_criterion"].strip()
+
+        if check["severity"] in {"HIGH", "CRITICAL"}:
+            assert check["prevention_or_mitigation"].strip()
