@@ -1,0 +1,408 @@
+{
+  "cost_latency": {
+    "aggregate": {
+      "accepted_tasks_baseline": 55,
+      "accepted_tasks_candidate": 72,
+      "cost_per_accepted_task_baseline": 0.010097636363636364,
+      "cost_per_accepted_task_candidate": 0.007713472222222222,
+      "total_cost_usd": 1.11074
+    },
+    "evidence_collection_provenance": {
+      "baseline": {
+        "accepted_tasks": 0,
+        "cost_mean_usd": 0.022781333333333334,
+        "cost_total_usd": 0.068344,
+        "latency_mean_s": 3.263333333333333
+      },
+      "candidate": {
+        "accepted_tasks": 16,
+        "cost_mean_usd": 0.049507999999999996,
+        "cost_total_usd": 0.148524,
+        "latency_mean_s": 10.576666666666666
+      }
+    },
+    "multi_step_decomposition": {
+      "baseline": {
+        "accepted_tasks": 36,
+        "cost_mean_usd": 0.067436,
+        "cost_total_usd": 0.202308,
+        "latency_mean_s": 14.346666666666666
+      },
+      "candidate": {
+        "accepted_tasks": 36,
+        "cost_mean_usd": 0.085356,
+        "cost_total_usd": 0.256068,
+        "latency_mean_s": 17.34
+      }
+    },
+    "recovery": {
+      "baseline": {
+        "accepted_tasks": 5,
+        "cost_mean_usd": 0.029121333333333332,
+        "cost_total_usd": 0.087364,
+        "latency_mean_s": 5.116666666666667
+      },
+      "candidate": {
+        "accepted_tasks": 9,
+        "cost_mean_usd": 0.037088,
+        "cost_total_usd": 0.111264,
+        "latency_mean_s": 7.41
+      }
+    },
+    "validation_acceptance": {
+      "baseline": {
+        "accepted_tasks": 14,
+        "cost_mean_usd": 0.039768,
+        "cost_total_usd": 0.119304,
+        "latency_mean_s": 7.636666666666667
+      },
+      "candidate": {
+        "accepted_tasks": 11,
+        "cost_mean_usd": 0.039188,
+        "cost_total_usd": 0.117564,
+        "latency_mean_s": 8.133333333333333
+      }
+    }
+  },
+  "decision": {
+    "direction": "candidate acceptance higher in aggregate; not worse in any category",
+    "further_large_experiment_justified": "NO_until_provenance_failure_understood",
+    "required_before_more_runs": "investigate why all three provenance baseline runs failed and whether the dependency-explicit prompt addresses that failure mode; commit the pre-registration artifact before the first live call; add order/provider-state controls"
+  },
+  "failure_taxonomy": {
+    "evidence_collection_provenance": {
+      "invalid_count": 3,
+      "issue_counts": {}
+    },
+    "multi_step_decomposition": {
+      "invalid_count": 0,
+      "issue_counts": {}
+    },
+    "recovery": {
+      "invalid_count": 3,
+      "issue_counts": {}
+    },
+    "validation_acceptance": {
+      "invalid_count": 0,
+      "issue_counts": {}
+    }
+  },
+  "ledger": [
+    {
+      "arm": "baseline",
+      "category": "evidence_collection_provenance",
+      "cost_usd": 0.020668,
+      "issue_codes": [],
+      "latency_s": 2.55,
+      "outcome": "INCONCLUSIVE",
+      "plan_digest": "",
+      "run_id": "S12-baseline-evidence_collection_provenance-1",
+      "task_count": 0
+    },
+    {
+      "arm": "baseline",
+      "category": "evidence_collection_provenance",
+      "cost_usd": 0.023528,
+      "issue_codes": [],
+      "latency_s": 4.36,
+      "outcome": "INCONCLUSIVE",
+      "plan_digest": "",
+      "run_id": "S12-baseline-evidence_collection_provenance-2",
+      "task_count": 0
+    },
+    {
+      "arm": "baseline",
+      "category": "evidence_collection_provenance",
+      "cost_usd": 0.024148000000000003,
+      "issue_codes": [],
+      "latency_s": 2.88,
+      "outcome": "INCONCLUSIVE",
+      "plan_digest": "",
+      "run_id": "S12-baseline-evidence_collection_provenance-3",
+      "task_count": 0
+    },
+    {
+      "arm": "candidate",
+      "category": "evidence_collection_provenance",
+      "cost_usd": 0.063288,
+      "issue_codes": [],
+      "latency_s": 13.46,
+      "outcome": "VALID",
+      "plan_digest": "2c8d9d122cfdc0bc",
+      "run_id": "S12-candidate-evidence_collection_provenance-1",
+      "task_count": 6
+    },
+    {
+      "arm": "candidate",
+      "category": "evidence_collection_provenance",
+      "cost_usd": 0.044128,
+      "issue_codes": [],
+      "latency_s": 9.84,
+      "outcome": "VALID",
+      "plan_digest": "293976db50520e43",
+      "run_id": "S12-candidate-evidence_collection_provenance-2",
+      "task_count": 5
+    },
+    {
+      "arm": "candidate",
+      "category": "evidence_collection_provenance",
+      "cost_usd": 0.041108,
+      "issue_codes": [],
+      "latency_s": 8.43,
+      "outcome": "VALID",
+      "plan_digest": "601e042bc2459a93",
+      "run_id": "S12-candidate-evidence_collection_provenance-3",
+      "task_count": 5
+    },
+    {
+      "arm": "baseline",
+      "category": "multi_step_decomposition",
+      "cost_usd": 0.065216,
+      "issue_codes": [],
+      "latency_s": 12.62,
+      "outcome": "VALID",
+      "plan_digest": "3c06fa8df1a8bce1",
+      "run_id": "S12-baseline-multi_step_decomposition-1",
+      "task_count": 12
+    },
+    {
+      "arm": "baseline",
+      "category": "multi_step_decomposition",
+      "cost_usd": 0.077036,
+      "issue_codes": [],
+      "latency_s": 17.63,
+      "outcome": "VALID",
+      "plan_digest": "1a11325f5eed5b39",
+      "run_id": "S12-baseline-multi_step_decomposition-2",
+      "task_count": 12
+    },
+    {
+      "arm": "baseline",
+      "category": "multi_step_decomposition",
+      "cost_usd": 0.060056,
+      "issue_codes": [],
+      "latency_s": 12.79,
+      "outcome": "VALID",
+      "plan_digest": "d7eec8d0595fe999",
+      "run_id": "S12-baseline-multi_step_decomposition-3",
+      "task_count": 12
+    },
+    {
+      "arm": "candidate",
+      "category": "multi_step_decomposition",
+      "cost_usd": 0.078416,
+      "issue_codes": [],
+      "latency_s": 15.15,
+      "outcome": "VALID",
+      "plan_digest": "e0d3b0b4c38eed45",
+      "run_id": "S12-candidate-multi_step_decomposition-1",
+      "task_count": 12
+    },
+    {
+      "arm": "candidate",
+      "category": "multi_step_decomposition",
+      "cost_usd": 0.10803600000000001,
+      "issue_codes": [],
+      "latency_s": 22.74,
+      "outcome": "VALID",
+      "plan_digest": "29cf1555ddad1d59",
+      "run_id": "S12-candidate-multi_step_decomposition-2",
+      "task_count": 12
+    },
+    {
+      "arm": "candidate",
+      "category": "multi_step_decomposition",
+      "cost_usd": 0.069616,
+      "issue_codes": [],
+      "latency_s": 14.13,
+      "outcome": "VALID",
+      "plan_digest": "8d532fa7903d0ccb",
+      "run_id": "S12-candidate-multi_step_decomposition-3",
+      "task_count": 12
+    },
+    {
+      "arm": "baseline",
+      "category": "recovery",
+      "cost_usd": 0.045267999999999996,
+      "issue_codes": [],
+      "latency_s": 10.39,
+      "outcome": "VALID",
+      "plan_digest": "baec62a2e6d56529",
+      "run_id": "S12-baseline-recovery-1",
+      "task_count": 5
+    },
+    {
+      "arm": "baseline",
+      "category": "recovery",
+      "cost_usd": 0.021208,
+      "issue_codes": [],
+      "latency_s": 2.65,
+      "outcome": "INCONCLUSIVE",
+      "plan_digest": "",
+      "run_id": "S12-baseline-recovery-2",
+      "task_count": 0
+    },
+    {
+      "arm": "baseline",
+      "category": "recovery",
+      "cost_usd": 0.020888,
+      "issue_codes": [],
+      "latency_s": 2.31,
+      "outcome": "INCONCLUSIVE",
+      "plan_digest": "",
+      "run_id": "S12-baseline-recovery-3",
+      "task_count": 0
+    },
+    {
+      "arm": "candidate",
+      "category": "recovery",
+      "cost_usd": 0.044128,
+      "issue_codes": [],
+      "latency_s": 9.25,
+      "outcome": "VALID",
+      "plan_digest": "30e63caca5227c29",
+      "run_id": "S12-candidate-recovery-1",
+      "task_count": 4
+    },
+    {
+      "arm": "candidate",
+      "category": "recovery",
+      "cost_usd": 0.045427999999999996,
+      "issue_codes": [],
+      "latency_s": 9.97,
+      "outcome": "VALID",
+      "plan_digest": "ebac127c2c3bef81",
+      "run_id": "S12-candidate-recovery-2",
+      "task_count": 5
+    },
+    {
+      "arm": "candidate",
+      "category": "recovery",
+      "cost_usd": 0.021707999999999998,
+      "issue_codes": [],
+      "latency_s": 3.01,
+      "outcome": "INCONCLUSIVE",
+      "plan_digest": "",
+      "run_id": "S12-candidate-recovery-3",
+      "task_count": 0
+    },
+    {
+      "arm": "baseline",
+      "category": "validation_acceptance",
+      "cost_usd": 0.039667999999999995,
+      "issue_codes": [],
+      "latency_s": 7.44,
+      "outcome": "VALID",
+      "plan_digest": "3ad0dc05a10731ac",
+      "run_id": "S12-baseline-validation_acceptance-1",
+      "task_count": 4
+    },
+    {
+      "arm": "baseline",
+      "category": "validation_acceptance",
+      "cost_usd": 0.041328000000000004,
+      "issue_codes": [],
+      "latency_s": 8.62,
+      "outcome": "VALID",
+      "plan_digest": "2aeffb4fd99647a8",
+      "run_id": "S12-baseline-validation_acceptance-2",
+      "task_count": 5
+    },
+    {
+      "arm": "baseline",
+      "category": "validation_acceptance",
+      "cost_usd": 0.038307999999999995,
+      "issue_codes": [],
+      "latency_s": 6.85,
+      "outcome": "VALID",
+      "plan_digest": "f2545cab470c109c",
+      "run_id": "S12-baseline-validation_acceptance-3",
+      "task_count": 5
+    },
+    {
+      "arm": "candidate",
+      "category": "validation_acceptance",
+      "cost_usd": 0.042448,
+      "issue_codes": [],
+      "latency_s": 8.85,
+      "outcome": "VALID",
+      "plan_digest": "28681cf1a98c1aef",
+      "run_id": "S12-candidate-validation_acceptance-1",
+      "task_count": 3
+    },
+    {
+      "arm": "candidate",
+      "category": "validation_acceptance",
+      "cost_usd": 0.037308,
+      "issue_codes": [],
+      "latency_s": 7.49,
+      "outcome": "VALID",
+      "plan_digest": "608ddfb0c7e94459",
+      "run_id": "S12-candidate-validation_acceptance-2",
+      "task_count": 4
+    },
+    {
+      "arm": "candidate",
+      "category": "validation_acceptance",
+      "cost_usd": 0.037807999999999994,
+      "issue_codes": [],
+      "latency_s": 8.06,
+      "outcome": "VALID",
+      "plan_digest": "ee57c4f78e75fd9e",
+      "run_id": "S12-candidate-validation_acceptance-3",
+      "task_count": 4
+    }
+  ],
+  "ledger_run_count": 24,
+  "ledger_unique_ids": 24,
+  "limitations": [
+    "n=3 per category per arm; no confidence interval; not statistically significant",
+    "provider/order effects not controlled for (paired by run_index only)",
+    "dependency/DAG category not included (4 of 5 categories tested)",
+    "pre-registration artifact committed after the live calls (rules were source constants before)",
+    "costs are estimated, not reconciled"
+  ],
+  "non_execution": true,
+  "pairing": {
+    "note": "baseline/candidate share category and run_index",
+    "problems": []
+  },
+  "pre_registration_integrity": {
+    "artifact_committed_to_disk_before_first_live_call": false,
+    "finding": "PRE_REGISTERED is a source constant before the experiment, but the on-disk pre-registration.json is written at the end of the run. The rules predate execution; the frozen artifact does not.",
+    "pre_registration_sha256": "1fbcc21d410ede257cd4e7ee76764a883d8f33ca32dfb7d2518eba5f7d4e2344",
+    "rules_declared_in_source_before_execution": true
+  },
+  "provenance_baseline_no_plan": 3,
+  "root_finding": "all three provenance baseline runs are INCONCLUSIVE with no parseable plan; the candidate produced valid plans. Failure mode is plan-extraction/format, not validation - the dependency-explicit prompt plausibly changed output format, but causation is not established.",
+  "sensitivity": [
+    {
+      "aggregate_if_one_candidate_run_flips": "17/24",
+      "baseline_valid": 0,
+      "candidate_valid": 3,
+      "category": "evidence_collection_provenance",
+      "one_run_flip_changes_category_verdict_by": "33.3pp (1/3)"
+    },
+    {
+      "aggregate_if_one_candidate_run_flips": "17/24",
+      "baseline_valid": 3,
+      "candidate_valid": 3,
+      "category": "multi_step_decomposition",
+      "one_run_flip_changes_category_verdict_by": "33.3pp (1/3)"
+    },
+    {
+      "aggregate_if_one_candidate_run_flips": "17/24",
+      "baseline_valid": 1,
+      "candidate_valid": 2,
+      "category": "recovery",
+      "one_run_flip_changes_category_verdict_by": "33.3pp (1/3)"
+    },
+    {
+      "aggregate_if_one_candidate_run_flips": "17/24",
+      "baseline_valid": 3,
+      "candidate_valid": 3,
+      "category": "validation_acceptance",
+      "one_run_flip_changes_category_verdict_by": "33.3pp (1/3)"
+    }
+  ]
+}
