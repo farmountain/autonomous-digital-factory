@@ -57,3 +57,26 @@ live/historical rows. The registry therefore cannot be "optimised to 5/5".
 No planner experiment ran this session (zero live calls). No adoption, deployment,
 policy change, shared memory or multi-tenant claim. The registry is a durable
 foundation; comparative experiments belong to a later, separately authorized slice.
+
+## S11 audit preservation requirements (accepted at S10 review)
+
+These are standing constraints for any later acquisition/audit, recorded here so
+they survive into the next session:
+
+1. Two categories do not automatically prove generalization.
+   - distinct task specifications, not merely different labels
+   - explicit category definitions and inclusion criteria
+   - independent execution evidence and repeated trials where appropriate
+   - a pre-registered acceptance criterion and failure analysis
+
+2. Immutability needs a threat model beyond the API.
+   - detect or resist direct SQLite modification
+   - verify per-record digest on read and database integrity
+   - retain source artifacts and prove registry-rebuild consistency
+   - audit changes to registry code and classification rules
+
+3. Evidence eligibility must not be mistaken for evidence quality.
+   - the registry enforces which claims are permitted
+   - independent review decides whether experiments are rigorous enough to
+     support a claim
+   - eligibility and scientific sufficiency remain separate gates
