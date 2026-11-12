@@ -66,7 +66,7 @@ def test_independent_recount_matches_store_counts():
     v = ver.verify([("u1", 4, "SEALED"), ("u2", 4, "ABORTED")])
 
     assert v.recount["sealed"] == 1
-    assert log.counts()[SEALED] == 1       # store-derived count agrees
+    assert log.counts()[SEALED] == 1  # store-derived count agrees
 
 
 # --- I2: one adversarial scenario, every independent control must reject ------
@@ -166,8 +166,8 @@ def test_partial_write_is_reconciled_to_aborted(tmp_path):
     log.append("u1", 2, "CAPTURED")
     log.append("u1", 3, VERIFIED)
     log.append("u1", 4, SEALED)
-    log.append("u2", 1, PENDING)                 # sim: crashed before terminal
-    log.append("u2", 2, "CAPTURED")              # a partial CAPTURED with no SEALED
+    log.append("u2", 1, PENDING)  # sim: crashed before terminal
+    log.append("u2", 2, "CAPTURED")  # a partial CAPTURED with no SEALED
 
     log.reconcile()
 
