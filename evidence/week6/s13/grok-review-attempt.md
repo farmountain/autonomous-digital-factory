@@ -35,6 +35,15 @@ to be independently challenged, not as a baseline to be ratified. Gu"
 - No architecture change and no implementation was made. All authorization-bound
   statuses unchanged.
 
+## Retry (second dispatch)
+
+Retried the same brief on a fresh Grok chat. Identical failure: the assistant opened
+its answer ("Independent adversarial architecture review … A1 — Trust channel
+(argv/env SHA, rev-parse ^{commit}, --no-replace-objects,") and the render truncated
+mid-sentence again, leaving ~585 usable characters then termination chips. This is a
+consistent web-UI truncation for large-prompt reviews, not a one-off. Two web
+dispatches -> two truncated stubs; no usable independent findings produced.
+
 ## Options to obtain the Grok challenge (no fabricated substitute)
 
 1. User routes the challenge brief to Grok manually, or via a Grok/xAI API access the
