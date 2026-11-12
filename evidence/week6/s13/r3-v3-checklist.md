@@ -1,13 +1,17 @@
 # S13-R3 — v3 design acceptance checklist (pinned referent)
 
-Normative design: evidence/week6/s13/r3-architecture-v3.md
-Pinned SHA-256: e4ed75d22eb25c972df2f464efdab729c0a36cb6ef2fdb69ef4e65b68cc1085e
-(computed at consolidation; any re-write MUST produce a new hash and a new pinned
-record — the old hash stays in history and its reviewer status is voided).
+Normative design: evidence/week6/s13/r3-architecture-v3.1.md
+Pinned SHA-256 (v3.1): 0ceda564dac9596650d3b838ec0179a8226707bfc3ba70db6a505970c4e15a79
+Supersedes: r3-architecture-v3.md (SHA-256 e4ed75d2…), whose Grok-v3 findings are
+closed by the V3.1-1..V3.1-6 amendments and mapping table in v3.1.
+(any re-write MUST produce a new hash and a new pinned record — the old hash stays in
+history and its reviewer status is voided).
 
-Status: consolidation COMPLETE (design only). Implementation NOT authorized. Live
-calls BLOCKED. Human sign-off PENDING. Reviewer re-review of the exact v3 hash
-(Claude, Grok, Gemini-if-obtainable) PENDING per the user's final gate.
+Status: v3.1 amendment COMPLETE (design only). Grok v3 re-review = AMEND, closed by
+v3.1 (V3.1-1..6). Claude v3/v3.1 re-review skipped per user decision (no longer a
+prerequisite). Grok's seven gating tests are NORMATIVE IMPLEMENTATION ACCEPTANCE
+CRITERIA for Phase A. Implementation NOT authorized. Live calls BLOCKED. Human
+sign-off PENDING.
 
 ## Checklist (V3-01..08) — each item must be evidenced in Phase A and verified by the
 human reviewer against this list, plus the reviewer gating tests quoted in V3.
@@ -40,6 +44,7 @@ human reviewer against this list, plus the reviewer gating tests quoted in V3.
   mandatory in every report while unreconciled; unsupported-claim rejection.
 
 ## Grok v3 gating tests (must gate Phase A, in addition to V3-01..08)
+(normative IMPLEMENTATION ACCEPTANCE CRITERIA per v3.1)
 
 - [ ] Hostile witness matrix (force-push, tip rewrite, EnvironmentFile/mount/tamper, writable local
       witness) aborts with no PENDING and produces a witnessed shortfall -> INVALID.
