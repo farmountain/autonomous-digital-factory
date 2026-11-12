@@ -1,0 +1,85 @@
+{
+  "combined_coverage_note": "S11 adds four distinct live categories to the S10 registry, bringing the registry to five categories with live execution evidence. The eligibility gate (>=2) is now mechanically satisfied, but generalization is still not claimed: distinct-spec, independent repeated-evidence and pre-registered-acceptance review has not been completed.",
+  "experiment": "W6-S11",
+  "generalization": {
+    "claimed": false,
+    "reason": "acquisition complete; eligibility gate reached but this is not a demonstration - until distinct specs, independent repeated evidence and pre-registered acceptance pass review, generalization is not claimed"
+  },
+  "inclusion_criteria": {
+    "evidence_collection_provenance": {
+      "categories_kept_distinct": true,
+      "goal": "Collect every execution result as signed, digest-bound evidence with provenance.",
+      "inclusion_criteria": "genuinely distinct specification; independent verification; pre-registered before execution; never combined with another category",
+      "requirement_ids": [
+        "REQ-CAPTURE",
+        "REQ-DIGEST"
+      ],
+      "spec_digest": "a5e0cc5be3bfb175305c9aa546698d338f2f68f55d49100ffe627806c8286ac7"
+    },
+    "multi_step_decomposition": {
+      "categories_kept_distinct": true,
+      "goal": "Decompose a 12-step shipment workflow into ordered, budgeted, dependent tasks.",
+      "inclusion_criteria": "genuinely distinct specification; independent verification; pre-registered before execution; never combined with another category",
+      "requirement_ids": [
+        "REQ-BUDGET",
+        "REQ-ORD"
+      ],
+      "spec_digest": "e9b8e54fedc4068f630dcd31ab2a2b341e703d2dc50bf10e7eb3951397329bab"
+    },
+    "recovery": {
+      "categories_kept_distinct": true,
+      "goal": "Recover from unknown external outcomes without blind retries or invented success.",
+      "inclusion_criteria": "genuinely distinct specification; independent verification; pre-registered before execution; never combined with another category",
+      "requirement_ids": [
+        "REQ-DETECT",
+        "REQ-NOBLIND"
+      ],
+      "spec_digest": "05229764daada779734e0ddaac07a7dd9f93534b86def099f26ce7e80e0c9813"
+    },
+    "validation_acceptance": {
+      "categories_kept_distinct": true,
+      "goal": "Validate that every deliverable satisfies deterministic acceptance criteria, including negatives.",
+      "inclusion_criteria": "genuinely distinct specification; independent verification; pre-registered before execution; never combined with another category",
+      "requirement_ids": [
+        "REQ-MAP",
+        "REQ-NEG"
+      ],
+      "spec_digest": "52fdfa754932f2eda0b734f88381c6501be5a5636a28039df136f9e93917a82d"
+    }
+  },
+  "per_category": {
+    "evidence_collection_provenance": {
+      "runs": 2,
+      "valid": 1
+    },
+    "multi_step_decomposition": {
+      "runs": 2,
+      "valid": 2
+    },
+    "recovery": {
+      "runs": 2,
+      "valid": 2
+    },
+    "validation_acceptance": {
+      "runs": 2,
+      "valid": 2
+    }
+  },
+  "registry_coverage": {
+    "categories_with_live_or_historical_evidence": [
+      "evidence_collection_provenance",
+      "multi_step_decomposition",
+      "recovery",
+      "validation_acceptance"
+    ],
+    "generalization_supported": true,
+    "note": "generalization requires >=2 distinct task categories with live/historical evidence; synthetic rows never count",
+    "per_class": {
+      "controlled_benchmark": 0,
+      "historical": 0,
+      "live_experimental": 8,
+      "synthetic": 0
+    },
+    "records_total": 8
+  }
+}

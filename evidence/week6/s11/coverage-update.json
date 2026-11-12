@@ -1,0 +1,17 @@
+{
+  "categories_with_live_or_historical_evidence": [
+    "evidence_collection_provenance",
+    "multi_step_decomposition",
+    "recovery",
+    "validation_acceptance"
+  ],
+  "generalization_supported": true,
+  "note": "generalization requires >=2 distinct task categories with live/historical evidence; synthetic rows never count",
+  "per_class": {
+    "controlled_benchmark": 0,
+    "historical": 0,
+    "live_experimental": 8,
+    "synthetic": 0
+  },
+  "records_total": 8
+}
