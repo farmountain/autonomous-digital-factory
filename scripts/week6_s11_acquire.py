@@ -283,6 +283,9 @@ def run_once(
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
+    Path("evidence/week6/s11/registry.db").unlink(
+        missing_ok=True
+    )  # reproducible rebuild
     specs = build_specs()
     records: list[dict] = []
     inclusion = {
@@ -317,6 +320,8 @@ def main() -> int:
             category=descriptor["category"],
             spec_id=descriptor["spec_digest"][:12],
             planner_raw=f"{MODEL}:s11",
+            experiment_id="week6_s11",
+            arm="single",
             harness_version="week6_s11",
             outcome=descriptor["outcome"],
             cost_usd=descriptor["cost_usd"],

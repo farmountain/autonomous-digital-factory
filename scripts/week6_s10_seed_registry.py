@@ -37,6 +37,8 @@ def from_s8(records: list[dict], raw_path: Path) -> list[EvidenceRecord]:
                 category="dependency_resolution_dag_planning",
                 spec_id="expense_management",
                 planner_raw=f"deepseek-flash:{r['arm']}",
+                experiment_id="week6_s8",
+                arm=r["arm"],
                 harness_version="week6_s8",
                 outcome="VALID" if r["valid"] else "INVALID",
                 cost_usd=r["cost_usd"],
@@ -70,6 +72,9 @@ def from_fault_record(path: Path) -> EvidenceRecord:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
+    Path("evidence/week6/s10/registry.db").unlink(
+        missing_ok=True
+    )  # reproducible rebuild
     registry = EvidenceRegistry(OUT / "registry.db")
 
     s8_records = json.loads(Path("evidence/week6/s8/records.json").read_text())

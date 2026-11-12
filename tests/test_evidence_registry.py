@@ -106,3 +106,28 @@ def test_seeded_coverage_is_honest_one_category(tmp_path):
     assert registry.coverage()["categories_with_live_or_historical_evidence"] == [
         "dependency_resolution_dag_planning"
     ]
+
+
+def test_experiment_and_arm_are_persisted():
+    registry = EvidenceRegistry(":memory:")
+    registry.add(record(record_id="R-A", experiment_id="week6_s8", arm="candidate"))
+    row = registry._connection.execute(
+        "SELECT experiment_id, arm FROM evidence WHERE digest = ?",
+        (record(record_id="R-A", experiment_id="week6_s8", arm="candidate").digest,),
+    ).fetchone()
+
+    assert row == ("week6_s8", "candidate")
+
+
+def test_coverage_reports_distinct_arms_per_category():
+    registry = EvidenceRegistry(":memory:")
+    registry.add(record(arm="baseline", experiment_id="week6_s8"))
+    registry.add(record(record_id="R-2", arm="candidate", experiment_id="week6_s8"))
+    registry.add(
+        record(record_id="R-3", task_id="t3", arm="single", experiment_id="week6_s11")
+    )
+
+    arms = registry.coverage()["per_category_distinct_arms"]
+
+    assert "baseline" in arms["dependency_resolution_dag_planning"]
+    assert "candidate" in arms["dependency_resolution_dag_planning"]

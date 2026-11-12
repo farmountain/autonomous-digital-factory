@@ -50,7 +50,7 @@
   "per_category": {
     "evidence_collection_provenance": {
       "runs": 2,
-      "valid": 1
+      "valid": 0
     },
     "multi_step_decomposition": {
       "runs": 2,
@@ -74,12 +74,27 @@
     ],
     "generalization_supported": true,
     "note": "generalization requires >=2 distinct task categories with live/historical evidence; synthetic rows never count",
+    "per_category_distinct_arms": {
+      "evidence_collection_provenance": [
+        "single"
+      ],
+      "multi_step_decomposition": [
+        "single"
+      ],
+      "recovery": [
+        "single"
+      ],
+      "validation_acceptance": [
+        "single"
+      ]
+    },
     "per_class": {
       "controlled_benchmark": 0,
       "historical": 0,
       "live_experimental": 8,
       "synthetic": 0
     },
+    "reconciliation_note": "runs in per-class counts are executions, not independent task specifications; dependency_resolution_dag_planning has two arms (baseline, candidate), so its 10 runs are 2 experiments x 5 runs",
     "records_total": 8
   }
 }

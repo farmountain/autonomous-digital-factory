@@ -62,12 +62,16 @@ class EvidenceRecord:
     interventions: int
     source_path: str
     source_sha256: str
+    experiment_id: str = ""
+    arm: str = "single"
 
     def to_payload(self) -> dict:
         return {
             "record_id": self.record_id,
             "evidence_class": self.evidence_class.value,
             "task_id": self.task_id,
+            "experiment_id": self.experiment_id,
+            "arm": self.arm,
             "category": self.category,
             "spec_id": self.spec_id,
             "planner": self.planner_raw,
@@ -106,6 +110,16 @@ class EvidenceRegistry:
             );
             """
         )
+        for column, definition in (
+            ("experiment_id", "TEXT NOT NULL DEFAULT ''"),
+            ("arm", "TEXT NOT NULL DEFAULT 'single'"),
+        ):
+            try:
+                self._connection.execute(
+                    f"ALTER TABLE evidence ADD COLUMN {column} {definition}"
+                )
+            except sqlite3.OperationalError:
+                pass  # column already exists
         self._connection.commit()
 
     def add(self, record: EvidenceRecord) -> bool:
@@ -114,8 +128,8 @@ class EvidenceRegistry:
         cursor = self._connection.execute(
             "INSERT OR IGNORE INTO evidence "
             "(digest, payload, evidence_class, category, outcome, source_path, "
-            "inserted_at) "
-            "VALUES (?, ?, ?, ?, ?, ?, '')",
+            " experiment_id, arm, inserted_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, ?, '')",
             (
                 record.digest,
                 json.dumps(record.to_payload(), sort_keys=True),
@@ -123,6 +137,8 @@ class EvidenceRegistry:
                 record.category,
                 record.outcome,
                 record.source_path,
+                record.experiment_id,
+                record.arm,
             ),
         )
         self._connection.commit()
@@ -160,10 +176,26 @@ class EvidenceRegistry:
             or EvidenceClass.HISTORICAL in classes
         ]
 
+        per_category_arms = {}
+        arm_rows = self._connection.execute(
+            "SELECT category, experiment_id, arm FROM evidence"
+        ).fetchall()
+        for category, _experiment, arm in arm_rows:
+            per_category_arms.setdefault(category, set()).add(arm)
+
         return {
             "records_total": self.count(),
             "per_class": per_class,
             "categories_with_live_or_historical_evidence": sorted(live_categories),
+            "per_category_distinct_arms": {
+                category: sorted(arms)
+                for category, arms in sorted(per_category_arms.items())
+            },
+            "reconciliation_note": (
+                "runs in per-class counts are executions, not independent task "
+                "specifications; dependency_resolution_dag_planning has two arms "
+                "(baseline, candidate), so its 10 runs are 2 experiments x 5 runs"
+            ),
             "generalization_supported": len(live_categories) >= 2,
             "note": (
                 "generalization requires >=2 distinct task categories with "

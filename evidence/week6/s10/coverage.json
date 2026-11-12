@@ -4,11 +4,22 @@
   ],
   "generalization_supported": false,
   "note": "generalization requires >=2 distinct task categories with live/historical evidence; synthetic rows never count",
+  "per_category_distinct_arms": {
+    "dependency_resolution_dag_planning": [
+      "baseline",
+      "candidate",
+      "single"
+    ],
+    "fault_injection": [
+      "single"
+    ]
+  },
   "per_class": {
     "controlled_benchmark": 0,
     "historical": 2,
     "live_experimental": 10,
     "synthetic": 12
   },
+  "reconciliation_note": "runs in per-class counts are executions, not independent task specifications; dependency_resolution_dag_planning has two arms (baseline, candidate), so its 10 runs are 2 experiments x 5 runs",
   "records_total": 24
 }
