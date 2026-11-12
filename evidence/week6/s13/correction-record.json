@@ -1,0 +1,47 @@
+{
+  "claim_disposition": {
+    "INVALID": [
+      "S12 cost-per-accepted-task advantage (aggregate pooled formula): denominator bug and plan-length-vs-acceptance conflation (M6)",
+      "S12 provenance baseline 'INVALID' rejection: actually INCONCLUSIVE with no retained raw bytes (B2/M6)"
+    ],
+    "STILL_VALID": [
+      "24-run ledger with 24 unique run ids and correct pairing",
+      "negative and inconclusive evidence retained in the denominator",
+      "pre-registration source constants predated execution (but on-disk artifact did not; now enforced)"
+    ],
+    "UNSETTLED": [
+      "S12 root finding 'extraction/format': raw bytes absent; short-run signature suggests refusal/truncation, but untestable offline (B2)",
+      "whether the candidate prompt improves anything: comparative improvement NOT ESTABLISHED"
+    ]
+  },
+  "cost_accounting": {
+    "billing_reconciliation": {
+      "arithmetic_reconciled": true,
+      "billing_reconciled": false,
+      "note": "provider usage capture not yet implemented (M1)"
+    },
+    "per_arm_corrected": {
+      "baseline": {
+        "accepted_tasks_units": 55,
+        "cost_per_accepted_task_usd": 0.008679,
+        "total_cost_usd": 0.47732
+      },
+      "candidate": {
+        "accepted_tasks_units": 72,
+        "cost_per_accepted_task_usd": 0.008797,
+        "total_cost_usd": 0.63342
+      }
+    },
+    "prior_invalid_pooled_formula": {
+      "baseline": 0.020195,
+      "candidate": 0.015427
+    }
+  },
+  "header": {
+    "live_calls": 0,
+    "remediation": "W6-S13-R1",
+    "source_audit": "evidence/week6/s12/audit.json",
+    "source_ledger": "evidence/week6/s12/records.json"
+  },
+  "legacy_retention": "Original S12 records and audit are preserved unmodified; this record supersedes interpretations, never the underlying observations. The baseline INCONCLUSIVE runs remain INCONCLUSIVE until their raw bytes can be examined."
+}

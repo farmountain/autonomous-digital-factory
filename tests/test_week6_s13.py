@@ -2,13 +2,8 @@
 
 from pathlib import Path
 
-import pytest
-
-from adf.evaluation.raw_capture import (
-    capture,
-    persist_and_verify,
-    verify_artifact,
-)
+from adf.evaluation.raw_capture import capture
+from adf.evaluation.raw_store import ImmutableRawStore
 
 S13 = Path("evidence/week6/s13")
 
@@ -24,25 +19,45 @@ def _artifact():
     )
 
 
-def test_capture_and_persist_produces_immutable_digest(tmp_path):
-    raw = _artifact()
-    digest = persist_and_verify(raw, tmp_path)
+def test_capture_and_persist_is_run_scoped_and_immutable(tmp_path):
+    store = ImmutableRawStore(tmp_path)
+    raw = capture(
+        lambda: "PLAN task A depends B",
+        "S13-x",
+        "baseline",
+        "spec123",
+        "deepseek-flash",
+        {"temperature": 0},  # noqa: E501
+    )
+    store.write(raw)
 
-    assert (tmp_path / f"{digest}.raw").read_text() == "PLAN task A depends B"
-    assert verify_artifact(tmp_path, digest) is True
+    assert (tmp_path / "raw" / "S13-x.raw").read_text() == "PLAN task A depends B"
+    assert store.verify_artifact("S13-x") is True
+    assert store.verify_chain() is True
 
 
-def test_tampered_raw_artifact_fails_verification(tmp_path):
-    raw = _artifact()
-    digest = persist_and_verify(raw, tmp_path)
-    (tmp_path / f"{digest}.raw").write_text("tampered output")
+def test_tampered_stored_raw_artifact_fails_verification(tmp_path):
+    store = ImmutableRawStore(tmp_path)
+    store.write(
+        capture(
+            lambda: "PLAN task A depends B",
+            "S13-x",
+            "baseline",
+            "spec123",
+            "deepseek-flash",
+            {"temperature": 0},
+        )
+    )  # noqa: E501
+    (tmp_path / "raw" / "S13-x.raw").write_text("tampered output")
 
-    assert verify_artifact(tmp_path, digest) is False
+    assert store.verify_artifact("S13-x") is False
+    assert store.verify_chain() is False
 
 
-def test_missing_raw_artifact_raises(tmp_path):
-    with pytest.raises(FileNotFoundError):
-        verify_artifact(tmp_path, "deadbeef")
+def test_missing_stored_pa_raises_false(tmp_path):
+    store = ImmutableRawStore(tmp_path)
+
+    assert store.verify_artifact("deadbeef") is False
 
 
 def test_frozen_pre_registration_digest_is_committed():

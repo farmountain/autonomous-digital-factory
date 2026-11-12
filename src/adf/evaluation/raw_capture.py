@@ -8,6 +8,10 @@ Mandatory prerequisite, not an optional log. The pipeline is:
 
 If persistence or digest verification fails, the run must NOT proceed as an
 ordinary valid experiment record.
+
+Note: use adf.evaluation.raw_store.ImmutableRawStore for new artifacts. The
+digest-keyed persist_and_verify()/verify_artifact() below are DEPRECATED (Claude
+finding B3): they collide on identical outputs and can silently overwrite.
 """
 
 from __future__ import annotations

@@ -29,11 +29,18 @@ def digest_of(document: dict[str, Any]) -> str:
 def freeze(document: dict[str, Any], out_path: Path) -> Path:
     """Write the frozen artifact, embedding its own digest and freeze timestamp.
 
-    The digest is computed over the envelope (fields + frozen_at + schema), so any
-    later modification invalidates verification. Callers MUST call this before the
-    first live run and commit the file.
+    Refuses to overwrite an existing artifact (no silent re-freeze). Callers MUST
+    call this before the first live run, commit the file, and separately anchor the
+    digest via external_anchor(). The digest covers the envelope (fields +
+    frozen_at + schema), so any later modification invalidates verification.
     """
     out_path = Path(out_path)
+    if out_path.exists():
+        raise FileExistsError(
+            f"pre-registration already frozen; do not overwrite: {out_path}"
+        )
+    if not isinstance(document, dict) or not document:
+        raise ValueError("pre-registration must be a non-empty mapping")
     envelope = {
         "schema_version": PREREG_SCHEMA_VERSION,
         "document": document,
@@ -44,20 +51,39 @@ def freeze(document: dict[str, Any], out_path: Path) -> Path:
     return out_path
 
 
-def load_and_verify(path: Path) -> dict[str, Any]:
-    """Load a frozen artifact and reject it if the digest does not match.
+def external_anchor(anchor_path: Path) -> str:
+    """Read the digest_sha256 from the frozen artifact's own envelope and write it
+    as its own committed anchor file (the bare digest in a separate Git object)."""
+    anchor_path = Path(anchor_path)
+    envelope = json.loads(anchor_path.read_text())
+    dig = envelope["digest_sha256"]
+    anchor_out = anchor_path.with_suffix(".sha256")
+    anchor_out.write_text(dig + "\n")
+    return dig
 
-    Raises ValueError on missing, malformed, or modified pre-registration so a
-    caller can refuse to start a live run.
-    """
+
+def load_and_verify(path: Path, anchor: str | None = None) -> dict[str, Any]:
+    """Load and validate a frozen artifact; optionally cross-check an external
+    anchor digest (M7). Raises ValueError on any failure so a caller can refuse to
+    start a live run."""
     path = Path(path)
     if not path.exists():
         raise ValueError(f"pre-registration artifact missing: {path}")
-    envelope = json.loads(path.read_text())
+    try:
+        envelope = json.loads(path.read_text())
+    except json.JSONDecodeError as err:
+        raise ValueError(f"pre-registration is not valid JSON: {err}") from err
+    if not isinstance(envelope, dict):
+        raise ValueError("pre-registration envelope must be a JSON object")
+    document = envelope.get("document")
+    if not isinstance(document, dict) or not document:
+        raise ValueError("pre-registration document must be a non-empty mapping")
     stored = envelope.get("digest_sha256")
-    if not stored:
+    if not isinstance(stored, str) or not stored:
         raise ValueError("pre-registration artifact has no digest; refuse to run")
     candidate = {k: v for k, v in envelope.items() if k != "digest_sha256"}
     if digest_of(candidate) != stored:
         raise ValueError("pre-registration artifact was modified; refuse to run")
-    return envelope["document"]
+    if anchor is not None and stored != anchor.strip():
+        raise ValueError("pre-registration digest does not match the external anchor")
+    return document
