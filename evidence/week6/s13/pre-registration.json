@@ -1,0 +1,71 @@
+{
+  "digest_sha256": "ce3049e98b6929cd020d840422bcbdbc8384c4c0ef35f358c0d93882e8a937e6",
+  "document": {
+    "acceptance_gates": {
+      "S13-G1": "pre-registration committed before any live call",
+      "S13-G2": "raw-output capture implemented and tested",
+      "S13-G3": "raw artifacts immutable and digest-verifiable",
+      "S13-G4": "parser diagnosis reproducible offline",
+      "S13-G5": "planner quality assessed separately from parser compatibility",
+      "S13-G6": "baseline/candidate pairing and fixed denominators verified",
+      "S13-G7": "costs reconciled per run",
+      "S13-G8": "independent review completed before execution",
+      "S13-G9": "negative and inconclusive evidence retained"
+    },
+    "arms": {
+      "baseline": "original planner prompt; frozen spec; identical model/settings",
+      "candidate": "dependency-explicit prompt; same frozen spec; identical model/settings"
+    },
+    "axes": [
+      "planner_quality_raw_output",
+      "parser_compatibility",
+      "downstream_validity_normalized_plan"
+    ],
+    "controls": {
+      "execution_budget": "identical",
+      "failed_runs": "retained, never silently discarded",
+      "model_provider": "identical",
+      "parser_versions": "independently identified (legacy, hardened)",
+      "planner_harness_version": "recorded and frozen",
+      "raw_output": "persisted before parsing; digest-verified",
+      "run_ordering": "counterbalanced across arms",
+      "task_specification": "frozen and identical across arms",
+      "temperature_and_inference": "identical",
+      "validation": "independent of prompt arm"
+    },
+    "gates": {
+      "S13-G2": "implemented and tested",
+      "S13-G3": "immutable + digest-verified",
+      "S13-G4": "offline reproducible",
+      "S13-G5": "separate axes",
+      "S13-G7": "per-run reconciled"
+    },
+    "gates_pending_review": [
+      "S13-G1(review)",
+      "S13-G8"
+    ],
+    "objective": "Does dependency-explicit prompting improve (a) planner output quality, (b) compatibility with the downstream extraction parser, or (b) both?",
+    "raw_artifact_fields": [
+      "experiment_and_run_id",
+      "arm_and_spec_digest",
+      "model_provider_and_inference_config",
+      "exact_raw_output_bytes",
+      "sha256_digest",
+      "timestamp_and_execution_metadata",
+      "parser_version_and_extraction_result",
+      "normalized_plan_digest_if_available",
+      "validation_outcome_and_issue_codes"
+    ],
+    "sample_design": {
+      "distinct_provenance_specs": 5,
+      "no_auto_expansion": true,
+      "repetitions_per_arm_per_spec": 3,
+      "statistical_scope": "exploratory diagnostic sample, not a powered confirmatory trial; independent reviewer approves final sample size and stopping rationale",
+      "total_live_calls": 30
+    },
+    "stopping_rationale": "stop an arm/spec early only on budget or cost-cap breach; do not expand automatically if results are unfavorable",
+    "success_does_not_authorize_candidate_replacement": true
+  },
+  "frozen_at_utc": "2026-11-12T07:01:23.583907+00:00",
+  "schema_version": "1.0"
+}
