@@ -1,6 +1,12 @@
 """Week 6 evaluation substrate."""
 
 from adf.evaluation.engine import evaluate, evaluate_dict
+from adf.evaluation.evidence_registry import (
+    EvidenceClass,
+    EvidenceRecord,
+    EvidenceRegistry,
+    EvidenceUnsupportedClaim,
+)
 from adf.evaluation.evidence_reader import (
     Evidence,
     EvidenceError,
@@ -33,6 +39,10 @@ __all__ = [
     "EvaluationStatus",
     "EvaluationStore",
     "Evidence",
+    "EvidenceClass",
+    "EvidenceRecord",
+    "EvidenceRegistry",
+    "EvidenceUnsupportedClaim",
     "EvidenceError",
     "HardGate",
     "QualityMetrics",

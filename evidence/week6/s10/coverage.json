@@ -1,0 +1,14 @@
+{
+  "categories_with_live_or_historical_evidence": [
+    "dependency_resolution_dag_planning"
+  ],
+  "generalization_supported": false,
+  "note": "generalization requires >=2 distinct task categories with live/historical evidence; synthetic rows never count",
+  "per_class": {
+    "controlled_benchmark": 0,
+    "historical": 2,
+    "live_experimental": 10,
+    "synthetic": 12
+  },
+  "records_total": 24
+}
