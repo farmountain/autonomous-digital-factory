@@ -39,12 +39,30 @@ human reviewer against this list, plus the reviewer gating tests quoted in V3.
   trust-root/pin changes; emitter exclusivity + verifier rejection; A10 residual
   mandatory in every report while unreconciled; unsupported-claim rejection.
 
+## Grok v3 gating tests (must gate Phase A, in addition to V3-01..08)
+
+- [ ] Hostile witness matrix (force-push, tip rewrite, EnvironmentFile/mount/tamper, writable local
+      witness) aborts with no PENDING and produces a witnessed shortfall -> INVALID.
+- [ ] Per-attempt PENDING (nonce witnessed) is published before EVERY planner invocation including all
+      retries; absence or post-call publish fails closed.
+- [ ] Verifier rejects a fully chain-consistent, count-matching, witness-tailed fabricated store unless a
+      valid A10 provider receipt is present and checked; residual sentence mandatory otherwise.
+- [ ] Single-FD (or mandatory content-addressed image) hash-or-exec race aborts (executed == hashed);
+      unexpected .so / interpreter wrapper / sitecustomize refuse start; /proc/maps check present but not
+      relied on as prevention.
+- [ ] Selective-abort corpora that stay inside the 0.05/0.03/0.10 thresholds and appear random under the
+      seeded test still invalidate confirmatory claims (or the bias residual blocks emission).
+- [ ] Trust-root / pin change rejected by a cryptographic or multi-party mechanism (not only documented
+      process); a single-credential change fails.
+- [ ] All the above evidenced by real test output against the pinned v3 hash, human-reviewed, before any
+      Phase A GO.
+
 ## Human reviewer inputs (frozen, not chosen post-hoc)
 
 - Confirm or amend the V3-05 numeric thresholds (defaults proposed above) and the
   V3-07 pin schema. Any amendment requires a new v3 hash and re-review.
-- Verify every checklist item above is evidenced by real Phase A test output, not by
-  description.
+- Verify every checklist item above (V3-01..08 + Grok gating tests) is evidenced by
+  real Phase A test output, not by description.
 - Sign the acceptance record as a separate step; the signed record is the only
   preliminary to any later Phase A authorization.
 
