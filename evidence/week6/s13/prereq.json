@@ -1,0 +1,15 @@
+{
+  "cost_reconciliation": {
+    "audit_recorded_total_usd": 1.11074,
+    "per_run_sum_usd": 1.11074,
+    "reconciled": true
+  },
+  "live_calls": 0,
+  "parser_diagnosis": {
+    "baseline_provenance_runs_inconclusive": 3,
+    "finding": "S11/S12 harness discarded raw planner output; extraction incompatibility cannot be reproduced offline. S13 must capture raw output before parsing, per the separation prerequisite.",
+    "offline_reproduction_possible_from_ledger": false,
+    "raw_output_persisted_in_s12_ledger": 0
+  },
+  "phase": "s13_pre_execution_prerequisites"
+}
