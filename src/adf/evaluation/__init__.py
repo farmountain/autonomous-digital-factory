@@ -1,18 +1,18 @@
 """Week 6 evaluation substrate."""
 
 from adf.evaluation.engine import evaluate, evaluate_dict
-from adf.evaluation.evidence_registry import (
-    EvidenceClass,
-    EvidenceRecord,
-    EvidenceRegistry,
-    EvidenceUnsupportedClaim,
-)
 from adf.evaluation.evidence_reader import (
     Evidence,
     EvidenceError,
     canonical_digest,
     read_evidence,
     verify_digest,
+)
+from adf.evaluation.evidence_registry import (
+    EvidenceClass,
+    EvidenceRecord,
+    EvidenceRegistry,
+    EvidenceUnsupportedClaim,
 )
 from adf.evaluation.models import (
     EVALUATOR_VERSION,
