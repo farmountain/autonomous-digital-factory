@@ -1,0 +1,15 @@
+{
+  "acceptance_criteria": [
+    "same frozen spec and criteria for both arms",
+    "fixed denominator: every run incl. invalid/inconclusive counts",
+    "candidate must not raise issues where baseline is clean",
+    "results exploratory, not statistically significant"
+  ],
+  "budget": {
+    "cost_usd": 8.0,
+    "duration_days": 3.0
+  },
+  "dataset": "four S11 category specs (distinct digests)",
+  "runs_per_category_per_arm": 3,
+  "stopping_rule": "stop an arm/category only if cost exceeds the budget cap"
+}

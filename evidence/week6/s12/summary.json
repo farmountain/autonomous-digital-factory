@@ -1,0 +1,128 @@
+{
+  "cross_category": {
+    "categories_where_candidate_not_worse": [
+      "evidence_collection_provenance",
+      "validation_acceptance",
+      "recovery",
+      "multi_step_decomposition"
+    ],
+    "note": "exploratory, n=3 per category per arm; no confidence interval; improvement not established"
+  },
+  "experiment": "W6-S12",
+  "generalization_claimed": false,
+  "model": "deepseek-flash",
+  "per_category": {
+    "evidence_collection_provenance": {
+      "baseline": {
+        "acceptance_rate": 0.0,
+        "cost_per_accepted_task": null,
+        "issue_counts": {},
+        "mean_cost_usd": 0.022781333333333334,
+        "mean_tasks": 0.0,
+        "runs": 3,
+        "total_cost_usd": 0.068344,
+        "valid": 0
+      },
+      "candidate": {
+        "acceptance_rate": 1.0,
+        "cost_per_accepted_task": 0.00928275,
+        "issue_counts": {},
+        "mean_cost_usd": 0.049507999999999996,
+        "mean_tasks": 5.333333333333333,
+        "runs": 3,
+        "total_cost_usd": 0.148524,
+        "valid": 3
+      },
+      "candidate_not_worse": true,
+      "spec_digest": "a5e0cc5be3bfb175305c9aa546698d338f2f68f55d49100ffe627806c8286ac7"
+    },
+    "multi_step_decomposition": {
+      "baseline": {
+        "acceptance_rate": 1.0,
+        "cost_per_accepted_task": 0.005619666666666666,
+        "issue_counts": {},
+        "mean_cost_usd": 0.067436,
+        "mean_tasks": 12.0,
+        "runs": 3,
+        "total_cost_usd": 0.202308,
+        "valid": 3
+      },
+      "candidate": {
+        "acceptance_rate": 1.0,
+        "cost_per_accepted_task": 0.007113,
+        "issue_counts": {},
+        "mean_cost_usd": 0.085356,
+        "mean_tasks": 12.0,
+        "runs": 3,
+        "total_cost_usd": 0.256068,
+        "valid": 3
+      },
+      "candidate_not_worse": true,
+      "spec_digest": "e9b8e54fedc4068f630dcd31ab2a2b341e703d2dc50bf10e7eb3951397329bab"
+    },
+    "recovery": {
+      "baseline": {
+        "acceptance_rate": 0.3333333333333333,
+        "cost_per_accepted_task": 0.0174728,
+        "issue_counts": {},
+        "mean_cost_usd": 0.029121333333333332,
+        "mean_tasks": 1.6666666666666667,
+        "runs": 3,
+        "total_cost_usd": 0.087364,
+        "valid": 1
+      },
+      "candidate": {
+        "acceptance_rate": 0.6666666666666666,
+        "cost_per_accepted_task": 0.012362666666666668,
+        "issue_counts": {},
+        "mean_cost_usd": 0.037088,
+        "mean_tasks": 3.0,
+        "runs": 3,
+        "total_cost_usd": 0.111264,
+        "valid": 2
+      },
+      "candidate_not_worse": true,
+      "spec_digest": "05229764daada779734e0ddaac07a7dd9f93534b86def099f26ce7e80e0c9813"
+    },
+    "validation_acceptance": {
+      "baseline": {
+        "acceptance_rate": 1.0,
+        "cost_per_accepted_task": 0.008521714285714285,
+        "issue_counts": {},
+        "mean_cost_usd": 0.039768,
+        "mean_tasks": 4.666666666666667,
+        "runs": 3,
+        "total_cost_usd": 0.119304,
+        "valid": 3
+      },
+      "candidate": {
+        "acceptance_rate": 1.0,
+        "cost_per_accepted_task": 0.010687636363636364,
+        "issue_counts": {},
+        "mean_cost_usd": 0.039188,
+        "mean_tasks": 3.6666666666666665,
+        "runs": 3,
+        "total_cost_usd": 0.117564,
+        "valid": 3
+      },
+      "candidate_not_worse": true,
+      "spec_digest": "52fdfa754932f2eda0b734f88381c6501be5a5636a28039df136f9e93917a82d"
+    }
+  },
+  "pre_registered": {
+    "acceptance_criteria": [
+      "same frozen spec and criteria for both arms",
+      "fixed denominator: every run incl. invalid/inconclusive counts",
+      "candidate must not raise issues where baseline is clean",
+      "results exploratory, not statistically significant"
+    ],
+    "budget": {
+      "cost_usd": 8.0,
+      "duration_days": 3.0
+    },
+    "dataset": "four S11 category specs (distinct digests)",
+    "runs_per_category_per_arm": 3,
+    "stopping_rule": "stop an arm/category only if cost exceeds the budget cap"
+  },
+  "stopping_rule": "stop an arm/category only if cost exceeds the budget cap"
+}
