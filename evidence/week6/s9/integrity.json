@@ -1,0 +1,153 @@
+{
+  "category_evidence": {
+    "dependency_resolution_dag_planning": {
+      "genuine_evidence": true,
+      "runs_available": ">=10 live planner runs",
+      "source": [
+        "evidence/week6/s8/records.json",
+        "evidence/week4/v6/runs/*/plan.json"
+      ]
+    },
+    "evidence_collection_provenance": {
+      "genuine_evidence": false,
+      "note": "no genuine planner-run evidence under this category",
+      "source": []
+    },
+    "multi_step_decomposition": {
+      "genuine_evidence": false,
+      "note": "no genuine planner-run evidence under this category",
+      "source": []
+    },
+    "recovery_invalid_plans": {
+      "genuine_evidence": false,
+      "note": "covered by Week 4/5 fault tests, not by live planner runs",
+      "source": []
+    },
+    "validation_acceptance": {
+      "genuine_evidence": false,
+      "note": "no genuine planner-run evidence under this category",
+      "source": []
+    }
+  },
+  "experiment": "W6-S9",
+  "gate_separation": {
+    "absolute": {
+      "adoption_gate": "any candidate INVALID blocks adoption (conservative)",
+      "candidate_all_valid": false
+    },
+    "relative": {
+      "baseline_invalid_rate": 0.8,
+      "candidate_invalid_rate": 0.4,
+      "candidate_not_worse_than_baseline": true,
+      "note": "relative regression is separate from the absolute adoption gate"
+    }
+  },
+  "generalization": {
+    "categories_with_evidence": [
+      "dependency_resolution_dag_planning"
+    ],
+    "demonstrated": false,
+    "reason": "only one task category (expense planning) has genuine planner-run evidence; no cross-task generalization can be claimed"
+  },
+  "no_new_live_calls": true,
+  "run_outcomes": [
+    {
+      "arm": "baseline",
+      "cost_usd": 0.033704,
+      "outcome": "VALID",
+      "run_id": "baseline-01-134227",
+      "valid": true
+    },
+    {
+      "arm": "candidate",
+      "cost_usd": 0.039944,
+      "outcome": "VALID",
+      "run_id": "candidate-01-134234",
+      "valid": true
+    },
+    {
+      "arm": "baseline",
+      "cost_usd": 0.034404000000000004,
+      "outcome": "INVALID",
+      "run_id": "baseline-02-134241",
+      "valid": false
+    },
+    {
+      "arm": "candidate",
+      "cost_usd": 0.038024,
+      "outcome": "VALID",
+      "run_id": "candidate-02-134248",
+      "valid": true
+    },
+    {
+      "arm": "baseline",
+      "cost_usd": 0.033944,
+      "outcome": "INVALID",
+      "run_id": "baseline-03-134255",
+      "valid": false
+    },
+    {
+      "arm": "candidate",
+      "cost_usd": 0.041083999999999996,
+      "outcome": "INVALID",
+      "run_id": "candidate-03-134302",
+      "valid": false
+    },
+    {
+      "arm": "baseline",
+      "cost_usd": 0.040164,
+      "outcome": "INVALID",
+      "run_id": "baseline-04-134310",
+      "valid": false
+    },
+    {
+      "arm": "candidate",
+      "cost_usd": 0.050384,
+      "outcome": "VALID",
+      "run_id": "candidate-04-134317",
+      "valid": true
+    },
+    {
+      "arm": "baseline",
+      "cost_usd": 0.038204,
+      "outcome": "INVALID",
+      "run_id": "baseline-05-134328",
+      "valid": false
+    },
+    {
+      "arm": "candidate",
+      "cost_usd": 0.040844000000000005,
+      "outcome": "INVALID",
+      "run_id": "candidate-05-134336",
+      "valid": false
+    }
+  ],
+  "s8_formula_reconciliation": {
+    "baseline": {
+      "accepted_tasks": 4,
+      "cost_per_accepted_task": 0.045105,
+      "formula": "total_arm_estimated_cost / sum(task_count of VALID runs)",
+      "invalid_plans_excluded_from_accepted_tasks": true,
+      "runs": 5,
+      "total_estimated_cost_usd": 0.18042,
+      "valid_run_ids": [
+        "baseline-01-134227"
+      ],
+      "valid_runs": 1
+    },
+    "candidate": {
+      "accepted_tasks": 17,
+      "cost_per_accepted_task": 0.012369411764705882,
+      "formula": "total_arm_estimated_cost / sum(task_count of VALID runs)",
+      "invalid_plans_excluded_from_accepted_tasks": true,
+      "runs": 5,
+      "total_estimated_cost_usd": 0.21028,
+      "valid_run_ids": [
+        "candidate-01-134234",
+        "candidate-02-134248",
+        "candidate-04-134317"
+      ],
+      "valid_runs": 3
+    }
+  }
+}
