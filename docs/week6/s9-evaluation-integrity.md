@@ -38,7 +38,10 @@ runs. INCONCLUSIVE is never converted into a pass.
 
 The category-evidence inventory shows only one of the five proposed categories
 (dependency resolution / DAG planning under the expense spec) has genuine
-planner-run evidence. The other four categories — evidence collection, validation
+planner-run evidence. Precision: that one category supported **five repeated
+runs per arm** in S8, i.e. one task specification executed repeatedly, not a
+single planner execution. Repetition tests repeatability, not cross-task
+generalization. The other four categories — evidence collection, validation
 acceptance, recovery, multi-step decomposition — have no genuine planner-run
 records in the repository, so they were recorded as such rather than populated
 with invented cases.
