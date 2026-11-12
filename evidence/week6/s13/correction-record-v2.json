@@ -1,0 +1,36 @@
+{
+  "cost_accounting": {
+    "billing_reconciliation": {
+      "arithmetic_reconciled": true,
+      "billing_reconciled": false,
+      "note": "provider usage capture not yet implemented (M1/G7); billing remains open"
+    },
+    "per_arm_corrected": {
+      "baseline": {
+        "accepted_tasks_units": 55,
+        "cost_per_accepted_task_usd": 0.008679,
+        "total_cost_usd": 0.47732
+      },
+      "candidate": {
+        "accepted_tasks_units": 72,
+        "cost_per_accepted_task_usd": 0.008797,
+        "total_cost_usd": 0.63342
+      }
+    },
+    "prior_pooled_corrected_values_usd": {
+      "baseline": 0.010098,
+      "candidate": 0.007713
+    }
+  },
+  "interpretation": {
+    "billing": "no reconciled billing established",
+    "corrected_per_arm": "candidate marginally more expensive (baseline $0.008679 vs candidate $0.008797)",
+    "previous_claimed_cost_advantage": "INVALID"
+  },
+  "reason_for_supersede": "v1 reported incorrect 'prior invalid pooled' figures ($0.020195 / $0.015427) by dividing the pooled total by one arm instead of two; correct values are $0.010098 (baseline) and $0.007713 (candidate). The original v1 is preserved; this record supersedes its interpretation only, never the underlying S12 observations.",
+  "supersedes": {
+    "path": "evidence/week6/s13/correction-record.json",
+    "sha256": "c729905e4db19fa05fa2e32be81d374463c0e093f2956799585e2470e468406f"
+  },
+  "version": "2"
+}

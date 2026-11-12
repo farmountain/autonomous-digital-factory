@@ -15,13 +15,16 @@ def cost_per_accepted_task(arm_total_cost: float, accepted_tasks: int) -> float 
     return arm_total_cost / accepted_tasks
 
 
-def aggregate_cost_per_tasks(total_cost: float, arms: dict[str, float]) -> float:
-    """Prior (invalid) pooled formula retained only for auditable comparison:
-    total_cost / (n_arms * per-arm tasks). NOT a recommended figure."""
-    n = len(arms)
-    if n == 0 or sum(arms.values()) == 0:
-        return 0.0
-    return total_cost / n / sum(arms.values())
+def cost_pooled_prior(
+    total_cost: float, n_arms: int, arm_accepted_tasks: int
+) -> float | None:
+    """Prior (invalidated) pooled formula, retained for auditable comparison only:
+    pooled total divided by n_arms then by that arm's accepted tasks. FIXED divisor
+    (R2): previously the code divided by one arm instead of n_arms, producing
+    $0.020195/$0.015427 rather than the correct $0.010098/$0.007713."""
+    if n_arms <= 0 or arm_accepted_tasks <= 0:
+        return None
+    return total_cost / n_arms / arm_accepted_tasks
 
 
 class BillingReconciliation:
