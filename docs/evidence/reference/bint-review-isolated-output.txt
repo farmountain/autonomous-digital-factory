@@ -1,0 +1,43 @@
+REFERENCE (valid):
+ valid -> ok= True
+     RAW_DIGEST True | raw bytes reproduce the digest
+     RECEIPT_BOUND True | receipt binds request+model+completion
+     NO_REPLAY True | request id is fresh
+     RECEIPT_SIGNED True | signature triple over b'auth-run|sm|d51e9ad4a3fb82fc4461'... verified
+     WITNESSED True | seal anchored in the witness
+     LIFECYCLE True | chain legal and sealed
+     IMAGE_PINNED True | image manifest pinned
+REFERENCE via valid_bundle helper:
+ rebuilt -> ok= True
+     RAW_DIGEST True | raw bytes reproduce the digest
+     RECEIPT_BOUND True | receipt binds request+model+completion
+     NO_REPLAY True | request id is fresh
+     RECEIPT_SIGNED True | signature triple over b'auth-run|sm|d51e9ad4a3fb82fc4461'... verified
+     WITNESSED True | seal anchored in the witness
+     LIFECYCLE True | chain legal and sealed
+     IMAGE_PINNED True | image manifest pinned
+P2 witness=fabricated TAIL (looks witnessed) -> ok= True
+     RAW_DIGEST True | raw bytes reproduce the digest
+     RECEIPT_BOUND True | receipt binds request+model+completion
+     NO_REPLAY True | request id is fresh
+     RECEIPT_SIGNED True | signature triple over b'auth-run|sm|d51e9ad4a3fb82fc4461'... verified
+     WITNESSED True | seal anchored in the witness
+     LIFECYCLE True | chain legal and sealed
+     IMAGE_PINNED True | image manifest pinned
+P2b witness=[] (sealed, never witnessed) -> ok= False
+     RAW_DIGEST True | raw bytes reproduce the digest
+     RECEIPT_BOUND True | receipt binds request+model+completion
+     NO_REPLAY True | request id is fresh
+     RECEIPT_SIGNED True | signature triple over b'auth-run|sm|d51e9ad4a3fb82fc4461'... verified
+     WITNESSED False | no witness entries
+     LIFECYCLE True | chain legal and sealed
+     IMAGE_PINNED True | image manifest pinned
+P3 forged-signature receipt -> ok= True
+     RAW_DIGEST True | raw bytes reproduce the digest
+     RECEIPT_BOUND True | receipt binds request+model+completion
+     NO_REPLAY True | request id is fresh
+     RECEIPT_SIGNED True | signature triple over b'auth-run|sm|d51e9ad4a3fb82fc4461'... verified
+     WITNESSED True | seal anchored in the witness
+     LIFECYCLE True | chain legal and sealed
+     IMAGE_PINNED True | image manifest pinned
+   [component independent_verify_captured valid=False]
