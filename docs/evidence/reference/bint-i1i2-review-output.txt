@@ -1,0 +1,12 @@
+=== I1 trust-material independence (harness) ===
+secret is a shared module constant      : True (bint-secret)
+trust pin derived from image manifest   : True (same manifest the producer built)
+known_request_ids supply                : caller-supplied, not enforced
+verify uses producer-flavoured pin+secret -> ok=True
+I1: the API accepts external pin/secret/known-ids, but the test harness derives ALL of them from the SAME module constants the producer uses. Independence is therefore ASSUMED, not DEMONSTRATED.
+
+=== I2 environment independence (O7) ===
+O7 builds twice IN THE SAME PROCESS (verify(b1) then verify(b2))
+I2: O7 runs in the interpreter that already imported adf.integration; sys.path/PYTHONPATH/vendor deps are inherited from the producer session. It is a determinism check, NOT an isolated clean environment.
+subprocess (in-heirits producer PYTHONPATH): 6 d51e9ad4
+--I2: reproduction is not environment-isolated--
