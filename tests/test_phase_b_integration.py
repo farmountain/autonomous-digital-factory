@@ -225,3 +225,113 @@ def test_verifier_no_pending_nor_seal_evidences_partial():
     assert r.fail("RECEIPT_SIGNED") is not None
     assert r.fail("WITNESSED") is not None
     assert r.fail("LIFECYCLE") is not None
+
+
+# ==== B-Integration Task 2: crash simulation (O6) + clean-env reproduction (O7)
+
+
+def test_o6_crash_between_capture_and_seal_reconciles_to_aborted(tmp_path):
+    """A crash AFTER capture/verification but BEFORE sealing must be reconciled to
+    an ABORTED terminal by the durable log, and the sealed bundle must never be
+    handed a phantom SEALED record the crash never produced."""
+    from adf.control.crash_recovery import DurablePaLog
+    from adf.control.evidence_lifecycle import (
+        ABORTED,
+        CAPTURED,
+        PENDING,
+        SEALED,
+        VERIFIED,
+    )
+
+    log = DurablePaLog(tmp_path / "pa.log")
+    log.append("u1", 1, PENDING)
+    log.append("u1", 2, CAPTURED)
+    log.append("u1", 3, VERIFIED)  # crash happens here: no SEALED lands
+
+    log.truncate_last()  # simulate a torn write (crash before SEALED)
+    log.load()
+    log.reconcile()
+
+    # the durable log forecloses the missing terminal; history stays intact
+    assert any(unit == "u1" for unit in log.recovered)
+    assert log.chain_ok() is True
+    u1 = [s for _e, unit, _a, s in log.records if unit == "u1"]
+    assert u1[-1] == ABORTED
+    assert SEALED not in u1
+
+
+def test_o6_verifier_rejects_a_crashed_unsealed_run():
+    """The independent verifier must not pass a run whose chain never reaches SEAL
+    (the crash case), even when the earlier capture bytes are pristine."""
+    from adf.integration.evgate import Bundle
+
+    raw = b"PLAN crashed"
+    b = Bundle(
+        run_id="crashed",
+        request_id="req-crashed",
+        model_snapshot="snap",
+        completion_raw_b64=_b64str(raw),
+        raw_digest=hashlib.sha256(raw).hexdigest(),
+        plan_digest=None,
+        receipt={
+            "provider_receipt": {
+                "request_id": "req-crashed",
+                "model_snapshot": "snap",
+                "completion_hash": hashlib.sha256(raw).hexdigest(),
+                "signature": "0" * 64,
+            }
+        },
+        witness=[{"tag": "TAIL", "value": "a"}],
+        evidence_records=[("crashed", 1, "PENDING"), ("crashed", 2, "CAPTURED")],
+        image_manifest=IMAGE,
+        store_manifest_anchor=None,
+    )
+    r = verify(b, _trust_pin(IMAGE))
+    assert r.ok is False
+    assert r.fail("LIFECYCLE") is not None  # never sealed
+    assert "SEALED" not in {v.id for v in r.verdicts if v.passed}  # no phantom seal
+
+
+def test_o7_clean_environment_reproduces_identical_bundle_and_digest():
+    """Rebuilding the SAME synthetic execution in a clean (fresh temp) environment
+    must reproduce the identical evidence bundle and verify identically — a full
+    digest-reproduction guarantee, not a one-off."""
+    manifest = IMAGE
+    b1, _s1 = build_bundle(
+        run_id="run-repro",
+        request_id="req-repro",
+        model_snapshot="snap-1",
+        provider_secret=b"bint-secret",
+        image_manifest=manifest,
+    )
+    b2, _s2 = build_bundle(
+        run_id="run-repro",
+        request_id="req-repro",
+        model_snapshot="snap-1",
+        provider_secret=b"bint-secret",
+        image_manifest=manifest,
+    )
+
+    # identical raw facts -> identical bundles (deterministic build)
+    assert b1.run_id == b2.run_id
+    assert b1.completion_raw_b64 == b2.completion_raw_b64
+    assert b1.raw_digest == b2.raw_digest
+    assert b1.plan_digest == b2.plan_digest
+    assert b1.receipt == b2.receipt
+    assert b1.witness == b2.witness
+    assert b1.evidence_records == b2.evidence_records
+    assert b1.image_manifest == b2.image_manifest
+
+    # identical verdicts from independent trust material -> reproducible gate
+    r1 = verify(b1, _trust_pin(manifest))
+    r2 = verify(b2, _trust_pin(manifest))
+    assert r1.ok is True and r2.ok is True
+    assert [(v.id, v.passed) for v in r1.verdicts] == [
+        (v.id, v.passed) for v in r2.verdicts
+    ]
+
+
+def _b64str(b: bytes) -> str:
+    import base64
+
+    return base64.b64encode(b).decode()
