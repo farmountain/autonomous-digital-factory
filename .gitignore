@@ -7,3 +7,14 @@ htmlcov/
 .env
 *.pyc
 *.egg-info/
+# Terraform: local plugin cache and any local crash/overrides; the lock file
+# (.terraform.lock.hcl) is COMMITTED for provider version pinning.
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform.tfvars

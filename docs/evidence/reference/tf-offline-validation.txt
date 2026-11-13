@@ -1,0 +1,12 @@
+[1/5] terraform fmt --check (in /home/user/autonomous-digital-factory/terraform)
+[2/5] terraform validate
+[32m[1mSuccess![0m The configuration is valid.
+[0m
+[3/5] secret scan (credential patterns in tracked .tf/.tfvars)
+  ok: no credential literals
+[4/5] provider version pin (lock file present)
+  ok: provider versions pinned in lock file
+  ok: BytePlus provider(s) pinned
+[5/5] state isolation (evidence buckets not used as state backend)
+  ok: evidence buckets isolated from Terraform state
+ALL OFFLINE VALIDATION PASSED
