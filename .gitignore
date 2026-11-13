@@ -18,3 +18,7 @@ override.tf.json
 *_override.tf
 *_override.tf.json
 terraform.tfvars
+*.tfvars
+# Saved plans and crash logs contain sensitive values — never commit (B-EXT-1 plan files: dangerous)
+*.plan
+crash.log
