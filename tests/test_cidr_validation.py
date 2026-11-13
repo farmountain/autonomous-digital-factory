@@ -29,18 +29,18 @@ VARIABLES_TF = REPO / "terraform" / "variables.tf"
 
 # (label, cidr, expected_condition_value) — expected True = accept, False = reject
 CASES = [
-    ("ipv4-broad-any",       "0.0.0.0/0",   False),
-    ("ipv4-broad-8",         "10.0.0.0/8",  False),
-    ("ipv6-broad-any",       "::/0",        False),
-    ("ipv6-broad-8",         "2001:db8::/8", False),
-    ("invalid-no-slash",     "notacidr",    False),
-    ("invalid-garbage",      "10.0.0.0/garbage", False),
-    ("invalid-octet",        "999.1.1.1/24", False),
-    ("ipv4-narrow-16",       "10.0.0.0/16", True),
-    ("ipv4-host-32",         "203.0.113.5/32", True),
-    ("ipv4-prefix-29",       "203.0.113.9/29", True),
-    ("ipv6-host-128",        "2001:db8::42/128", True),
-    ("ipv6-narrow-64",       "2001:db8::/64", True),
+    ("ipv4-broad-any", "0.0.0.0/0", False),
+    ("ipv4-broad-8", "10.0.0.0/8", False),
+    ("ipv6-broad-any", "::/0", False),
+    ("ipv6-broad-8", "2001:db8::/8", False),
+    ("invalid-no-slash", "notacidr", False),
+    ("invalid-garbage", "10.0.0.0/garbage", False),
+    ("invalid-octet", "999.1.1.1/24", False),
+    ("ipv4-narrow-16", "10.0.0.0/16", True),
+    ("ipv4-host-32", "203.0.113.5/32", True),
+    ("ipv4-prefix-29", "203.0.113.9/29", True),
+    ("ipv6-host-128", "2001:db8::42/128", True),
+    ("ipv6-narrow-64", "2001:db8::/64", True),
 ]
 
 
@@ -92,10 +92,12 @@ def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
 
 
 @pytest.mark.skipif(
-    _resolve_terraform() is None, reason="terraform CLI not available (offline gate SKIP, not FAIL)"
+    _resolve_terraform() is None,
+    reason="terraform CLI not available (offline gate SKIP, not FAIL)",
 )
 @pytest.mark.parametrize(
-    "label,cidr,expected", [(c[0], c[1], c[2]) for c in CASES],
+    "label,cidr,expected",
+    [(c[0], c[1], c[2]) for c in CASES],
     ids=[c[0] for c in CASES],
 )
 def test_machine_a_cidr_validation(label: str, cidr: str, expected: bool) -> None:
@@ -108,7 +110,8 @@ def test_machine_a_cidr_validation(label: str, cidr: str, expected: bool) -> Non
 
 
 @pytest.mark.parametrize(
-    "label,cidr,expected", [(c[0], c[1], c[2]) for c in CASES],
+    "label,cidr,expected",
+    [(c[0], c[1], c[2]) for c in CASES],
     ids=[c[0] for c in CASES],
 )
 def test_machine_b_cidr_validation(label: str, cidr: str, expected: bool) -> None:
@@ -139,5 +142,9 @@ def test_condition_rejects_broad_and_accepts_narrow() -> None:
         pytest.skip("terraform CLI not available")
     for name in ("machine_a_cidr", "machine_b_cidr"):
         cond = _condition_for(name)
-        assert _eval_condition(tf, cond, "0.0.0.0/0") is False, f"{name}: /0 must reject"
-        assert _eval_condition(tf, cond, "203.0.113.5/32") is True, f"{name}: /32 must accept"
+        assert _eval_condition(tf, cond, "0.0.0.0/0") is False, (
+            f"{name}: /0 must reject"
+        )
+        assert _eval_condition(tf, cond, "203.0.113.5/32") is True, (
+            f"{name}: /32 must accept"
+        )
