@@ -56,8 +56,10 @@ themselves; evidence of each must be shown explicitly before external deployment
 - This slice exercises the enforcement MECHANICS on local infrastructure with
   synthetic requests. It does NOT deploy a third-party hosted witness, real two-person
   credentials on an external protected branch, or provider signing keys.
-- Slice 2A (provider execution receipts) and Slice 2B (immutable runtime): proposed,
-  to be developed and tested with synthetic receipts and local images as SEPARATE
-  offline tasks; NOT authorized to begin.
+- Slice 2A (provider execution receipts) and Slice 2B (immutable runtime): SEPARATE
+  offline tasks, developed and tested with synthetic receipts and local images.
+  AUTHORIZED by the GO of 2026-11-13 (record: evidence/week6/s13/phase-b-2ab-authorization.md);
+  delivered in commits df65b98 + 4273415 as implementation- and component-tested
+  (NOT yet operationally validated; external deployment remains NOT AUTHORIZED).
 - Live planner execution, candidate adoption, production policy modification: NOT
   AUTHORIZED. Autonomous-learning claims: NOT DEMONSTRATED.

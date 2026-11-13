@@ -1,8 +1,12 @@
-# Phase B — Operational Trust Infrastructure (separate milestone, NOT STARTED)
+# Phase B — Operational Trust Infrastructure (separate milestone)
 
-Status: milestone defined. NOT AUTHORIZED to begin. Requires its own explicit GO,
-external infrastructure and credentials, and a separately scoped synthetic-integration
-and (later) live-experiment authorization.
+Status: partially started. The TWO OFFLINE slices (2A provider receipts, 2B
+immutable runtime) were AUTHORIZED by the GO of 2026-11-13
+(evidence/week6/s13/phase-b-2ab-authorization.md) and delivered as
+implementation- and component-tested commits df65b98 + 4273415. The EXTERNAL
+objectives below still require their own explicit GO, external infrastructure
+and credentials, and a separately scoped synthetic-integration and (later)
+live-experiment authorization; none of those are authorized by the offline GO.
 
 ## Objectives
 
