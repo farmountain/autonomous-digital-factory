@@ -63,6 +63,18 @@ variable "witness_service_user" {
   description = "Dedicated identity the witness service runs as (publish-only)."
 }
 
+variable "op_deploy_user" {
+  type        = string
+  default     = "adf-op-deploy"
+  description = "Deployment operator identity (runs Terraform + adapters, owns state)."
+}
+
+variable "verifier_user" {
+  type        = string
+  default     = "adf-verifier"
+  description = "Independent verifier identity (Machine B custody; read-only evidence + K4)."
+}
+
 # ---- Provider credentials (NEVER committed; empty default for offline validate) ----
 variable "byteplus_access_key" {
   type        = string

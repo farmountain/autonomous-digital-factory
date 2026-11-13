@@ -13,8 +13,3 @@ output "evidence_buckets" {
   value       = sort([for b in byteplus_tos_bucket.evidence : b.bucket_name])
   description = "Five TOS evidence buckets (WORM applied via adapter at deployment)."
 }
-
-output "witness_service_user" {
-  value       = byteplus_iam_user.witness_service.id
-  description = "Dedicated witness identity (publish-only)."
-}
