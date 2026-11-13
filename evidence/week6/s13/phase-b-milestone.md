@@ -3,10 +3,14 @@
 Status: partially started. The TWO OFFLINE slices (2A provider receipts, 2B
 immutable runtime) were AUTHORIZED by the GO of 2026-11-13
 (evidence/week6/s13/phase-b-2ab-authorization.md) and delivered as
-implementation- and component-tested commits df65b98 + 4273415. The EXTERNAL
-objectives below still require their own explicit GO, external infrastructure
-and credentials, and a separately scoped synthetic-integration and (later)
-live-experiment authorization; none of those are authorized by the offline GO.
+implementation- and component-tested commits df65b98 + 4273415. The offline
+INTEGRATION gate (B-Integration, evidence/week6/s13/phase-b-integration.md) was
+AUTHORIZED by the verbatim GO "===》 authorised B Integration" and delivered as
+the end-to-end evidence-chain verifier in commits d6ec8a4 + f93b210 (offline,
+synthetic). The EXTERNAL objectives below still require their own explicit GO,
+external infrastructure and credentials, and a separately scoped
+synthetic-integration and (later) live-experiment authorization; none of those
+are authorized by either offline GO.
 
 ## Objectives
 
