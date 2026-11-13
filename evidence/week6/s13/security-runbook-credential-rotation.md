@@ -34,15 +34,32 @@ In the Bitwarden web app, project `ADF-BEXT1-bootstrap`, update exactly two secr
 No other secret in the project is affected. Keep this project scoped to the two
 BytePlus-bootstrap secrets only (never mix AI keys / personal passwords).
 
-### Step 3 — Verify the new key authenticates (read-only)
+### Step 3 — Verify (two SEPARATE checks; R3a and R3b are distinct, never conflated)
 
-From a terminal the owner controls, confirm the new credential resolves to the
-intended bootstrap identity WITHOUT printing it — e.g. via `bws -o none run` once
-already loaded:
+**R3a — Safe presence check (no value output).**
+Confirm the two credential variables are injected WITHOUT printing their values.
+The `env` form is FORBIDDEN here (it prints the injected TF_VAR_* values back to
+the line, re-exposing the credentials — the same leak as the incident). Use a
+presence check that emits nothing but a confirmation line:
 
-  bws -o none run --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- env
+  bws -o none run --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- \
+    sh -c '
+      test -n "$TF_VAR_byteplus_access_key" &&
+      test -n "$TF_VAR_byteplus_secret_key" &&
+      printf "Both credential variables are present.\n"
+    '
 
-(Check TF_VAR names are present; do not print values.)
+Expected output: exactly `Both credential variables are present.` — nothing more.
+
+**R3b — Read-only IAM identity check (separate check).**
+The presence check proves only that variables were injected; it does NOT prove
+the new key authenticates as `adf-bootstrap-admin`. Perform a read-only IAM
+identity query (e.g. GetUser/GetCallerIdentity / a listing call that returns the
+principal identity) and RECORD ONLY the identity name and the request result —
+never the credential value. This must run via the value-safe injection
+(`bws -o none run -- ... <read-only-identity-query>`) and be verified to make
+no create/change/delete call. Record the confirmed principal identity (expected:
+`adf-bootstrap-admin`) and success/failure into the incident record (R6).
 
 ### Step 4 — Revoke the OLD (exposed) access key
 

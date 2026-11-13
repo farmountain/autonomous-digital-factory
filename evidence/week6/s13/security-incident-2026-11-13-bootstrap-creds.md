@@ -86,7 +86,10 @@ Notes on B/C:
 - [ ] R2. Update BWS `ADF-BEXT1-bootstrap`:
       `TF_VAR_byteplus_access_key`, `TF_VAR_byteplus_secret_key`
       with the new values — without printing the secret values.
-- [ ] R3. Verify the new key authenticates the intended IAM identity (read-only check).
+- [ ] R3a. Verify the new key's two credential variables are injected WITHOUT
+      outputting values (presence check only — the `env` form is forbidden).
+- [ ] R3b. Verify (read-only IAM identity query) that the actual authenticating
+      identity is `adf-bootstrap-admin`; record identity + result only.
 - [ ] R4. Revoke/delete the OLD access key.
 - [ ] R5. Check BytePlus audit logs for any unexpected API call in the exposure window
       (2026-11-13, around 13:2x UTC and before) using the old key.
