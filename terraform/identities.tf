@@ -38,12 +38,6 @@ resource "byteplus_iam_policy" "op_deploy" {
         "tos:SetBucketPolicy"]
         Resource = ["*"]
       },
-      # IAM so it can build the witness + verifier identities
-      {
-        Effect   = "Allow"
-        Action   = ["iam:CreateUser", "iam:CreatePolicy", "iam:AttachUserPolicy"]
-        Resource = ["*"]
-      },
       {
         Effect = "Deny"
         Action = ["tos:DeleteObject", "tos:DeleteBucket",
