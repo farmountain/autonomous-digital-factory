@@ -1,0 +1,4 @@
+F1 valid , F2 real TAIL: ok=True RECEIPT_SIGNED=True RECEIPT_BOUND=True WITNESSED=True
+F1 forged, F2 real TAIL: ok=False RECEIPT_SIGNED=False RECEIPT_BOUND=True WITNESSED=True
+F1 valid , F2 fabricated TAIL: ok=False RECEIPT_SIGNED=True RECEIPT_BOUND=True WITNESSED=False
+F1 no-secret: ok= False RECEIPT_SIGNED= False (fail-closed expected)
