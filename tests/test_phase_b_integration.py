@@ -33,6 +33,7 @@ def _trust_pin(image_manifest: dict[str, str]) -> str:
 
 
 IMAGE = {"src/adf/governance/claims_gate.py": "0" * 64}
+SECRET = b"bint-secret"  # provider verification secret supplied to the verifier
 
 
 @pytest.fixture
@@ -42,15 +43,15 @@ def bundle():
         run_id="run-bint-1",
         request_id="req-bint-1",
         model_snapshot="snap-1",
-        provider_secret=b"bint-secret",
+        provider_secret=SECRET,
         image_manifest=manifest,
     )
-    return b, arts, _trust_pin(manifest)
+    return b, arts, _trust_pin(manifest), SECRET
 
 
 def test_o1_end_to_end_capture_is_consumable(bundle):
-    b, arts, pin = bundle
-    result = verify(b, pin)
+    b, arts, pin, secret = bundle
+    result = verify(b, pin, provider_secret=secret)
     assert result.ok is True
     expected = {
         "RAW_DIGEST",
@@ -68,8 +69,8 @@ def test_o2_independent_reconstruction_does_not_trust_stored_fields(bundle):
     """The verifier recomputes the digest from the raw BYTES, not from the stored
     `raw_digest` field. Mutating the bytes while leaving the field unchanged must
     flip the verdict — proving the producer's recorded digest is never trusted."""
-    b, _arts, pin = bundle
-    assert verify(b, pin).ok is True
+    b, _arts, pin, secret = bundle
+    assert verify(b, pin, provider_secret=secret).ok is True
 
     # tamper the underlying bytes only; keep the stored digest field intact
     import base64
@@ -87,45 +88,76 @@ def test_o2_independent_reconstruction_does_not_trust_stored_fields(bundle):
         image_manifest=b.image_manifest,
         store_manifest_anchor=b.store_manifest_anchor,
     )
-    r = verify(b2, pin)
+    r = verify(b2, pin, provider_secret=secret)
     assert r.ok is False
     assert r.fail("RAW_DIGEST") is not None
 
 
-def test_o3_correctly_structured_but_wrongly_signed_receipt_rejected(bundle):
-    """A receipt with the right shape (all fields present, right request+model) but
-    a forged signature must not pass the independent component gate in the flow."""
-    b, arts, pin = bundle
-    raw = b.completion_raw_b64
+def test_o3_forged_signature_rejected_by_integration_verify(bundle):
+    """F1: the replay-objective O3 check MUST be exercised by evgate.verify()
+    directly. A correctly-structured receipt (right request/model, hash of the real
+    bytes) whose SIGNATURE is forged must NOT pass at the integration layer."""
+    b, _arts, pin, secret = bundle
     import base64
 
-    raw_bytes = base64.b64decode(raw.encode())
-    rec = ProviderReceipt(
+    raw_bytes = base64.b64decode(b.completion_raw_b64.encode())
+    forged = ProviderReceipt(
         request_id=b.request_id,
         model_snapshot=b.model_snapshot,
         completion_hash=hashlib.sha256(raw_bytes).hexdigest(),
         signature="0" * 64,  # structurally complete, signature forged
     )
-    # the integration bundle's receipt must FAIL the independent verification
-    verdict = independent_verify_captured(
-        {"provider_receipt": rec.__dict__}, raw_bytes, b"bint-secret"
+    b_forged = b.__class__(
+        run_id=b.run_id,
+        request_id=b.request_id,
+        model_snapshot=b.model_snapshot,
+        completion_raw_b64=b.completion_raw_b64,
+        raw_digest=b.raw_digest,
+        plan_digest=b.plan_digest,
+        receipt={"provider_receipt": forged.__dict__},
+        witness=b.witness,
+        evidence_records=b.evidence_records,
+        image_manifest=b.image_manifest,
+        store_manifest_anchor=b.store_manifest_anchor,
     )
-    assert verdict.valid is False
-    assert verdict.signature_ok is False
+    # integration-level rejection (the review's F1 requirement)
+    r = verify(b_forged, pin, provider_secret=secret)
+    assert r.ok is False
+    assert r.fail("RECEIPT_SIGNED") is not None
+    # component cross-check stays true (both gates agree)
+    assert (
+        independent_verify_captured(
+            {"provider_receipt": forged.__dict__}, raw_bytes, secret
+        ).valid
+        is False
+    )
+
+
+def test_o3_missing_provider_secret_fails_closed(bundle):
+    """F1: without the provider verification secret the verifier CANNOT confirm a
+    signature; it must not mark the receipt signed — fail closed, not assume."""
+    b, _arts, pin, _secret = bundle
+    r = verify(b, pin)  # no provider_secret
+    assert r.ok is False
+    assert r.fail("RECEIPT_SIGNED") is not None
 
 
 def test_o4_replayed_request_id_rejected(bundle):
     """The replay guard uses an independently-held set of already-seen request ids,
     not anything in the bundle — a previously-seen id must be rejected."""
-    b, _arts, pin = bundle
-    assert verify(b, pin, known_request_ids=frozenset()).ok is True
-    r = verify(b, pin, known_request_ids=frozenset({b.request_id}))
+    b, _arts, pin, secret = bundle
+    assert (
+        verify(b, pin, provider_secret=secret, known_request_ids=frozenset()).ok is True
+    )
+    r = verify(
+        b, pin, provider_secret=secret, known_request_ids=frozenset({b.request_id})
+    )
     assert r.ok is False
     assert r.fail("NO_REPLAY") is not None
 
 
 def test_o4_receipt_bound_to_different_model_or_completion_rejected(bundle):
-    b, _arts, pin = bundle
+    b, _arts, pin, secret = bundle
     # bind to a different completion: request_id/model unchanged, hash of other bytes
     other = hashlib.sha256(b"other-completion").hexdigest()
     b2 = b.__class__(
@@ -148,16 +180,16 @@ def test_o4_receipt_bound_to_different_model_or_completion_rejected(bundle):
         image_manifest=b.image_manifest,
         store_manifest_anchor=b.store_manifest_anchor,
     )
-    r = verify(b2, pin)
+    r = verify(b2, pin, provider_secret=secret)
     assert r.ok is False
     assert r.fail("RECEIPT_BOUND") is not None
 
 
 def test_o5_image_manifest_not_pinned_in_trust_root_rejected(bundle):
-    b, _arts, _pin = bundle
+    b, _arts, _pin, secret = bundle
     # correct manifest bytes but the independently-held trust pin disagrees
     wrong_pin = "5" * 64
-    r = verify(b, wrong_pin)
+    r = verify(b, wrong_pin, provider_secret=secret)
     assert r.ok is False
     assert r.fail("IMAGE_PINNED") is not None
 
@@ -183,7 +215,7 @@ def test_verifier_does_not_consume_producer_pass(bundle):
     independent trust material. A producer-supplied 'pass' field must be ignored —
     the raw capture carries no such field, and a bundle that lacks witness coverage
     fails even if the data 'looks' sealed."""
-    b, _arts, pin = bundle
+    b, _arts, pin, secret = bundle
     # strip witness coverage while keeping the same sealed-looking lifecycle
     b2 = b.__class__(
         run_id=b.run_id,
@@ -198,7 +230,32 @@ def test_verifier_does_not_consume_producer_pass(bundle):
         image_manifest=b.image_manifest,
         store_manifest_anchor=b.store_manifest_anchor,
     )
-    r = verify(b2, pin)
+    r = verify(b2, pin, provider_secret=secret)
+    assert r.ok is False
+    assert r.fail("WITNESSED") is not None
+
+
+def test_f2_fabricated_tail_rejected_by_integration_verify(bundle):
+    """F2: a producer-fabricated TAIL must NOT satisfy the witness check. The TAIL
+    must match the recomputed chain anchor; an arbitrary anchor fails even though a
+    TAIL-tagged entry is present and the lifecycle reached SEAL."""
+    b, _arts, pin, secret = bundle
+    fabricated = list(b.witness)
+    fabricated[-1] = {"tag": "TAIL", "value": "ARBITRARY_FALSE_ANCHOR"}
+    b2 = b.__class__(
+        run_id=b.run_id,
+        request_id=b.request_id,
+        model_snapshot=b.model_snapshot,
+        completion_raw_b64=b.completion_raw_b64,
+        raw_digest=b.raw_digest,
+        plan_digest=b.plan_digest,
+        receipt=b.receipt,
+        witness=fabricated,  # a TAIL is present, but it is not the chain anchor
+        evidence_records=b.evidence_records,
+        image_manifest=b.image_manifest,
+        store_manifest_anchor=b.store_manifest_anchor,
+    )
+    r = verify(b2, pin, provider_secret=secret)
     assert r.ok is False
     assert r.fail("WITNESSED") is not None
 
@@ -323,8 +380,8 @@ def test_o7_clean_environment_reproduces_identical_bundle_and_digest():
     assert b1.image_manifest == b2.image_manifest
 
     # identical verdicts from independent trust material -> reproducible gate
-    r1 = verify(b1, _trust_pin(manifest))
-    r2 = verify(b2, _trust_pin(manifest))
+    r1 = verify(b1, _trust_pin(manifest), provider_secret=SECRET)
+    r2 = verify(b2, _trust_pin(manifest), provider_secret=SECRET)
     assert r1.ok is True and r2.ok is True
     assert [(v.id, v.passed) for v in r1.verdicts] == [
         (v.id, v.passed) for v in r2.verdicts

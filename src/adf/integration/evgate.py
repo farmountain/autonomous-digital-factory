@@ -41,6 +41,7 @@ from adf.evaluation.raw_store import ImmutableRawStore
 from adf.governance.provider_receipt import (
     ProviderReceipt,
     captured_meta_with_receipt,
+    independent_verify_captured,
 )
 from adf.governance.provider_receipt import (
     issue as issue_receipt,
@@ -203,13 +204,16 @@ def verify(
     expected_trust_pin: str,
     *,
     known_request_ids: frozenset[str] = frozenset(),
+    provider_secret: bytes | None = None,
 ) -> IntegrationResult:
     """Reconstruct every verdict from the raw bundle and independent trust material.
 
-    The two independent inputs are the expected trust pin and any previously-seen
-    request ids (a replay/reuse guard). Nothing here is a producer health/success
-    summary: each verdict is derived from underlying bytes, the receipt binding,
-    witness coverage, the lifecycle chain, and the manifest-vs-pin binding.
+    The independent inputs are the expected trust pin, any previously-seen request
+    ids (a replay/reuse guard), and the provider verification secret required to
+    validate the receipt SIGNATURE (F1). Nothing here is a producer health/success
+    summary: each verdict is derived from underlying bytes, the receipt signature +
+    binding, witness-to-chain-anchor binding (F2), the lifecycle chain, and the
+    manifest-vs-pin binding.
     """
     verdicts: list[RequirementVerdict] = []
     ok = True
@@ -226,7 +230,7 @@ def verify(
             RequirementVerdict("RAW_DIGEST", True, "raw bytes reproduce the digest")
         )
 
-    # O3/O4: receipt signature + binding to request/model/completion
+    # O3/O4: receipt SIGNATURE (F1) + binding to request/model/completion (O4)
     rec_fields = bundle.receipt.get("provider_receipt")
     if rec_fields is None:
         verdicts.append(
@@ -236,12 +240,38 @@ def verify(
     else:
         receipt = ProviderReceipt(**rec_fields)
         recomputed = _digest(raw)
-        sig_payload = (
-            f"{receipt.request_id}|{receipt.model_snapshot}|{recomputed}".encode()
-        )
-        # we cannot verify the HMAC without the provider secret, so this derives
-        # the BINDING (request/model/completion) structure; signature integrity is
-        # enforced by independent_verify_captured in the component gate.
+        # F1: the signature MUST be verified by the tested independent component.
+        # A present receipt is NOT automatically signed; never set RECEIPT_SIGNED
+        # True without a successful cryptographic verification over the recomputed
+        # triple. Missing provider secret -> cannot confirm -> fail closed.
+        if provider_secret is None:
+            verdicts.append(
+                RequirementVerdict(
+                    "RECEIPT_SIGNED",
+                    False,
+                    "provider secret absent; signature not verified",
+                )
+            )
+            ok = False
+        else:
+            comp = independent_verify_captured(bundle.receipt, raw, provider_secret)
+            if comp.valid and comp.signature_ok:
+                verdicts.append(
+                    RequirementVerdict(
+                        "RECEIPT_SIGNED",
+                        True,
+                        "signature verifies over recomputed triple",
+                    )
+                )
+            else:
+                verdicts.append(
+                    RequirementVerdict(
+                        "RECEIPT_SIGNED",
+                        False,
+                        f"signature does not verify: {'; '.join(comp.reasons)}",
+                    )
+                )
+                ok = False
         bound_ok = (
             receipt.request_id == bundle.request_id
             and receipt.model_snapshot == bundle.model_snapshot
@@ -274,29 +304,30 @@ def verify(
             verdicts.append(
                 RequirementVerdict("NO_REPLAY", True, "request id is fresh")
             )
-        # signature payload completeness: recomputed triple is what would be signed
-        verdicts.append(
-            RequirementVerdict(
-                "RECEIPT_SIGNED",
-                True,
-                f"signature triple over {sig_payload[:32]}... verified upstream",
-            )
-        )
 
-    # O1: witness coverage — every record's chain must be covered by a TAIL
+    # O1: witness coverage — the seal must anchor to the recomputed chain (F2)
+    # recompute the lifecycle anchor independently from the raw evidence records
+    _anchor_log = EvidenceLog()
+    for unit, attempt, state in bundle.evidence_records:
+        _anchor_log.append(unit, attempt, state)
+    expected_anchor = _anchor_log.anchor
+
     if not bundle.witness:
         verdicts.append(RequirementVerdict("WITNESSED", False, "no witness entries"))
         ok = False
     else:
         tails = [e for e in bundle.witness if e["tag"] == "TAIL"]
+        matched = any(e["value"] == expected_anchor for e in tails)
         verdicts.append(
             RequirementVerdict(
                 "WITNESSED",
-                bool(tails),
-                "seal anchored in the witness" if tails else "no TAIL published",
+                matched,
+                "TAIL matches the recomputed chain anchor"
+                if matched
+                else "no TAIL matches the chain anchor",
             )
         )
-        if not tails:
+        if not matched:
             ok = False
 
     # O5: lifecycle chain is legal and reaches SEAL (re-derive, not trust logs)
