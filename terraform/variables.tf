@@ -24,7 +24,11 @@ variable "machine_a_cidr" {
   type        = string
   description = "Machine A (Singapore, orchestration) HTTPS source CIDR (narrow; fail-closed, no default)."
   validation {
-    condition     = can(cidrhost(var.machine_a_cidr, 0)) && (tonumber(split("/", var.machine_a_cidr)[1]) >= 9)
+    # Conditional form: guards the split() index from malformed input (&& in
+    # Terraform does NOT short-circuit, so a missing "/" would throw instead of
+    # yielding false). can() -> valid; prefix >= 9 accepts IPv4 /9-/32, IPv6
+    # /9-/128; /0-/8 both families and invalid CIDRs rejected.
+    condition     = can(cidrhost(var.machine_a_cidr, 0)) ? (tonumber(split("/", var.machine_a_cidr)[1]) >= 9) : false
     error_message = "machine_a_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
   }
   validation {
@@ -37,7 +41,7 @@ variable "machine_b_cidr" {
   type        = string
   description = "Machine B (verifier/recovery node) HTTPS source CIDR (narrow; fail-closed, no default)."
   validation {
-    condition     = can(cidrhost(var.machine_b_cidr, 0)) && (tonumber(split("/", var.machine_b_cidr)[1]) >= 9)
+    condition     = can(cidrhost(var.machine_b_cidr, 0)) ? (tonumber(split("/", var.machine_b_cidr)[1]) >= 9) : false
     error_message = "machine_b_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
   }
   validation {

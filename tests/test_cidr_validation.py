@@ -33,14 +33,19 @@ CASES = [
     ("ipv4-broad-8", "10.0.0.0/8", False),
     ("ipv6-broad-any", "::/0", False),
     ("ipv6-broad-8", "2001:db8::/8", False),
+    ("invalid-empty", "", False),
     ("invalid-no-slash", "notacidr", False),
+    ("invalid-no-slash-ip", "203.0.113.5", False),
     ("invalid-garbage", "10.0.0.0/garbage", False),
     ("invalid-octet", "999.1.1.1/24", False),
+    ("invalid-prefix-33", "10.0.0.0/33", False),
+    ("invalid-ipv4-in-v6range", "10.0.0.0/128", False),
     ("ipv4-narrow-16", "10.0.0.0/16", True),
     ("ipv4-host-32", "203.0.113.5/32", True),
     ("ipv4-prefix-29", "203.0.113.9/29", True),
     ("ipv6-host-128", "2001:db8::42/128", True),
     ("ipv6-narrow-64", "2001:db8::/64", True),
+    ("ipv6-boundary-9", "2001:db8::/9", True),
 ]
 
 
@@ -72,6 +77,13 @@ def _condition_for(name: str) -> str:
 
 
 def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
+    """Evaluate the committed condition for one CIDR via `terraform console`.
+
+    Returns the clean boolean ONLY when terraform exits 0 and prints exactly
+    ``true`` or ``false``. Any execution error (non-zero exit, unexpected
+    stderr, or stdout that is not a bare boolean) raises AssertionError so a
+    console failure is never misread as a valid ``false``.
+    """
     # Substitute the variable reference with the quoted literal CIDR.
     expr = condition.replace("var.machine_a_cidr", f'"{cidr}"').replace(
         "var.machine_b_cidr", f'"{cidr}"'
@@ -88,6 +100,18 @@ def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
             timeout=120,
         )
     text = out.stdout.strip()
+    if out.returncode != 0:
+        raise AssertionError(
+            f"terraform console exit={out.returncode} evaluating '{expr}': "
+            f"stderr={out.stderr.strip()[:200]!r}"
+        )
+    # A conditional expression is complete only for a given branch — but a stray
+    # preamble/parse notice would make stdout not exactly the boolean.
+    if text not in ("true", "false"):
+        raise AssertionError(
+            f"terraform console did not return a bare boolean for '{expr}': "
+            f"stdout={text!r} stderr={out.stderr.strip()[:200]!r}"
+        )
     return text == "true"
 
 
@@ -95,32 +119,18 @@ def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
     _resolve_terraform() is None,
     reason="terraform CLI not available (offline gate SKIP, not FAIL)",
 )
+@pytest.mark.parametrize("var_name", ["machine_a_cidr", "machine_b_cidr"])
 @pytest.mark.parametrize(
     "label,cidr,expected",
     [(c[0], c[1], c[2]) for c in CASES],
     ids=[c[0] for c in CASES],
 )
-def test_machine_a_cidr_validation(label: str, cidr: str, expected: bool) -> None:
+def test_cidr_validation(var_name: str, label: str, cidr: str, expected: bool) -> None:
     tf = _resolve_terraform()
     assert tf
-    cond = _condition_for("machine_a_cidr")
+    cond = _condition_for(var_name)
     assert _eval_condition(tf, cond, cidr) is expected, (
-        f"machine_a_cidr={cidr}: expected {'accept' if expected else 'reject'}"
-    )
-
-
-@pytest.mark.parametrize(
-    "label,cidr,expected",
-    [(c[0], c[1], c[2]) for c in CASES],
-    ids=[c[0] for c in CASES],
-)
-def test_machine_b_cidr_validation(label: str, cidr: str, expected: bool) -> None:
-    tf = _resolve_terraform()
-    if tf is None:
-        pytest.skip("terraform CLI not available (offline gate SKIP, not FAIL)")
-    cond = _condition_for("machine_b_cidr")
-    assert _eval_condition(tf, cond, cidr) is expected, (
-        f"machine_b_cidr={cidr}: expected {'accept' if expected else 'reject'}"
+        f"{var_name}={cidr}: expected {'accept' if expected else 'reject'}"
     )
 
 
