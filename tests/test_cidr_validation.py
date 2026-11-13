@@ -105,6 +105,14 @@ def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
             f"terraform console exit={out.returncode} evaluating '{expr}': "
             f"stderr={out.stderr.strip()[:200]!r}"
         )
+    # Independent stderr guard: a console that exits 0 and prints a boolean but
+    # ALSO wrote a warning/error to stderr must not be accepted as a clean
+    # result — otherwise a execution error can be misread as a valid boolean.
+    if out.stderr.strip():
+        raise AssertionError(
+            f"terraform console wrote to stderr for '{expr}': "
+            f"{out.stderr.strip()[:200]!r}"
+        )
     # A conditional expression is complete only for a given branch — but a stray
     # preamble/parse notice would make stdout not exactly the boolean.
     if text not in ("true", "false"):
