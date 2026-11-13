@@ -1,0 +1,19 @@
+O1 genuine TAIL                                ok=True  fail=[]
+O1 fabricated TAIL                             ok=False fail=['WITNESSED']
+O1 empty witness                               ok=False fail=['WITNESSED']
+O2 mutated bytes vs stored digest              ok=False fail=['RAW_DIGEST', 'RECEIPT_SIGNED', 'RECEIPT_BOUND']
+O3 valid receipt                               ok=True  fail=[]
+O3 forged signature                            ok=False fail=['RECEIPT_SIGNED']
+O3 missing provider secret                     ok=False fail=['RECEIPT_SIGNED']
+O4 fresh request id                            ok=True  fail=[]
+O4 replayed request id                         ok=True  fail=[]
+O4 replayed (known set)              ok=False fail=['NO_REPLAY']
+O4 misbound completion                         ok=False fail=['RECEIPT_SIGNED', 'RECEIPT_BOUND']
+O5 correct manifest pin                        ok=True  fail=[]
+O5 wrong trust pin                             ok=True  fail=[]
+O5 wrong trust pin (explicit)        ok=False fail=['IMAGE_PINNED']
+
+O5 wrong-pin check:
+   ok= False IMAGE_PINNED passed= False
+
+I2 altered runtime pin: manifest_pin_changed= True
