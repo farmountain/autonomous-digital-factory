@@ -53,3 +53,98 @@ def bindings_match(
         receipt.request_id == request_id
         and receipt.completion_hash == hashlib.sha256(completion_raw).hexdigest()
     )
+
+
+# ---------------------------------------------------------------------------
+# Slice 2A: CAPTURED-meta binding + INDEPENDENT A10 verification (V3.1-3).
+#
+# The single call in the hot path is `independent_verify_captured`. It must not
+# trust the caller to assert "a receipt exists"; it reconstructs the receipt
+# from the stored CAPTURED meta, RECOMPUTES the completion hash from the stored
+# raw bytes, and verifies the signature over that recomputed triple. A
+# fabricated-but-consistent store (chain-correct, count-matching) whose rows carry
+# no valid receipt therefore fails closed and can yield at most a LEGACY claim.
+# ---------------------------------------------------------------------------
+
+PROVIDER_NOT_PRODUCED = "unmodified since capture; NOT provider-produced"
+
+
+@dataclass(frozen=True)
+class ReceiptVerdict:
+    """Independent A10 verdict over one CAPTURED row's meta + raw bytes."""
+
+    valid: bool
+    signature_ok: bool
+    unmodified: bool
+    reasons: tuple[str, ...]
+
+
+CAPTURED_RECEIPT_KEY = "provider_receipt"
+
+
+def captured_meta_with_receipt(receipt: ProviderReceipt, **meta: object) -> dict:
+    """Embed the receipt into a CAPTURED meta dict so it persists with the row."""
+    return {
+        CAPTURED_RECEIPT_KEY: {
+            "request_id": receipt.request_id,
+            "model_snapshot": receipt.model_snapshot,
+            "completion_hash": receipt.completion_hash,
+            "signature": receipt.signature,
+        },
+        **meta,
+    }
+
+
+def receipt_from_meta(meta: dict) -> ProviderReceipt | None:
+    """Reconstruct a receipt from stored CAPTURED meta; None when absent/malformed."""
+    raw = meta.get(CAPTURED_RECEIPT_KEY)
+    if not isinstance(raw, dict):
+        return None
+    try:
+        return ProviderReceipt(
+            request_id=raw["request_id"],
+            model_snapshot=raw["model_snapshot"],
+            completion_hash=raw["completion_hash"],
+            signature=raw["signature"],
+        )
+    except KeyError:
+        return None
+
+
+def independent_verify_captured(
+    meta: dict, completion_raw: bytes, secret: bytes
+) -> ReceiptVerdict:
+    """Independent A10 check: recompute the hash from raw bytes, verify signature.
+
+    Neither the caller's assertion nor the stored completion_hash is trusted as
+    evidence of provider-production: both are re-derived from the raw bytes and
+    the provider secret. Fail-closed on signature, binding or presence.
+    """
+    receipt = receipt_from_meta(meta)
+    if receipt is None:
+        return ReceiptVerdict(
+            valid=False,
+            signature_ok=False,
+            unmodified=False,
+            reasons=(PROVIDER_NOT_PRODUCED,),
+        )
+
+    recomputed = hashlib.sha256(completion_raw).hexdigest()
+    if receipt.completion_hash != recomputed:
+        return ReceiptVerdict(
+            valid=False,
+            signature_ok=False,
+            unmodified=False,
+            reasons=("stored completion hash does not match captured bytes",),
+        )
+
+    expected = _sign(receipt.request_id, receipt.model_snapshot, recomputed, secret)
+    if not hmac.compare_digest(expected, receipt.signature):
+        return ReceiptVerdict(
+            valid=False,
+            signature_ok=False,
+            unmodified=True,
+            reasons=("provider signature does not verify over recomputed triple",),
+        )
+
+    return ReceiptVerdict(valid=True, signature_ok=True, unmodified=True, reasons=())
