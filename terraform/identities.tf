@@ -2,9 +2,16 @@
 #
 # Creates the THREE separate identities the authorization package requires
 # (boundary D: real custody separation), plus the policies that scope each.
-# The account OWNER (root) runs this once with administrator credentials; the
-# resulting op/witness/verifier identities are then used for routine work and
-# root is no longer used.
+# The Terraform Bootstrap EXECUTOR is the dedicated IAM identity
+# adf-bootstrap-admin (IAMFullAccess), whose credentials are supplied via the
+# Bitwarden Secrets Manager / Hermes adf-provisioning profile. Root does not
+# execute Terraform for routine deployment. adf-bootstrap-admin is a bootstrap
+# identity ONLY — it is not a resource here (never created/modified/destroyed by
+# this code) and its IAMFullAccess is never propagated to the run identities.
+#
+# NOTE (enforcement boundary): the applying credential is verified BEFORE apply
+# to be adf-bootstrap-admin (not root, not a full-access user). Terraform itself
+# cannot assert the caller's IAM identity; that is a console-side check.
 #
 # Policy-document format (verified): {"Statement":[{"Effect","Action","Resource"}]}
 # as shown in the official byteplus_iam_policy provider example.
@@ -34,8 +41,7 @@ resource "byteplus_iam_policy" "op_deploy" {
         Effect = "Allow"
         Action = ["vpc:CreateVpc", "vpc:CreateSubnet", "vpc:CreateSecurityGroup",
           "ecs:CreateInstance", "ecs:StartInstance", "ecs:StopInstance",
-          "tos:CreateBucket", "tos:CreateBucketEncryption",
-        "tos:SetBucketPolicy"]
+        "tos:CreateBucket", "tos:CreateBucketEncryption"]
         Resource = ["*"]
       },
       {

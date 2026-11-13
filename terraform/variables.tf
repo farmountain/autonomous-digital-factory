@@ -15,17 +15,35 @@ variable "project" {
   default     = "adf-bext1"
 }
 
-# ---- Network allow-lists (no secrets; CIDRs of trusted peers) ----
+# ---- Network allow-lists (no secrets; REQUIRED narrow CIDRs of trusted peers) ----
+# Fail-closed: no default. A broad/empty CIDR must fail, so a real, narrow
+# Machine A / Machine B source must be supplied at plan/apply. /0-/8 (IPv4 and
+# IPv6) and invalid CIDRs are rejected; valid host/prefix ranges (IPv4 /9-/32,
+# IPv6 /9-/128) are accepted.
 variable "machine_a_cidr" {
   type        = string
-  description = "Machine A (Singapore, orchestration) HTTPS source CIDR."
-  default     = "0.0.0.0/0" # tightened at provisioning with the real Machine A address
+  description = "Machine A (Singapore, orchestration) HTTPS source CIDR (narrow; fail-closed, no default)."
+  validation {
+    condition     = can(cidrhost(var.machine_a_cidr, 0)) && (tonumber(split("/", var.machine_a_cidr)[1]) >= 9)
+    error_message = "machine_a_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
+  }
+  validation {
+    condition     = can(cidrhost(var.machine_a_cidr, 0))
+    error_message = "machine_a_cidr is not a valid IP network/CIDR."
+  }
 }
 
 variable "machine_b_cidr" {
   type        = string
-  description = "Machine B (verifier/recovery node) HTTPS source CIDR."
-  default     = "0.0.0.0/0" # tightened at provisioning with the real Machine B address
+  description = "Machine B (verifier/recovery node) HTTPS source CIDR (narrow; fail-closed, no default)."
+  validation {
+    condition     = can(cidrhost(var.machine_b_cidr, 0)) && (tonumber(split("/", var.machine_b_cidr)[1]) >= 9)
+    error_message = "machine_b_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
+  }
+  validation {
+    condition     = can(cidrhost(var.machine_b_cidr, 0))
+    error_message = "machine_b_cidr is not a valid IP network/CIDR."
+  }
 }
 
 # ---- Compute (minimal, low-uptime) ----
