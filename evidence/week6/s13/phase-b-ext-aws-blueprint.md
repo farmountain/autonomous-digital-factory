@@ -1,11 +1,17 @@
 # Phase B — External Operational Trust Validation — AWS infrastructure blueprint
 
-Authorization: "yes for AWS" (session 2026-11-13) — AWS is the REFERENCE cloud
-platform for the external ADF deployment. This document is a CONCRETE INFRASTRUCTURE
-BLUEPRINT: account structure, services, deployment topology, security boundaries,
-estimated monthly cost, and gate-by-gate provisioning requirements. It provisions
-NOTHING. No account, role, key, bucket, resource, credential or cost commitment is
-created by this document. None of this exists yet.
+Authorization: "yes for AWS" (session 2026-11-13) — AWS was recorded as the
+reference platform for the external ADF deployment. NOTE (later working-assumption
+change): BytePlus is now the PRIMARY external-cloud candidate and this AWS
+blueprint is retained as the FALLBACK/SECONDARY reference (see
+phase-b-ext-byteplus.md). The architecture and security boundaries here remain
+valid as the analogous fallback design.
+
+This document is a CONCRETE INFRASTRUCTURE BLUEPRINT: account structure, services,
+deployment topology, security boundaries, estimated monthly cost, and gate-by-gate
+provisioning requirements. It provisions NOTHING. No account, role, key, bucket,
+resource, credential or cost commitment is created by this document. None of this
+exists yet.
 
 Baseline: frozen offline B-Integration checkpoint 293e52e. Referent design:
 evidence/week6/s13/phase-b-ext-milestone.md (B-EXT-1..5, four trust boundaries).
