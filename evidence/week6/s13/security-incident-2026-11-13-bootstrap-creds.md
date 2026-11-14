@@ -3,7 +3,11 @@
 - Incident ID: `ADF-SEC-2026-0001`
 - Date (UTC): 2026-11-13T13:28:30Z
 - Repo baseline: `be25918d99435ee98fdadb388fff1493cd464c69` (offline code-validation baseline)
-- Status: OPEN (rotation pending — awaiting owner console action)
+- Status: PARTIAL — rotation owner-reported complete (Phase 1-2 done 2026-11-13);
+  identity verification R3a/R3b NOT executed (awaits separate execution GO); old
+  key NOT revoked; incident remains OPEN until verification + audit review.
+- BWS status at this writing: Enabled yes, token validation passed, project
+  `459cc41f-c374-45f7-94f2-b501005cb038` bound (non-value status check).
 - Recorded by: Hermes (coding profile), per owner security directive
 
 ## 1. Summary
@@ -80,19 +84,21 @@ Notes on B/C:
 - No cloud resource created, modified, or deleted. No spend.
 - No credential rotation performed — it is the owner console action (section 6).
 
-## 6. Remediation checklist (pending owner execution)
+## 6. Remediation checklist (rotation status)
 
-- [ ] R1. Create a NEW access/secret key pair for `adf-bootstrap-admin` in BytePlus IAM.
-- [ ] R2. Update BWS `ADF-BEXT1-bootstrap`:
-      `TF_VAR_byteplus_access_key`, `TF_VAR_byteplus_secret_key`
-      with the new values — without printing the secret values.
+- Phase 1-2 OWNER-REPORTED COMPLETE (2026-11-13): new `adf-bootstrap-admin`
+  key created; both `TF_VAR_byteplus_access_key` / `TF_VAR_byteplus_secret_key`
+  updated in Bitwarden `ADF-BEXT1-bootstrap`. Owner-reported; NOT independently
+  verified (verification requires the R3a/R3b execution GO).
 - [ ] R3a. Verify the new key's two credential variables are injected WITHOUT
       outputting values (presence check only — the `env` form is forbidden).
+      NOT EXECUTED — requires separate execution GO.
 - [ ] R3b. Verify the actual authenticating identity via BytePlus STS
       `GetCallerIdentity` (signed with the new key; NOT `GetUser` on a named
       target). Record principal identity (expected line) + request result only.
       Identity mismatch or unconfirmable = FAIL: do not revoke the old key.
-- [ ] R4. Revoke/delete the OLD access key.
+      NOT EXECUTED — requires separate execution GO.
+- [ ] R4. Revoke/delete the OLD access key — NOT done, deferred until R3b passes.
 - [ ] R5. Check BytePlus audit logs for any unexpected API call in the exposure window
       (2026-11-13, around 13:2x UTC and before) using the old key.
 - [ ] R6. Update this record: rotation status / revocation / audit-log findings.
