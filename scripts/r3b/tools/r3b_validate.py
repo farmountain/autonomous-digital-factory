@@ -18,12 +18,12 @@ def dup_hook(pairs):
 
 
 try:
-    with open(sys.argv[1], "r", encoding="utf-8") as f:
+    with open(sys.argv[1], encoding="utf-8") as f:
         data = json.load(f, object_pairs_hook=dup_hook)
 except json.JSONDecodeError:
     print("malformed")
     sys.exit(2)
-except ValueError as e:
+except ValueError:
     print("duplicate-key")
     sys.exit(2)
 if not isinstance(data, dict):
