@@ -102,11 +102,16 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v11 — NOT authorized to execute)
+### Step 3c — R3b execution plan (v11 — ACCEPTED by owner 2026-11-14; R3b work FROZEN)
 
-Status: REVISED DRAFT v11. No GO for execution. v11 realigns the classifier,
-schema pin and offline fixtures to the REAL `bp sts GetCallerIdentity --output
-json` schema (captures cap.U5j2in / cap.fozEam, 2026-11-14):
+Status: v11 ACCEPTED. Owner reviewed commit `64e6a43`, CI `43569206384`, the
+classifier, schema, fixture runner, incident record and CI logs; accepted v11,
+R3b classifier realignment COMPLETE, and directed "do not open v12". R3b work is
+frozen at this plan. (No further live execution is authorized; the live R3b STS
+identity proof was recorded 2026-11-14 and the credential incident is CLOSED by
+the owner.) This plan documents the v11 realignment to the REAL `bp sts
+GetCallerIdentity --output json` schema (captures cap.U5j2in / cap.fozEam,
+2026-11-14):
   SUCCESS -> structured JSON on STDOUT, rc=0:
       ResponseMetadata.{Service=sts, Region, RequestId}
       Result.{AccountId, IdentityId, IdentityType, Trn}
@@ -602,7 +607,10 @@ captures classifier stdout+stderr, asserts the expected exit code AND the
 recorded branch id, runs a canary-absence assertion for C14, invokes the REAL
 committed r3b_test.sh with local stubs for C19, and drives the schema-integrity
 branches by setting the classifier's actual consumed variables
-(R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15-C18. EXECUTED 2026-11-14 (20/20).
+(R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15-C18. EXECUTED 2026-11-14 by
+Hermes as a LOCAL run (20/20 PASS) — this matrix is NOT executed in GitHub CI.
+CI run 43569206384 executed Ruff + format --check + pytest (1,086 passed / 35
+skipped) at the exact same HEAD 64e6a43; the two are separate evidence streams.
 
 | Case | Exact fixture (REAL-shape, non-secret) | Invocation rc | Expected class. exit | Assertion (captured stdout+stderr) | Branch exercised (recorded id) |
 |---|---|---|---|---|---|
