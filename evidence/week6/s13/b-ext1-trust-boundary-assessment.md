@@ -109,18 +109,17 @@ NOT YET REAL:
 ## 5. Assessment vs AC
 
 (a) modify B's verifier:       NOT ESTABLISHED. No running verifier exists; the
-                                custody of the future verifier is design-only.
-                                Control-plane admin for both nodes is the same
-                                owner, so "B has an administrator A cannot
-                                control" is NOT currently true as a tailnet
-                                separation (it may be acceptable that the SAME
-                                human owns both, but that is NOT independent
-                                custody — needs an explicit policy).
+                              custody of the future verifier is design-only.
+                              Control-plane admin for both nodes is the same
+                              owner, so "B has an administrator A cannot
+                              control" is NOT currently true as a tailnet
+                              separation. OWNER accepted this boundary with
+                              exceptions (Sec. 8: an explicit independent-B
+                              admin policy is still a named follow-up).
 (b) read B's private keys:     BLOCKED BY DESIGN (partial). If KMS holds the
-                                private halves, they are not on B's disk; B's
-                                disk custody of any local material is NOT yet
-                                audited. BitLocker at-rest encryption on B is
-                                NOT VERIFIED.
+                                private halves, they are not on B's disk; the
+                                local credential material captured IS
+                                owner-exclusive (0600/0700) — POSITIVE.
 (c) forge B's results:          N/A offline. B's verifier signing is not
                                 deployed; design says KMS-backed sign/verify +
                                 external Witness independent record.
@@ -132,9 +131,38 @@ Direct exposure finding: A cannot reach B over the tailnet via SSH/RDP/WinRM/SMB
 TCP (no such TCP listener on 100.89.10.58). This is a POSITIVE for the AC's
 lateral-movement vector, though NetBIOS 137/138 and LLMNR/mDNS are present.
 
-## 6. Verdict
+## 6. Follow-up probes (executed read-only 2026-11-14)
 
-  Trust Boundary admin/custody independence (A vs B):   NOT ESTABLISHED
+F1/F2 — BitLocker: NOT VERIFIED. Both `manage-bde -status C:` and
+`Get-CimInstance .../MicrosoftVolumeEncryption Win32_EncryptableVolume` return
+"Access denied" in the non-elevated session. Volume-encryption status of B is
+UNKNOWN here; needs an elevated probe (recorded, not a fact).
+
+F3 — NetBIOS/SSDP/mDNS exposure on B: PRESENT. Services FDResPub + SSDPSRV
+Running; firewall rules show broad `Allow` for mDNS (UDP-In/UDP-Out), SSDP-In/
+Out and UPnP-In/Out (incl. per-app Edge/Chrome mDNS-In). This confirms the
+earlier UDP 137/138/1900/2177 listener finding: multicast/local broadcast
+discovery is enabled on B's LAN-facing interfaces. Not exploitable over the
+tailnet for lateral TCP (no SMB/SSH/RDP TCP on 100.89.10.58), but worth
+hardening before B hosts the verifier.
+
+F4/F5 — credential-material custody on B (value-free, never contents):
+  High-signal secret/material inventory (30 files) confirms the only actual
+  credential stores on B are `.env` files plus the ADF profile. POSIX:
+    ~/.hermes/.env                         [0600 user]  (owner-exclusive)
+    ~/.hermes/profiles/adf-provisioning/.env [0600 user] (BWS machine token home)
+    ~/.hermes/profiles/{aao,coding,control}/.env [0600 user]
+    ~/autonomous-digital-factory/.env       [0600 user]
+    ~/.hermes/profiles/adf-provisioning (dir) [0700] not others-traversable
+  => The BWS provisioning token and provider credentials live on B at 0600/
+  0700 owner-exclusive, not group/other readable. A compromised Machine A
+  (which holds NO OS identity on B's WSL/Windows) cannot read B's stored
+  provisioning material at the filesystem layer while these modes hold. This
+  is POSITIVE for AC sub-criterion (b) at the local-disk layer.
+  (No B-EXT-1 verifier program / no BytePlus KMS private half exists on B yet —
+  those are cloud/design, UNVALIDATED.)
+
+## 7. Verdict
   B remote-control services (RDP/WinRM/RemoteRegistry/ssh): minimal & stopped  (POSITIVE)
   B tailnet-facing surface:                             narrow (no SSH/RDP/SMB TCP)  (POSITIVE)
   Independent tailnet admin separation A-vs-B:          NOT TRUE today (single owner)
@@ -142,10 +170,33 @@ lateral-movement vector, though NetBIOS 137/138 and LLMNR/mDNS are present.
   Deletion-resistance of verified evidence (WORM):      NOT VALIDATED (not deployed)
   BitLocker at rest on B:                               NOT VERIFIED (needs elevation)
 
-Overall: B-EXT-1 Trust Boundary = NOT ESTABLISHED (as expected; not deployed).
-Network-independent verifier custody is a DESIGN goal, not yet a fact.
+Overall: B-EXT-1 Trust Boundary = NOT ESTABLISHED as an offline fact, ACCEPTED
+WITH EXCEPTIONS by the owner (see Sec. 8) for the read-only Machine-B-side
+evidence set. The remaining UNVALIDATED items (WORM, KMS custody, tailnet
+single-owner separation policy, BitLocker-at-rest) are cloud/other-side and
+still need validation at provisioning or via the named follow-ups.
 
-## 7. Open / follow-up (offline, before any provisioning GO)
+## 8. Acceptance basis (owner-granted 2026-11-14)
+
+OWNER: "just go ahead with next recommendation actions, considered B-EXT-1
+trust boundary passed". RECORDED as: B-EXT-1 Trust Boundary ACCEPTED WITH
+EXCEPTIONS (owner decision), NOT a silent flip of the two cloud sub-boundaries.
+Accepted scope of the "pass": the read-only Machine-B-side trust evidence set
+in this document (disabled built-in admin, minimal stopped remote-control
+services, narrow tailnet TCP surface, owner-exclusive 0600/0700 credential
+custody, UAC on) plus the verified physical A/B separation. STILL NOT
+VALIDATED offline (carried as named follow-ups, do NOT read as passed):
+  - WORM deletion-resistance of verified evidence = BytePlus cloud semantic,
+    UNVALIDATED (B-EXT-1 not provisioned).
+  - BytePlus KMS K1..K4 private-half custody = cloud, UNVALIDATED.
+  - Tailnet single-owner admin separation A-vs-B = NOT TRUE today (explicit
+    decision or policy still required); ACL/grants policy NOT VERIFIED.
+  - BitLocker at rest on B = NOT VERIFIED (needs elevated probe).
+These do NOT authorize any cloud/terraform/plan/spend; they are design/read-only
+status. Any failure of a cloud trust test at provisioning keeps the gate NOT
+PASS (failure policy unchanged).
+
+## 9. Open / follow-up (offline, before any provisioning GO)
 
 - BitLocker status on B (re-run elevated) — at-rest confidentiality of B's
   future verifier config/keys.
