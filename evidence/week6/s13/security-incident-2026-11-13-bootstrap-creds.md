@@ -5,11 +5,13 @@
 - Repo baseline: `be25918d99435ee98fdadb388fff1493cd464c69` (offline code-validation baseline)
 - Status: PARTIAL — rotation owner-reported complete (Phase 1-2 done 2026-11-13);
   R3a EXECUTED (2026-11-13/14, presence-only PASS); R3b EXECUTED 2026-11-14 —
-  T1 identity CONFIRMED (new key = adf-bootstrap-admin, account 3000531536),
-  T2/T3 observed (no usable identity); classifier attribution layer not yet
-  re-validated against the real CLI schema (offline matrix used synthetic
-  fixtures); old key NOT revoked; incident remains OPEN until R3b attribution
-  is re-established against live schema + audit review.
+  T1 identity CONFIRMED (new key = adf-bootstrap-admin, account 3000531536);
+  OLD key DISABLED by owner 2026-11-14 and INDEPENDENTLY VERIFIED Status=inactive
+  (ListAccessKeys; new key remains active + authenticates); classifier
+  attribution not yet re-validated against live schema (offline matrix used
+  synthetic fixtures); old key not deleted (disable-first); audit-log check
+  pending (console action); incident remains OPEN until any remaining audit +
+  status review.
 - BWS status at this writing: Enabled yes, token validation passed, project
   `459cc41f-c374-45f7-94f2-b501005cb038` bound (non-value status check).
 - Recorded by: Hermes (coding profile), per owner security directive
@@ -141,10 +143,24 @@ Notes on B/C:
       T2/T3 observed, but the classifier attribution layer is not yet
       re-validated against live schema.
       Identity mismatch or unconfirmable = FAIL: do not revoke the old key.
-      Old key remains NOT revoked (consistent with T1 confirming the NEW key).
-- [ ] R4. Revoke/delete the OLD access key — NOT done, deferred until R3b passes.
+      (Outcome: T1 confirmed the NEW key; the OLD key was then disabled by the
+      owner and independently verified inactive — see R4 below.)
+- [X] R4. Revoke/disable the OLD access key. OWNER did the console disable
+      (per owner's report, "I have disable old byteplus access key"). INDEPENDENT
+      VERIFICATION 2026-11-14 via `bp iam ListAccessKeys --UserName
+      adf-bootstrap-admin --region ap-southeast-1` under the NEW key: exactly 2
+      access keys exist; one created 2026-11-14T02:00Z has Status=active (the
+      NEW key); one created 2026-11-13T05:12Z has Status=inactive, UpdateDate
+      2026-11-14T06:40Z (the OLD, exposed key — DISABLED). Access-key IDs are
+      NOT recorded here (semi-identifying). `GetCallerIdentity` with the new key
+      immediately after still returns adf-bootstrap-admin, AccountId
+      3000531536, region ap-southeast-1 — the disabled key is the OLD one, the
+      new key is unaffected. Old key is NOT deleted (owner chose disable-first;
+      permanent deletion is a future decision after audit).
 - [ ] R5. Check BytePlus audit logs for any unexpected API call in the exposure window
-      (2026-11-13, around 13:2x UTC and before) using the old key.
+      (2026-11-13, around 13:2x UTC and before) using the old key. NOT done —
+      the API/event audit log is a BytePlus console action (not exposed by
+      `bp iam`). Owner console action deferred; recorded as pending.
 - [ ] R6. Update this record: rotation status / revocation / audit-log findings.
 
 ## 7. Guardrails after this incident
