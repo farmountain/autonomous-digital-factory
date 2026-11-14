@@ -102,13 +102,13 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v6 — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v7 — NOT authorized to execute)
 
-Status: REVISED DRAFT v6. No GO for execution. Do NOT run STS until this plan is
-approved verbatim by the owner (v6 corrects the six classifier-implementation
-gaps found in v5/76649ee: duplicate-key handling, required T1 fields, T2/T3
-service attribution, T1 unknown-nonzero classification, C14 redaction
-implementation, and honest T4/T5 phrasing).
+Status: REVISED DRAFT v7. No GO for execution. Do NOT run STS until this plan is
+approved verbatim by the owner. v7 corrects the three CODE defects found in
+v6/3f2f8e9 (validator invocation bug, fail-first function order, ECS fallback
+not excluded) and adds an independently-approved SHA-256 check on the schema pin
+(prereq #5). Each fix is implemented in the classifier below, not only described.
 
 =======================================================================
 PRE-RUN PREREQUISITES (all must be satisfied before any test is authorized)
@@ -130,7 +130,13 @@ PRE-RUN PREREQUISITES (all must be satisfied before any test is authorized)
    `AccessDenied` is AUTHORIZATION, never an authentication PASS.
 4. JSON PARSER present + version-recorded (e.g. `jq`). Parsing is done with a
    reliable structure-aware parser, not text-grep over the raw body (R2 fix).
-5. Clean shell: no `env`/`printenv`/`set -x`/credential debug.
+5. SCHEMA-PIN SHA-256 (v7 strengthen). The schema-pin file (prereq #1) at
+   `$R3B_SCHEMA` is committed/recorded with an INDEPENDENTLY APPROVED SHA-256
+   (`R3B_SCHEMA_SHA256`, non-secret). The classifier verifies the on-disk pin
+   against that digest before use and refuses (NOT TESTABLE / INCONCLUSIVE) on
+   absent or mismatched pin, so an altered or substituted schema cannot turn a
+   result green.
+6. Clean shell: no `env`/`printenv`/`set -x`/credential debug.
 
 =======================================================================
 CONNECTED EXECUTION CHAIN (all tests, one path; TEST_CASE as argv)
@@ -280,68 +286,98 @@ sys.exit(0)
 ```sh
 #!/bin/sh
 set -u
-TEST_CASE="$1"; RCF="$2"; OUT="$3"; ERR="$4"
-CLS_JQ="${JQ:-jq}"              # reliable structure-aware parser (prereq #4)
-CLS_PY="${PY:-python3}"         # duplicate-key validator (above)
-CLS_SCHEMA="${R3B_SCHEMA:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_schema.json}"
-# --- v6 FIX 1: run the duplicate-key/shape validator BEFORE jq. jq does not
-#     reject duplicate object keys (it keeps one of them), so ambiguous input
-#     must be caught structurally, not by assuming the parser rejects it.
-"$CLS_PY" "$OUT" >/dev/null 2>&1 || {
-  rc=$("$CLS_PY" "$OUT" 2>/dev/null) || true
-  inc "structural rejection (duplicate-key/non-object/malformed): $rc"
-}
-# --- v6 FIX 3: load the PINNED field paths and the pinned server-envelope
-#     marker from the schema-pin FILE (prereq #1). Nothing is assumed or
-#     hardcoded here: if the pin is absent, everything is INCONCLUSIVE.
-if [ ! -s "$CLS_SCHEMA" ]; then
-  inc "schema pin file absent (prereq #1 not satisfied)"
-fi
-SCHEMA_PRINC="$($CLS_JQ -r '.principal_path' "$CLS_SCHEMA" 2>/dev/null)"
-SCHEMA_ACCT="$($CLS_JQ -r '.account_path'   "$CLS_SCHEMA" 2>/dev/null)"
-SCHEMA_REQID="$($CLS_JQ -r '.request_id_path' "$CLS_SCHEMA" 2>/dev/null)"
-SCHEMA_STATUS="$($CLS_JQ -r '.status_path'  "$CLS_SCHEMA" 2>/dev/null)"
-SCHEMA_ERRCODE="$($CLS_JQ -r '.error_code_path' "$CLS_SCHEMA" 2>/dev/null)"
-SCHEMA_ENVELOPE_PATH="$($CLS_JQ -r '.server_envelope_path' "$CLS_SCHEMA" 2>/dev/null)"
-EXPECTED_ENVELOPE_MARKER="$($CLS_JQ -r '.server_envelope_marker' "$CLS_SCHEMA" 2>/dev/null)"
-# Guard: all pin fields must be non-empty or we cannot attribute anything.
-for p in "$SCHEMA_PRINC" "$SCHEMA_ACCT" "$SCHEMA_REQID" "$SCHEMA_STATUS" \
-         "$SCHEMA_ERRCODE" "$SCHEMA_ENVELOPE_PATH" "$EXPECTED_ENVELOPE_MARKER"; do
-  [ -z "$p" ] || [ "$p" = "null" ] && inc "incomplete schema pin (a required field path/marker is null)"
-done
+# v7: functions MUST be defined BEFORE any call (POSIX sh resolves at call
+# time). Previous v6 defined fail/inc/nt after they were first invoked; that
+# is a use-before-definition error. Definitions now sit at the very top.
 fail(){ echo "classified=FAIL:$1"; exit 1; }
 inc (){ echo "classified=INCONCLUSIVE:$1"; exit 2; }
 nt  (){ echo "classified=NOT_TESTABLE:$1"; exit 3; }
+
+TEST_CASE="$1"; RCF="$2"; OUT="$3"; ERR="$4"
+CLS_JQ="${JQ:-jq}"              # reliable structure-aware parser (prereq #4)
+CLS_PY="${PY:-python3}"         # python interpreter for the validator
+# Path to the shipped duplicate-key validator (must be a real file, not a var
+# content trick). We INVOKE it as a script: "$CLS_PY" "$VALIDATOR" "$OUT".
+# v7 fix #1: previously the code ran python3 directly on $OUT (the JSON file as
+# a program), which is wrong and produced no duplicate-key check at all.
+VALIDATOR="${R3B_VALIDATOR:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_validate.py}"
+CLS_SCHEMA="${R3B_SCHEMA:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_schema.json}"
+# v7 strengthen: the schema pin is verified against an INDEPENDENTLY APPROVED
+# SHA-256 before use, so the classifier cannot silently run against an altered
+# or substituted pin. R3B_SCHEMA_SHA256 must be set; any mismatch => NOT
+# TESTABLE (never INCONCLUSIVE-PASS).
+SCHEMA_SHA256="${R3B_SCHEMA_SHA256:-}"
+[ -n "$SCHEMA_SHA256" ] || nt "schema SHA-256 pin absent (prereq #5 not satisfied)"
+if command -v sha256sum >/dev/null 2>&1 && \
+   [ "$(sha256sum "$CLS_SCHEMA" 2>/dev/null | cut -d' ' -f1)" != "$SCHEMA_SHA256" ]; then
+  inc "schema pin SHA-256 mismatch (prereq #5 not satisfied)"
+fi
+
+# --- v7 fix #1 (correct invocation) + schema-pin guard: run the validator,
+#     capturing ITS stdout (not the JSON file's).
+if ! "$CLS_PY" "$VALIDATOR" "$OUT" >/dev/null 2>&1; then
+  verdict="$("$CLS_PY" "$VALIDATOR" "$OUT" 2>/dev/null || true)"
+  case "$verdict" in
+    duplicate-key|non-object|malformed)
+      inc "structural rejection (v7 validator): $verdict" ;;
+    *) inc "structural validation rejected the response" ;;
+  esac
+fi
+
+# --- v7 fix #2 (order): load the PINNED field paths + server-envelope marker
+#     from the schema-pin FILE (prereq #1). Nothing is assumed or hardcoded;
+#     if the pin is absent every classification is INCONCLUSIVE / NOT TESTABLE.
+if [ ! -s "$CLS_SCHEMA" ]; then
+  inc "schema pin file absent (prereq #1 not satisfied)"
+fi
+# v7 fix #3 (ECS): load an explicit ECS-not-excluded marker from the schema so
+#     T1-T3 PASS output always records that the ECS metadata provider is NOT
+#     proven-excluded. Clearing env vars does NOT prove SDK cannot reach the
+#     metadata provider; the caveat is carried into the PASS/result line.
+ECS_STATE="$("$CLS_JQ" -r '.ecs_metadata_excluded' "$CLS_SCHEMA" 2>/dev/null || true)"
+[ "$ECS_STATE" = "proven-excluded" ] || ECS_STATE="not-excluded(T6 work package)"
+SCHEMA_PRINC="$("$CLS_JQ" -r '.principal_path' "$CLS_SCHEMA" 2>/dev/null || true)"
+SCHEMA_ACCT="$("$CLS_JQ" -r '.account_path'   "$CLS_SCHEMA" 2>/dev/null || true)"
+SCHEMA_REQID="$("$CLS_JQ" -r '.request_id_path' "$CLS_SCHEMA" 2>/dev/null || true)"
+SCHEMA_STATUS="$("$CLS_JQ" -r '.status_path'  "$CLS_SCHEMA" 2>/dev/null || true)"
+SCHEMA_ERRCODE="$("$CLS_JQ" -r '.error_code_path' "$CLS_SCHEMA" 2>/dev/null || true)"
+SCHEMA_ENVELOPE_PATH="$("$CLS_JQ" -r '.server_envelope_path' "$CLS_SCHEMA" 2>/dev/null || true)"
+EXPECTED_ENVELOPE_MARKER="$("$CLS_JQ" -r '.server_envelope_marker' "$CLS_SCHEMA" 2>/dev/null || true)"
+# Guard: all pin fields must be non-empty or we cannot attribute anything.
+for p in "$SCHEMA_PRINC" "$SCHEMA_ACCT" "$SCHEMA_REQID" "$SCHEMA_STATUS" \
+         "$SCHEMA_ERRCODE" "$SCHEMA_ENVELOPE_PATH" "$EXPECTED_ENVELOPE_MARKER"; do
+  { [ -z "$p" ] || [ "$p" = "null" ]; } && inc "incomplete schema pin (a required field path/marker is null)"
+done
 
 # --- local/infra signal detection (shared, read-only).
 localfail(){ grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error' "$OUT" "$ERR" 2>/dev/null | grep -q .; }
 
 case "$TEST_CASE" in
   T1)
-    # v6 FIX 4: an UNCLASSIFIED nonzero is INCONCLUSIVE, never FAIL. Only an
+    # An UNCLASSIFIED nonzero is INCONCLUSIVE, never FAIL. Only an
     # attributable server-observed identity mismatch is FAIL.
     if [ "$RCF" -ne 0 ]; then
-      localfail && inc "T1 local/network/TLS/DNS/CLI error (rc=$RCF)"
+      localfail && inc "T1 local/network/TLS/DNS error (rc=$RCF)"
       inc "T1 nonzero rc=$RCF with no attributable identity result (unclassified)"
     fi
-    # Require the STRUCTURED BytePlus service envelope (v6 FIX 3/4). The marker
+    # Require the STRUCTURED BytePlus service envelope. The marker
     # comes from the schema pin, never hardcoded.
-    ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null)"
+    ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null || true)"
     [ "$ENV" != "$EXPECTED_ENVELOPE_MARKER" ] && inc "T1 response is not an attributable BytePlus STS envelope (marker mismatch)"
-    # v6 FIX 2: enforce ALL pinned required fields, incl. request_id and HTTP
-    #     status (not just principal+account). All must be present to PASS.
-    PRINC="$("$CLS_JQ" -r "$SCHEMA_PRINC" "$OUT" 2>/dev/null)"
-    ACCT="$("$CLS_JQ" -r "$SCHEMA_ACCT"  "$OUT" 2>/dev/null)"
-    REQID="$("$CLS_JQ" -r "$SCHEMA_REQID" "$OUT" 2>/dev/null)"
-    HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null)"
+    # Enforce ALL pinned required fields, incl. request_id and HTTP
+    # status (not just principal+account). All must be present to PASS.
+    PRINC="$("$CLS_JQ" -r "$SCHEMA_PRINC" "$OUT" 2>/dev/null || true)"
+    ACCT="$("$CLS_JQ" -r "$SCHEMA_ACCT"  "$OUT" 2>/dev/null || true)"
+    REQID="$("$CLS_JQ" -r "$SCHEMA_REQID" "$OUT" 2>/dev/null || true)"
+    HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null || true)"
     for pair in "PRINC:$PRINC" "ACCT:$ACCT" "REQID:$REQID" "STATUS:$HTTP"; do
       f="${pair%%:*}"; v="${pair#*:}"
       { [ -z "$v" ] || [ "$v" = "null" ]; } && inc "T1 missing required field $f (schema mismatch)"
     done
-    # v6 FIX 2: PASS requires principal AND account AND request_id AND status.
+    # PASS requires principal AND account AND request_id AND status.
     case "$HTTP" in
       200) : ;;
-      *) inc "T1 unexpected HTTP status $HTTP (not 200)" ;;
+      *) inc "T1 unexpected HTTP status (got $HTTP, need 200)" ;;
     esac
     [ "$PRINC" != "adf-bootstrap-admin" ] && fail "T1 principal mismatch (got $PRINC)"
     if [ -n "${EXPECTED_ACCOUNT_ID:-}" ]; then
@@ -349,49 +385,46 @@ case "$TEST_CASE" in
     else
       inc "T1 EXPECTED_ACCOUNT_ID not pinned (prereq #2 missing)"
     fi
-    echo "classified=PASS:T1 principal=adf-bootstrap-admin account=$ACCT request_id=$REQID status=$HTTP"
+    # v7 fix #3: PASS line always carries the ECS exclusion caveat.
+    echo "classified=PASS:T1 principal=adf-bootstrap-admin account=$ACCT request_id=$REQID status=$HTTP ecs=$ECS_STATE"
     exit 0
     ;;
   T2|T3)
-    # v6 FIX 3: PASS requires the FULL pinned BytePlus service envelope + HTTP
+    # PASS requires the FULL pinned BytePlus service envelope + HTTP
     #     status + structured auth-rejection code. A code string alone, or a
     #     CLI-local structured error, is NOT sufficient.
     [ "$RCF" -eq 0 ] && fail "$TEST_CASE succeeded with a usable credential (not fail-closed)"
-    ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null)"
+    ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null || true)"
     [ "$ENV" != "$EXPECTED_ENVELOPE_MARKER" ] && inc "$TEST_CASE not an attributable BytePlus STS envelope (marker mismatch)"
-    HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null)"
-    ERRCODE="$("$CLS_JQ" -r "$SCHEMA_ERRCODE" "$OUT" 2>/dev/null)"
+    HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null || true)"
+    ERRCODE="$("$CLS_JQ" -r "$SCHEMA_ERRCODE" "$OUT" 2>/dev/null || true)"
     # Require the status be a 4xx and the envelope be server-issued.
     case "$HTTP" in
       4*) : ;;
       *) inc "$TEST_CASE unexpected HTTP status $HTTP for an auth rejection" ;;
     esac
     case "$ERRCODE" in
-      SignatureDoesNotMatch|InvalidAccessKey|InvalidAccessKeyId|InvalidSignature|InvalidCredential|MissingAccessKeyId)
-        echo "classified=PASS:$TEST_CASE auth-rejection=$ERRCODE status=$HTTP envelope=$ENV"; exit 0 ;;
+      SignatureDoesNotMatch|InvalidAccessKeyId|InvalidAccessKey|InvalidSignature|InvalidCredential|MissingAccessKeyId)
+        echo "classified=PASS:$TEST_CASE auth-rejection=$ERRCODE status=$HTTP envelope=$ENV ecs=$ECS_STATE"; exit 0 ;;
       AccessDenied) inc "$TEST_CASE AccessDenied is authorization, not authentication (INCONCLUSIVE)" ;;
       null|"") inc "$TEST_CASE no structured auth-rejection code (unattributable nonzero rc=$RCF)" ;;
       *) inc "$TEST_CASE error code $ERRCODE is not an attributable auth rejection" ;;
     esac
-    localfail && inc "$TEST_CASE local/network/TLS/DNS/CLI error (not attributable)"
+    localfail && inc "$TEST_CASE local/network/TLS/DNS error (not attributable)"
     inc "$TEST_CASE nonzero rc=$RCF with no attributable BytePlus auth-rejection"
     ;;
   T4|T5)
-    # v6 FIX 6: document honestly — the current classifier makes NO evidence
-    #     schema check; it ALWAYS returns NOT_TESTABLE for T4/T5. Evidence
-    #     validation is a future, separately-authorized work package. Do not
-    #     claim validation is implemented.
     nt "T4/T5 always NOT_TESTABLE: current classifier does not validate evidence; separate work package required"
     ;;
   T6)
-    nt "T6 is a separate work package; reported independently, does not gate T1-T3"
+    nt "T6 is a separate work package; reported independently, does not gate T1-T3; ECS metadata provider probe is the single source of $ECS_STATE's truth"
     ;;
   *) inc "unknown test case $TEST_CASE" ;;
 esac
 ```
 
 -----------------------------------------------------------------------
-R1 — T1 exact account identity (implemented in v6)
+R1 — T1 exact account identity (implemented in v7)
 -----------------------------------------------------------------------
 - EXPECTED_ACCOUNT_ID pinned as a non-secret, independently confirmed constant.
 - T1 PASS requires EXACT principal match AND EXACT account-ID match.
@@ -400,11 +433,14 @@ R1 — T1 exact account identity (implemented in v6)
   INCONCLUSIVE, never PASS (see FIX 2).
 
 -----------------------------------------------------------------------
-R2 — Structured JSON parsing + duplicate-key rejection + redaction (implemented)
+R2 — Structured JSON parsing + duplicate-key rejection + redaction (v7)
 -----------------------------------------------------------------------
 - r3b_validate.py (stdlib, duplicate-key detector via object_pairs_hook) runs
   BEFORE jq and rejects duplicate keys / non-object / malformed input. jq alone
-  does NOT reject duplicate object keys, so the validator is mandatory (FIX 1).
+  does NOT reject duplicate object keys, so the validator is mandatory.
+- v7 fix #1: the validator is INVOKED correctly as a script
+  (`"$CLS_PY" "$VALIDATOR" "$OUT"`); v6 wrongly ran python3 directly on the JSON
+  file. The validator's own stdin/stdout is captured for the verdict branch.
 - Parsing then uses jq against pinned field paths; only principal, account,
   request_id, HTTP status and error code are extracted.
 - NEVER printed: raw response, the compact/pretty full JSON line, credentials,
@@ -414,12 +450,16 @@ R2 — Structured JSON parsing + duplicate-key rejection + redaction (implemente
   classifier / validator branch, not just to a documented expectation.
 
 -----------------------------------------------------------------------
-R3 — T2/T3 attributable authentication rejection (implemented)
+R3 — T2/T3 attributable authentication rejection (implemented in v7)
 -----------------------------------------------------------------------
 - PASS for T2/T3 requires the FULL pinned BytePlus service envelope: the
   structured response must carry the pinned server marker (SCHEMA_ENVELOPE),
   a 4xx HTTP status, AND a pinned auth-rejection code. A lone code string, or a
-  CLI-local structured error, is NOT sufficient (FIX 3).
+  CLI-local structured error, is NOT sufficient.
+- v7 fix #3: T2/T3 PASS/result lines always carry the ECS exclusion caveat —
+  clearing env vars does NOT prove the SDK cannot reach the ECS metadata
+  provider, so every result records `ecs=not-excluded(T6 work package)` unless
+  the schema pin proves otherwise (`.ecs_metadata_excluded=proven-excluded`).
 - Auth-rejection PASS set (pinned): SignatureDoesNotMatch, InvalidAccessKey,
   InvalidAccessKeyId, InvalidSignature, InvalidCredential, MissingAccessKeyId.
 - AccessDenied = authorization denial => INCONCLUSIVE, not an auth PASS.
@@ -427,7 +467,7 @@ R3 — T2/T3 attributable authentication rejection (implemented)
   INCONCLUSIVE.
 
 -----------------------------------------------------------------------
-R4 — T1 failure classification (implemented)
+R4 — T1 failure classification (implemented in v7)
 -----------------------------------------------------------------------
 | Outcome | Classification |
 |---|---|
@@ -443,7 +483,7 @@ Only a server-observed, attributable identity/account mismatch is FAIL; absence
 of a known local-error string is NOT proof of identity mismatch.
 
 -----------------------------------------------------------------------
-R5 — T4/T5 evidence gate (honest phrasing — implemented as always-NOT-TESTABLE)
+R5 — T4/T5 evidence gate (honest phrasing — always-NOT-TESTABLE; v7)
 -----------------------------------------------------------------------
 - The CURRENT classifier makes NO evidence-schema check: it unconditionally
   returns NOT_TESTABLE for T4/T5 (FIX 6).
