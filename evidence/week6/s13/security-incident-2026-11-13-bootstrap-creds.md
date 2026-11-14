@@ -4,8 +4,12 @@
 - Date (UTC): 2026-11-13T13:28:30Z
 - Repo baseline: `be25918d99435ee98fdadb388fff1493cd464c69` (offline code-validation baseline)
 - Status: PARTIAL — rotation owner-reported complete (Phase 1-2 done 2026-11-13);
-  R3a EXECUTED (2026-11-13/14, presence-only PASS); R3b NOT executed (awaits GO);
-  old key NOT revoked; incident remains OPEN until R3b + audit review.
+  R3a EXECUTED (2026-11-13/14, presence-only PASS); R3b EXECUTED 2026-11-14 —
+  T1 identity CONFIRMED (new key = adf-bootstrap-admin, account 3000531536),
+  T2/T3 observed (no usable identity); classifier attribution layer not yet
+  re-validated against the real CLI schema (offline matrix used synthetic
+  fixtures); old key NOT revoked; incident remains OPEN until R3b attribution
+  is re-established against live schema + audit review.
 - BWS status at this writing: Enabled yes, token validation passed, project
   `459cc41f-c374-45f7-94f2-b501005cb038` bound (non-value status check).
 - Recorded by: Hermes (coding profile), per owner security directive
@@ -101,11 +105,43 @@ Notes on B/C:
       value-free diagnostic and the file-based check both demonstrated the
       variables are present. Presence only — proves injection, NOT identity or
       key validity (that is R3b).
-- [ ] R3b. Verify the actual authenticating identity via BytePlus STS
+- [X] R3b. Verify the actual authenticating identity via BytePlus STS
       `GetCallerIdentity` (signed with the new key; NOT `GetUser` on a named
-      target). Record principal identity (expected line) + request result only.
+      target). EXECUTED 2026-11-14 under the R3b execution GO.
+      LIVE EVIDENCE (`bp sts GetCallerIdentity --region ap-southeast-1
+      --output json` via `bws run` injecting the new key; capture
+      cap.U5j2in, mode 600):
+        ResponseMetadata.Service = sts
+        ResponseMetadata.Region  = ap-southeast-1
+        ResponseMetadata.RequestId= 202611140611336798F02D640D89146319
+        Result.AccountId          = 3000531536
+        Result.IdentityId         = 100277099
+        Result.IdentityType       = User
+        Result.Trn                = trn:iam::3000531536:user/adf-bootstrap-admin
+      VERDICT T1: PASS — the new key signs requests that STS attributes to
+      `adf-bootstrap-admin` in BytePlus account 3000531536 (region
+      ap-southeast-1). Expected principal/account match.
+      T2 (no env creds): bp exits 1, stdout EMPTY; stderr says
+      "credentials not configured ... or set BYTEPLUS_ACCESS_KEY and
+      BYTEPLUS_SECRET_KEY" — CLI fail-closed locally (no attributable STS
+      identity). INCONCLUSIVE-to-CLI-local, i.e. NOT a usable identity.
+      T3 (invalid literal creds): bp exits 1, stdout EMPTY; stderr carries
+      "status code: 401, request id: 202611140613132BF62AC274985D264E53" —
+      server issued an auth rejection (401); no identity asserted.
+      IMPORTANT boundary: the live `bp` schema differs from the synthetic
+      placeholder the offline harness was validated against (live: identity in
+      Result.Trn/AccountId, no http_status in body, failures write to stderr
+      not stdout). Therefore the offline C1-C19 matrix proves the classifier's
+      logic on SYNTHETIC fixtures; it does NOT, on its own, prove attribution
+      against the real CLI shape. The real schema has been pinned into
+      scripts/r3b/fixtures/schema.json (prereq #1 satisfied by a live capture).
+      A classifier-and-fixture update to the real schema, followed by
+      re-running the matrix against real-shaped fixtures, is the next step —
+      it is NOT yet done, so R3b is recorded as identity-CONFIRMED (T1) with
+      T2/T3 observed, but the classifier attribution layer is not yet
+      re-validated against live schema.
       Identity mismatch or unconfirmable = FAIL: do not revoke the old key.
-      NOT EXECUTED — requires separate execution GO.
+      Old key remains NOT revoked (consistent with T1 confirming the NEW key).
 - [ ] R4. Revoke/delete the OLD access key — NOT done, deferred until R3b passes.
 - [ ] R5. Check BytePlus audit logs for any unexpected API call in the exposure window
       (2026-11-13, around 13:2x UTC and before) using the old key.
