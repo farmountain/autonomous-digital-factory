@@ -1,10 +1,14 @@
 {
-  "principal_path": ".principal",
-  "account_path": ".account_id",
-  "request_id_path": ".request_id",
-  "status_path": ".http_status",
-  "error_code_path": ".error.code",
-  "server_envelope_path": ".server",
-  "server_envelope_marker": "byteplus-sts",
-  "ecs_metadata_excluded": "not-excluded"
+  "principal_path": ".Result.Trn",
+  "principal_expected": "trn:iam::3000531536:user/adf-bootstrap-admin",
+  "account_path": ".Result.AccountId",
+  "account_expected": "3000531536",
+  "request_id_path": ".ResponseMetadata.RequestId",
+  "server_envelope_path": ".ResponseMetadata.Service",
+  "server_envelope_marker": "sts",
+  "error_status_regex": "status code: [4-5][0-9][0-9]",
+  "error_request_id_regex": "request id: [A-Za-z0-9]+",
+  "cli_localfail_regex": "credentials not configured",
+  "ecs_metadata_excluded": "not-excluded",
+  "note": "REAL live schema pinned from the 2026-11-14 `bp sts GetCallerIdentity --output json` capture (cap.U5j2in). Success body is stdout JSON with ResponseMetadata.Service=sts, ResponseMetadata.RequestId, Result.Trn and Result.AccountId; there is NO http_status field in the success body (rc==0 + Service==sts is the success signal). Auth failures write NOTHING to stdout; the rejection appears on stderr as 'status code: 4xx, request id: <id>'. This pin supersedes the earlier synthetic placeholder (byteplus-sts / .principal / .http_status)."
 }

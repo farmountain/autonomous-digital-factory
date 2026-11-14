@@ -12,12 +12,15 @@ boundary — functional matrix execution still needs a separate GO.
   the REAL committed `r3b_test.sh` with local stubs for C19 (F1), and drives the
   schema-integrity branches by setting the classifier's actual consumed
   variables (R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15–C18 (F2).
-- `fixtures/cN.json` (+ `cN.err`) — synthetic non-secret inputs. c7 is
-  intentionally malformed JSON, c11 DNS-error text, c12 a valid envelope with a
-  non-allowlisted error code (unattributable branch), per the matrix.
-- `fixtures/schema.json` — committed schema pin. Its SHA-256
-  `c72c535d8b754fa50351b27613b57949c53678b92177c24c305a130265df5fa0` is a constant
-  in the runner so the classifier's fail-closed schema gate can be satisfied.
+- `fixtures/cN.json` (+ `cN.err`) — non-secret inputs in the REAL `bp` CLI
+  shape (v11): success = stdout JSON (Result.Trn / Result.AccountId /
+  ResponseMetadata.RequestId / Service=sts); failures = empty stdout, error text
+  on stderr. c7 is intentionally malformed JSON, c11 DNS-error text, c12
+  unattributable error text, per the v11 matrix.
+- `fixtures/schema.json` — REAL schema pin (from the 2026-11-14 live capture).
+  Its SHA-256 `c7f16d99555832a299668244f68aaa40a5ef64574900a55c82a39da83b5b9b05`
+  is a constant in the runner so the classifier's fail-closed schema gate can be
+  satisfied.
 - `tools/r3b_test.sh`, `tools/r3b_classify.sh`, `tools/r3b_validate.py` —
   byte-exact copies of the runbook source (verified by SHA at commit time).
 - `tools/bp_stub.sh` — harmless OFFLINE stand-in for the BytePlus CLI (C19 only);

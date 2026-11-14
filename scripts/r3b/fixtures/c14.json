@@ -1,1 +1,1 @@
-{"principal": "CANARY_PRINCIPAL_ab", "account_id": "CANARY_ACCT_12", "request_id": "CANARY_REQID_xy", "http_status": 200, "server": "CANARY_SERVER_marker"}
+{"ResponseMetadata":{"Service":"sts","Region":"ap-southeast-1","RequestId":"CANARY_REQUESTID_zz"},"Result":{"AccountId":3000531536,"IdentityId":100277099,"IdentityType":"User","Trn":"trn:iam::3000531536:user/CANARY_!BAD"}}

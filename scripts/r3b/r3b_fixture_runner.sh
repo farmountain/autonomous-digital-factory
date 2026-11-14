@@ -43,13 +43,13 @@ SCHEMA="$FIX_DIR/schema.json"
 # Approved digest of the committed schema fixture (SHA-256, computed from
 # scripts/r3b/fixtures/schema.json at v10 authoring time). For C1-C14 the
 # harness uses this to satisfy the classifier's schema-pin fail-closed gate.
-SCHEMA_SHA256="c72c535d8b754fa50351b27613b57949c53678b92177c24c305a130265df5fa0"
-# Test-time pinned account constant (non-secret, offline placeholder used by the
-# synthetic fixtures: c1/c4/c13 carry account_id "123456789012"). The classifier
-# requires EXPECTED_ACCOUNT_ID to be set before T1 can PASS; the runner supplies
-# it for the offline matrix. In a REAL R3b run (under a separate GO), this is
-# overridden by the independently-confirmed account id.
-EXPECTED_ACCOUNT_ID="${R3B_EXPECTED_ACCOUNT_ID:-123456789012}"
+SCHEMA_SHA256="c7f16d99555832a299668244f68aaa40a5ef64574900a55c82a39da83b5b9b05"
+# Test-time pinned account constant (non-secret; REAL account from live STS:
+# AccountId 3000531536, Trn trn:iam::3000531536:user/adf-bootstrap-admin). The
+# classifier's T1 PASS requires these to match the schema pin. Overridable via
+# R3B_EXPECTED_ACCOUNT_ID / R3B_EXPECTED_PRINCIPAL if a fixture needs another.
+EXPECTED_ACCOUNT_ID="${R3B_EXPECTED_ACCOUNT_ID:-3000531536}"
+EXPECTED_PRINCIPAL="${R3B_EXPECTED_PRINCIPAL:-trn:iam::3000531536:user/adf-bootstrap-admin}"
 # A logger that faithfully prints the exact raster of a dictionary of strings.
 log(){ printf '%s\n' "$1"; }
 

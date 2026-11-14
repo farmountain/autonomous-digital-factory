@@ -162,6 +162,9 @@ Notes on B/C:
       the API/event audit log is a BytePlus console action (not exposed by
       `bp iam`). Owner console action deferred; recorded as pending.
 - [ ] R6. Update this record: rotation status / revocation / audit-log findings.
+      (Old key disabled + verified inactive, incident closed by owner; v11
+      classifier realigned to real schema as a decoupled code task — see
+      security-runbook Step 3c v11 and the C1-C19 matrix.)
 
 ## 7. Guardrails after this incident
 

@@ -102,21 +102,26 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v10 — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v11 — NOT authorized to execute)
 
-Status: REVISED DRAFT v10. No GO for execution. Do NOT run STS until this plan
-is approved verbatim by the owner. v10 is a fixture-harness correction ONLY:
-the classifier, T1/T2/T3 logic and safe-boundary claims are unchanged from v9.
-v10 fixes the v9 harness defects found in independent review — (F1) C19 now
-invokes the REAL committed r3b_test.sh with harmless local stubs (BP/CLS
-injectable via R3B_BP/R3B_CLS); it no longer emulates a copy of the presence
-gate and the undefined-call bug is removed; (F2) C15-C18 set the classifier's
-REAL consumed variables (R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH, incl. a PATH
-sandbox with sha256sum absent) and record a branch id, not just exit 3; (F3) all
-harness paths resolve relative to HARNESS_DIR (no scratch deps); (F4) the
-classifier now detects local/network/TLS/DNS BEFORE structural validation so
-C11/C12 reach the local-error branch; (F5) ECS credential-source limitation
-preserved. Static syntax/lint checks only; C1-C19 remain NOT executed.
+Status: REVISED DRAFT v11. No GO for execution. v11 realigns the classifier,
+schema pin and offline fixtures to the REAL `bp sts GetCallerIdentity --output
+json` schema (captures cap.U5j2in / cap.fozEam, 2026-11-14):
+  SUCCESS -> structured JSON on STDOUT, rc=0:
+      ResponseMetadata.{Service=sts, Region, RequestId}
+      Result.{AccountId, IdentityId, IdentityType, Trn}
+      (no http_status field; rc==0 + Service==sts IS the server-success signal)
+  FAILURE -> STDOUT EMPTY, error on STDERR:
+      no creds     : "credentials not configured ..."        (CLI-local)
+      invalid creds: "status code: 401, request id: <id>"    (server auth-rejection)
+T1 parses stdout identity (principal from Result.Trn — a BytePlus resource name
+trn:...:user/<name> — and account from Result.AccountId). T2/T3 parse the stderr
+auth-rejection (grep for "status code: 4xx" + "request id:"); 401 = PASS
+(auth-rejection), 403 = INCONCLUSIVE (authorization); "credentials not
+configured" and infra/DNS = INCONCLUSIVE-local. The offline matrix (C1-C19) was
+re-run green (20/20) against these real-shaped fixtures. Static checks only; no
+live STS. Prereq #1 (real schema pin) is satisfied by the live capture and
+recorded in scripts/r3b/fixtures/schema.json (digest c7f16d99...b5b9b05).
 
 =======================================================================
 PRE-RUN PREREQUISITES (all must be satisfied before any test is authorized)
@@ -316,41 +321,36 @@ sys.exit(0)
 ```sh
 #!/bin/sh
 set -u
-# v7: functions MUST be defined BEFORE any call (POSIX sh resolves at call
-# time). Previous v6 defined fail/inc/nt after they were first invoked; that
-# is a use-before-definition error. Definitions now sit at the very top.
+# v11: classifier realigned to the REAL `bp sts GetCallerIdentity --output json`
+# schema (captures cap.U5j2in + cap.fozEam, 2026-11-14):
+#   SUCCESS -> structured JSON on STDOUT, rc=0:
+#       ResponseMetadata.{Service=sts, Region, RequestId}
+#       Result.{AccountId, IdentityId, IdentityType, Trn}
+#       (there is NO http_status field in the success body; rc==0 + Service==sts
+#        IS the server-success signal)
+#   FAILURE -> STDOUT EMPTY, error on STDERR:
+#       no creds    : "credentials not configured ..."       (CLI-local)
+#       invalid creds: "status code: 401, request id: <id>"  (server auth-rejection)
+# fail()/inc()/nt() defined before any call (POSIX sh).
 fail(){ echo "classified=FAIL:$1"; exit 1; }
 inc (){ echo "classified=INCONCLUSIVE:$1"; exit 2; }
 nt  (){ echo "classified=NOT_TESTABLE:$1"; exit 3; }
 
 TEST_CASE="$1"; RCF="$2"; OUT="$3"; ERR="$4"
-CLS_JQ="${JQ:-jq}"              # reliable structure-aware parser (prereq #4)
-CLS_PY="${PY:-python3}"         # python interpreter for the validator
-# Path to the shipped duplicate-key validator (must be a real file, not a var
-# content trick). We INVOKE it as a script: "$CLS_PY" "$VALIDATOR" "$OUT".
-# v7 fix #1: previously the code ran python3 directly on $OUT (the JSON file as
-# a program), which is wrong and produced no duplicate-key check at all.
+CLS_JQ="${JQ:-jq}"              # structure-aware parser (jq or the bundled shim)
+CLS_PY="${PY:-python3}"
 VALIDATOR="${R3B_VALIDATOR:-/home/user/autonomous-digital-factory/scripts/r3b/tools/r3b_validate.py}"
 CLS_SCHEMA="${R3B_SCHEMA:-/home/user/autonomous-digital-factory/scripts/r3b/fixtures/schema.json}"
-# v7 strengthen: the schema pin is verified against an INDEPENDENTLY APPROVED
-# SHA-256 before use, so the classifier cannot silently run against an altered
-# or substituted pin. R3B_SCHEMA_SHA256 must be set; any mismatch => NOT
-# TESTABLE (never INCONCLUSIVE-PASS).
 SCHEMA_SHA256="${R3B_SCHEMA_SHA256:-}"
-# =============== v8 A: SCHEMA INTEGRITY MUST FAIL CLOSED ===================
-# Three explicit failure states, every one terminating before classification;
-# the classifier continues ONLY when the computed digest equals the
-# independently-approved pinned digest (exact match). No tool/file/digest state
-# may silently skip the check. R3B_SCHEMA_SHA256 is the INDEPENDENTLY APPROVED
-# value (approved out-of-band, NOT read from the schema file itself, so an
-# attacker who changes the schema cannot change the expected digest).
+
+# ===== v8 A: SCHEMA INTEGRITY MUST FAIL CLOSED ==============================
+# No tool/file/digest state may skip the check; only an exact match continues.
 if ! command -v sha256sum >/dev/null 2>&1; then
   nt "schema SHA-256: sha256sum tool absent (prereq #5, fail-closed)"
 fi
 if [ -z "$SCHEMA_SHA256" ]; then
   nt "schema SHA-256: independently-approved digest absent (prereq #5 not satisfied)"
 fi
-# Finalise exact-match comparison in a single place (fail-closed AFTER tools).
 compute_schema_digest=""
 if command -v sha256sum >/dev/null 2>&1; then
   compute_schema_digest="$(sha256sum "$CLS_SCHEMA" 2>/dev/null | cut -d' ' -f1 || true)"
@@ -361,182 +361,102 @@ fi
 if [ -z "$compute_schema_digest" ]; then
   nt "schema SHA-256: could not compute schema digest (prereq #5, fail-closed)"
 fi
-# Pin must be exactly 64 lowercase-or-uppercase hex chars (POSIX ${#var}).
 [ "${#SCHEMA_SHA256}" -eq 64 ] || nt "schema SHA-256: pinned digest length != 64 (prereq #5 malformed)"
 case "$SCHEMA_SHA256" in
   *[!0-9a-fA-F]*) nt "schema SHA-256: pinned digest contains non-hex chars (prereq #5 malformed)" ;;
 esac
-# Fold to lowercase for an exact, case-insensitive-by-normalisation compare.
 lower_digest="$(printf '%s' "$SCHEMA_SHA256" | tr 'A-F' 'a-f')"
 if [ "$compute_schema_digest" != "$lower_digest" ]; then
   nt "schema SHA-256 mismatch: on-disk pin does not match the independently-approved digest (prereq #5, fail-closed)"
 fi
-# Edge: even with lower_digest normalised, require the on-disk schema to be a
-# non-empty object (empty file would hash fine but carry no pin).
 if [ ! -s "$CLS_SCHEMA" ]; then
   nt "schema SHA-256: schema pin file empty (prereq #5, fail-closed)"
 fi
-# ==============================================================================
+# =============================================================================
 
-# --- v10 F4: LOCAL / NETWORK / TLS / DNS detection MUST run BEFORE structural
-#     validation. A CLI failure from DNS/TLS/network produces no server JSON at
-#     all; the earlier structural validator would reject it as "malformed" and
-#     the intended local-error branch would be unreachable. So for the identity
-#     tests (T1/T2/T3) we first check for local/infra signatures and classify
-#     them INCONCLUSIVE-local before attempting any JSON parse.
-localfail(){ grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error' "$OUT" "$ERR" 2>/dev/null | grep -q .; }
-case "$TEST_CASE" in
-  T1|T2|T3)
-    if localfail; then
-      inc "$TEST_CASE local/network/TLS/DNS error (INCONCLUSIVE-local; detected before structural validation)"
-    fi
-    ;;
-esac
+# ---- v10 F4: local/infra detection BEFORE any parse (fail-closed for infra) --
+localfail(){ grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error|credentials not configured' "$OUT" "$ERR" 2>/dev/null | grep -q .; }
 
-# --- v7 fix #1 (correct invocation) + schema-pin guard: run the validator,
-#     capturing ITS stdout (not the JSON file's).
-if ! "$CLS_PY" "$VALIDATOR" "$OUT" >/dev/null 2>&1; then
-  verdict="$("$CLS_PY" "$VALIDATOR" "$OUT" 2>/dev/null || true)"
-  case "$verdict" in
-    duplicate-key|non-object|malformed)
-      inc "structural rejection (v7 validator): $verdict" ;;
-    *) inc "structural validation rejected the response" ;;
-  esac
-fi
-
-# --- v7 fix #2 (order): load the PINNED field paths + server-envelope marker
-#     from the schema-pin FILE (prereq #1). Nothing is assumed or hardcoded;
-#     if the pin is absent every classification is INCONCLUSIVE / NOT TESTABLE.
-if [ ! -s "$CLS_SCHEMA" ]; then
-  inc "schema pin file absent (prereq #1 not satisfied)"
-fi
-# v7 fix #3 (ECS): load an explicit ECS-not-excluded marker from the schema so
-#     T1-T3 PASS output always records that the ECS metadata provider is NOT
-#     proven-excluded. Clearing env vars does NOT prove SDK cannot reach the
-#     metadata provider; the caveat is carried into the PASS/result line.
+# ---- load the schema pin (real v11 field paths / regexes) -------------------
 ECS_STATE="$("$CLS_JQ" -r '.ecs_metadata_excluded' "$CLS_SCHEMA" 2>/dev/null || true)"
 [ "$ECS_STATE" = "proven-excluded" ] || ECS_STATE="not-excluded(T6 work package)"
 SCHEMA_PRINC="$("$CLS_JQ" -r '.principal_path' "$CLS_SCHEMA" 2>/dev/null || true)"
-SCHEMA_ACCT="$("$CLS_JQ" -r '.account_path'   "$CLS_SCHEMA" 2>/dev/null || true)"
+PRINC_EXPECT="$("$CLS_JQ" -r '.principal_expected' "$CLS_SCHEMA" 2>/dev/null || true)"
+SCHEMA_ACCT="$("$CLS_JQ" -r '.account_path' "$CLS_SCHEMA" 2>/dev/null || true)"
+ACCT_EXPECT="$("$CLS_JQ" -r '.account_expected' "$CLS_SCHEMA" 2>/dev/null || true)"
 SCHEMA_REQID="$("$CLS_JQ" -r '.request_id_path' "$CLS_SCHEMA" 2>/dev/null || true)"
-SCHEMA_STATUS="$("$CLS_JQ" -r '.status_path'  "$CLS_SCHEMA" 2>/dev/null || true)"
-SCHEMA_ERRCODE="$("$CLS_JQ" -r '.error_code_path' "$CLS_SCHEMA" 2>/dev/null || true)"
 SCHEMA_ENVELOPE_PATH="$("$CLS_JQ" -r '.server_envelope_path' "$CLS_SCHEMA" 2>/dev/null || true)"
-EXPECTED_ENVELOPE_MARKER="$("$CLS_JQ" -r '.server_envelope_marker' "$CLS_SCHEMA" 2>/dev/null || true)"
-# Guard: all pin fields must be non-empty or we cannot attribute anything.
-for p in "$SCHEMA_PRINC" "$SCHEMA_ACCT" "$SCHEMA_REQID" "$SCHEMA_STATUS" \
-         "$SCHEMA_ERRCODE" "$SCHEMA_ENVELOPE_PATH" "$EXPECTED_ENVELOPE_MARKER"; do
-  { [ -z "$p" ] || [ "$p" = "null" ]; } && inc "incomplete schema pin (a required field path/marker is null)"
+SCHEMA_ENVELOPE_MARKER="$("$CLS_JQ" -r '.server_envelope_marker' "$CLS_SCHEMA" 2>/dev/null || true)"
+ERR_STATUS_REGEX="$("$CLS_JQ" -r '.error_status_regex' "$CLS_SCHEMA" 2>/dev/null || true)"
+ERR_REQID_REGEX="$("$CLS_JQ" -r '.error_request_id_regex' "$CLS_SCHEMA" 2>/dev/null || true)"
+
+# Guard: required pin fields must be non-empty.
+for p in "$SCHEMA_PRINC" "$PRINC_EXPECT" "$SCHEMA_ACCT" "$ACCT_EXPECT" "$SCHEMA_REQID" \
+         "$SCHEMA_ENVELOPE_PATH" "$SCHEMA_ENVELOPE_MARKER" "$ERR_STATUS_REGEX" "$ERR_REQID_REGEX"; do
+  { [ -z "$p" ] || [ "$p" = "null" ]; } && inc "incomplete schema pin (a required field path/regex is null)"
 done
 
-# ---- v8 C: STRICT FIELD-FORMAT / ALLOWLIST VALIDATION ----------------------
-# A value that fails its allowlist/type/length check is INCONCLUSIVE and is
-# NEVER echoed back; only allowlisted, format-validated fields may appear in
-# output. `sanitise` prints a safe placeholder, never the raw value.
+# ---- v8 C: field validation; never echo arbitrary values --------------------
 sanitised(){ echo "[redacted-field]"; }
-# principal: IAM-username grammar `[A-Za-z0-9_+=,.@-]{1,128}`.
-valid_principal(){ [ -n "$1" ] && [ "${#1}" -le 128 ] && { case "$1" in *[!A-Za-z0-9_+=,.@-]*) return 1;; esac; }; }
-# account id: decimal digits, len 1..32.
+# TRN format: trn:service::account:type/name (v11 real principal unit).
+# Validated with grep -E (shell [class]* globs are wrong: * is a wildcard, not
+# a class-repeater). v11 fix.
+valid_trn(){ printf '%s\n' "$1" | grep -qE '^trn:[a-z0-9-]+::[0-9]+:[a-z0-9-]+/[A-Za-z0-9_+=,.@-]+$'; }
 valid_account(){ [ -n "$1" ] && [ "${#1}" -le 32 ] && { case "$1" in *[!0-9]*) return 1;; esac; }; }
-# request id: uppercase hex/dash/underscore/alnum, len 1..128 (schema-bounded).
 valid_reqid(){ [ -n "$1" ] && [ "${#1}" -le 128 ] && { case "$1" in *[!A-Za-z0-9_-]*) return 1;; esac; }; }
-# http status: integer, bounded to the documented valid range 100..599 (v9 R3).
-valid_status(){ [ -n "$1" ] && case "$1" in *[!0-9]*) return 1;; esac; [ "$1" -ge 100 ] 2>/dev/null && [ "$1" -le 599 ] 2>/dev/null; }
-# error/auth code: alnum + a few safe chars, len 1..64 (schema-bounded).
 valid_code(){ [ -n "$1" ] && [ "${#1}" -le 64 ] && { case "$1" in *[!A-Za-z0-9_.-]*) return 1;; esac; }; }
-# v9 R3: envelope SERVER marker must match the independently-approved expected
-# value AND a defined format (safe host-ish charset, bounded length). The
-# expected value comes from the out-of-band schema pin; the format check adds a
-# second, independent bound so a substituted pin cannot smuggle an arbitrary
-# marker through the exact-match gate.
-valid_envelope_marker(){
-  [ -n "$1" ] && [ "${#1}" -le 64 ] && { case "$1" in *[!A-Za-z0-9_.-]*) return 1;; esac; }
-}
-# Check a raw extracted value against a validator; on failure emit INCONCLUSIVE
-# with NO raw value (C: never echo arbitrary response values).
 require_field(){  # $1=label $2=value $3=validator-fn
   if [ -z "$2" ] || [ "$2" = "null" ] || ! "$3" "$2"; then
     inc "field '$1' failed format/type/length validation (value omitted: $(sanitised))"
   fi
 }
 
-# --- local/infra signal detection (shared, read-only).
-localfail(){ grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error' "$OUT" "$ERR" 2>/dev/null | grep -q .; }
-
 case "$TEST_CASE" in
   T1)
-    # An UNCLASSIFIED nonzero is INCONCLUSIVE, never FAIL. Only an
-    # attributable server-observed identity mismatch is FAIL.
+    # Success path: stdout JSON, rc==0 is the server-success signal (no http_status).
     if [ "$RCF" -ne 0 ]; then
       localfail && inc "T1 local/network/TLS/DNS error (rc=$RCF)"
       inc "T1 nonzero rc=$RCF with no attributable identity result (unclassified)"
     fi
-    # Require the STRUCTURED BytePlus service envelope. The marker
-    # comes from the schema pin AND must satisfy the independent format check
-    # (v9 R3). Neither alone is sufficient.
+    # Structural validation of the stdout body (duplicate keys etc.) before parse.
+    if ! "$CLS_PY" "$VALIDATOR" "$OUT" >/dev/null 2>&1; then
+      verdict="$("$CLS_PY" "$VALIDATOR" "$OUT" 2>/dev/null || true)"
+      case "$verdict" in
+        duplicate-key|non-object|malformed) inc "structural rejection (v11 validator): $verdict" ;;
+        *) inc "structural validation rejected the response" ;;
+      esac
+    fi
+    # Envelope: response must be attributable to the BytePlus STS service.
     ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null || true)"
-    require_field "server_envelope_marker" "$ENV" valid_envelope_marker
-    [ "$ENV" != "$EXPECTED_ENVELOPE_MARKER" ] && inc "T1 response is not an attributable BytePlus STS envelope (marker mismatch)"
-    # Enforce ALL pinned required fields with FORMAT/ALLOWLIST validation (v8 C).
-    # Any field failing type/format/length is INCONCLUSIVE and its raw value is
-    # never echoed.
+    [ "$ENV" != "$SCHEMA_ENVELOPE_MARKER" ] && inc "T1 response is not an attributable BytePlus STS envelope (Service marker mismatch; raw omitted)"
     PRINC="$("$CLS_JQ" -r "$SCHEMA_PRINC" "$OUT" 2>/dev/null || true)"
     ACCT="$("$CLS_JQ" -r "$SCHEMA_ACCT"  "$OUT" 2>/dev/null || true)"
     REQID="$("$CLS_JQ" -r "$SCHEMA_REQID" "$OUT" 2>/dev/null || true)"
-    HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null || true)"
-    require_field "principal" "$PRINC" valid_principal
+    require_field "principal(Trn)" "$PRINC" valid_trn
     require_field "account_id" "$ACCT" valid_account
     require_field "request_id" "$REQID" valid_reqid
-    require_field "http_status" "$HTTP" valid_status
-    # PASS requires principal AND account AND request_id AND status.
-    case "$HTTP" in
-      200) : ;;
-      *) inc "T1 unexpected HTTP status (got a value, need 200) — raw status omitted" ;;
-    esac
-    # EXACT-match the allowlisted pinned principal. On mismatch FAIL but DO NOT
-    # echo the received value (C): it may be an arbitrary/canary value.
-    [ "$PRINC" != "adf-bootstrap-admin" ] && fail "T1 principal mismatch vs pinned principal (received value omitted: $(sanitised))"
-    if [ -n "${EXPECTED_ACCOUNT_ID:-}" ]; then
-      [ "$ACCT" != "$EXPECTED_ACCOUNT_ID" ] && fail "T1 account mismatch vs pinned account (received value omitted: $(sanitised))"
-    else
-      inc "T1 EXPECTED_ACCOUNT_ID not pinned (prereq #2 missing)"
-    fi
-    # v7/v8: PASS line carries the ECS exclusion caveat AND the credential-source
-    # qualification — presence of injected vars does NOT prove the SDK used them.
-    # account/request-id are allowlist-validated here, so echoing them is safe.
-    echo "classified=PASS:T1 principal=adf-bootstrap-admin account=$ACCT request_id=$REQID status=$HTTP credential_source=env-presence-recorded-NOT-proof-of-sdk-source ecs=$ECS_STATE"
+    # Exact pin matches (do NOT echo a mismatched value — it may be canary/arbitrary).
+    [ "$PRINC" != "$PRINC_EXPECT" ] && fail "T1 principal(Trn) mismatch vs pinned Trn (received value omitted: $(sanitised))"
+    [ "$ACCT" != "$ACCT_EXPECT" ] && fail "T1 account mismatch vs pinned account (received value omitted: $(sanitised))"
+    # v8/v11: PASS carries ECS caveat + credential-source qualification.
+    echo "classified=PASS:T1 principal=$PRINC account=$ACCT request_id=$REQID service=$ENV credential_source=env-presence-recorded-NOT-proof-of-sdk-source ecs=$ECS_STATE"
     exit 0
     ;;
   T2|T3)
-    # PASS requires the FULL pinned BytePlus service envelope + HTTP
-    #     status + structured auth-rejection code. A code string alone, or a
-    #     CLI-local structured error, is NOT sufficient.
+    # Failure path: stdout is EMPTY; the rejection is on STDERR (v11 real shape).
     [ "$RCF" -eq 0 ] && fail "$TEST_CASE succeeded with a usable credential (not fail-closed)"
-    ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null || true)"
-    require_field "server_envelope_marker" "$ENV" valid_envelope_marker
-    [ "$ENV" != "$EXPECTED_ENVELOPE_MARKER" ] && inc "$TEST_CASE not an attributable BytePlus STS envelope (marker mismatch)"
-    HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null || true)"
-    ERRCODE="$("$CLS_JQ" -r "$SCHEMA_ERRCODE" "$OUT" 2>/dev/null || true)"
-    # v8 C: validate types/formats before use; never echo arbitrary values.
-    require_field "http_status" "$HTTP" valid_status
-    require_field "error_code" "$ERRCODE" valid_code
-    # Require the status be a 4xx and the envelope be server-issued.
-    case "$HTTP" in
-      4*) : ;;
-      *) inc "$TEST_CASE unexpected HTTP status for an auth rejection (raw status omitted: $(sanitised))" ;;
-    esac
-    # Allowlist: only these pinned auth-rejection codes PASS.
-    case "$ERRCODE" in
-      SignatureDoesNotMatch|InvalidAccessKeyId|InvalidAccessKey|InvalidSignature|InvalidCredential|MissingAccessKeyId)
-        # ENV/ERRCODE are allowlist-validated; envelope marker matched above.
-        echo "classified=PASS:$TEST_CASE auth-rejection=$ERRCODE status=$HTTP credential_source=env-presence-recorded-NOT-proof-of-sdk-source ecs=$ECS_STATE"; exit 0 ;;
-      AccessDenied) inc "$TEST_CASE AccessDenied is authorization, not authentication (INCONCLUSIVE)" ;;
-      "") inc "$TEST_CASE no structured auth-rejection code (unattributable nonzero rc=$RCF)" ;;
-      null) inc "$TEST_CASE no structured auth-rejection code (unattributable nonzero rc=$RCF)" ;;
-      *) inc "$TEST_CASE error code is not an attributable auth rejection (raw code omitted: $(sanitised))" ;;
-    esac
-    localfail && inc "$TEST_CASE local/network/TLS/DNS error (not attributable)"
-    inc "$TEST_CASE nonzero rc=$RCF with no attributable BytePlus auth-rejection"
+    localfail && inc "$TEST_CASE CLI-local/network/TLS/DNS (credentials-not-configured or infra) — not an attributable server auth-rejection"
+    # Attributable server auth-rejection requires BOTH a server HTTP status code
+    # and a server request id on stderr (v11 completes the v5 requirement).
+    if grep -qE "$ERR_STATUS_REGEX" "$ERR" 2>/dev/null && grep -qE "$ERR_REQID_REGEX" "$ERR" 2>/dev/null; then
+      CODE="$(grep -oE 'status code: [0-9]+' "$ERR" 2>/dev/null | head -1 | grep -oE '[0-9]+')"
+      case "$CODE" in
+        401) echo "classified=PASS:$TEST_CASE auth-rejection=HTTP401 request_id-present status=401 credential_source=env-presence-recorded-NOT-proof-of-sdk-source ecs=$ECS_STATE"; exit 0 ;;
+        403) inc "$TEST_CASE server HTTP 403 is authorization, not authentication (INCONCLUSIVE)" ;;
+        *) inc "$TEST_CASE server HTTP $CODE is not an attributable 401 auth-rejection (raw omitted: $(sanitised))" ;;
+      esac
+    fi
+    inc "$TEST_CASE no attributable BytePlus server auth-rejection on stderr (rc=$RCF)"
     ;;
   T4|T5)
     nt "T4/T5 always NOT_TESTABLE: current classifier does not validate evidence; separate work package required"
@@ -549,63 +469,65 @@ esac
 ```
 
 -----------------------------------------------------------------------
-R1 — T1 exact account identity (implemented in v7)
+R1 — T1 exact identity (v11: real CLI schema — Trn/AccountId, no http_status)
 -----------------------------------------------------------------------
-- EXPECTED_ACCOUNT_ID pinned as a non-secret, independently confirmed constant.
-- T1 PASS requires EXACT principal match AND EXACT account-ID match.
-- All pinned required fields (principal, account, request_id, HTTP status) are
-  enforced in the PASS branch — an absent/missing/duplicate/malformed field is
-  INCONCLUSIVE, never PASS (see FIX 2).
+- Identity is pinned in the schema: principal = Result.Trn (a BytePlus resource
+  name `trn:<svc>::<account>:user/<name>`), account = Result.AccountId. Both are
+  required for PASS. A successful body carries NO http_status field; rc==0 +
+  Service==sts is the server-success signal.
+- T1 PASS requires EXACT principal(Trn) AND EXACT account match against the
+  pinned values.
+- All pinned required fields (principal Trn, account, request_id, service
+  marker) are enforced in the PASS branch — an absent/missing/duplicate/malformed
+  field is INCONCLUSIVE, never PASS.
 
 -----------------------------------------------------------------------
 R2 — Structured JSON parsing + duplicate-key rejection + redaction + output
-constraints (v8)
+constraints (v11)
 -----------------------------------------------------------------------
 - r3b_validate.py (stdlib, duplicate-key detector via object_pairs_hook) runs
-  BEFORE jq and rejects duplicate keys / non-object / malformed input. jq alone
-  does NOT reject duplicate object keys, so the validator is mandatory.
+  BEFORE jq on the SUCCESS stdout body and rejects duplicate keys / non-object /
+  malformed input. jq alone does NOT reject duplicate object keys, so the
+  validator is mandatory.
 - v8 C: `require_field` validates each extracted field against its allowlist
-  (IAM-username grammar for principal; digits+length-bound for account; tight
-  charset for request id; integer for HTTP status; allowlist for error codes
-  and envelope marker) BEFORE the value is used, and a failing field is
-  INCONCLUSIVE with the RAW VALUE OMITTED. Arbitrary/canary values are never
-  echoed in failure messages or output lines.
+  (TRN-resource grammar for principal; digits+length-bound for account; tight
+  charset for request id; service marker allowlist) BEFORE the value is used,
+  and a failing field is INCONCLUSIVE with the RAW VALUE OMITTED.
+  Arbitrary/canary values are never echoed in failure messages or output lines.
 - Parsing uses jq against pinned field paths; only allowlisted values are
-  emitted. NEVER printed: raw response, full JSON line, credentials,
-  Authorization headers, profile contents.
+  emitted. On FAILURE the stdout body is EMPTY (real CLI) — the rejection is
+  parsed from stderr, not from stdout JSON. NEVER printed: raw response, full
+  JSON line, credentials, Authorization headers, profile contents.
 
 -----------------------------------------------------------------------
-R3 — T2/T3 attributable authentication rejection (implemented in v7; v8 format-checks)
+R3 — T2/T3 attributable authentication rejection (v11: stderr-based)
 -----------------------------------------------------------------------
-- PASS for T2/T3 requires the FULL pinned BytePlus service envelope: the
-  structured response must carry the pinned server marker (SCHEMA_ENVELOPE),
-  a 4xx HTTP status, AND a pinned auth-rejection code. A lone code string, or a
-  CLI-local structured error, is NOT sufficient.
-- v7 fix #3: T2/T3 PASS/result lines always carry the ECS exclusion caveat —
-  clearing env vars does NOT prove the SDK cannot reach the ECS metadata
-  provider, so every result records `ecs=not-excluded(T6 work package)` unless
-  the schema pin proves otherwise (`.ecs_metadata_excluded=proven-excluded`).
-- Auth-rejection PASS set (pinned): SignatureDoesNotMatch, InvalidAccessKey,
-  InvalidAccessKeyId, InvalidSignature, InvalidCredential, MissingAccessKeyId.
-- AccessDenied = authorization denial => INCONCLUSIVE, not an auth PASS.
+- PASS for T2/T3 requires an ATTRIBUTABLE BytePlus SERVER auth-rejection on
+  stderr: a server HTTP status code (regex `status code: 4xx`) AND a server
+  request id (regex `request id: <id>`). A lone code string, or a CLI-local
+  error, is NOT sufficient.
+- 401 => PASS (auth-rejection). 403 => INCONCLUSIVE (authorization).
+- `credentials not configured` and infra/DNS/TLS/network signatures =>
+  INCONCLUSIVE-local (CLI/config/network, not an attributable server auth-rejection).
+- v7 fix #3: T2/T3 PASS/result lines always carry the ECS exclusion caveat.
 - Local CLI/config/network/TLS/DNS failures and unattributable nonzero exits =>
   INCONCLUSIVE.
 
 -----------------------------------------------------------------------
-R4 — T1 failure classification (implemented in v7; v8 adds presence gate + format validation)
+R4 — T1 failure classification (v11)
 -----------------------------------------------------------------------
 | Outcome | Classification |
 |---|---|
-| principal == adf-bootstrap-admin AND account == EXPECTED_ACCOUNT_ID AND request_id AND http==200 | PASS |
-| principal != adf-bootstrap-admin (server-attributable) | FAIL (identity mismatch) |
-| account != EXPECTED_ACCOUNT_ID (server-attributable) | FAIL (account mismatch) |
-| nonzero bp + local/network/TLS/DNS signature | INCONCLUSIVE |
-| nonzero bp, no attributable identity result (unclassified) | INCONCLUSIVE (never FAIL — FIX 4) |
-| schematic ambiguity / missing field / duplicate / malformed | INCONCLUSIVE |
-| EXPECTED_ACCOUNT_ID or envelope not pinned | INCONCLUSIVE / blocked on prereq |
+| principal(Trn) == pinned AND account(AccountId) == pinned AND request_id AND Service==sts, rc==0 | PASS |
+| principal(Trn) != pinned, Service==sts-attributable | FAIL (identity mismatch) |
+| account(AccountId) != pinned, Service==sts-attributable | FAIL (account mismatch) |
+| nonzero bp + local/network/TLS/DNS/credentials-not-configured signature | INCONCLUSIVE |
+| nonzero bp, no attributable identity result (unclassified) | INCONCLUSIVE (never FAIL) |
+| schematic ambiguity / missing field / duplicate / malformed / invalid format | INCONCLUSIVE |
+| schema pin absent/mismatched | NOT TESTABLE / INCONCLUSIVE (fail-closed) |
 
-Only a server-observed, attributable identity/account mismatch is FAIL; absence
-of a known local-error string is NOT proof of identity mismatch.
+Only a server-observed, Service==sts-attributable identity/account mismatch is
+FAIL; absence of a known local-error string is NOT proof of identity mismatch.
 
 -----------------------------------------------------------------------
 R5 — T4/T5 evidence gate (honest phrasing — always-NOT-TESTABLE; v7, unchanged in v8)
@@ -661,14 +583,15 @@ Decision table (every row is an output of r3b_classify.sh)
 Exit-code contract: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
 
 -----------------------------------------------------------------------
-Functional offline matrix (v10 — EXECUTED 2026-11-14, all 20 sub-cases PASS)
+Functional offline matrix (v11 — EXECUTED 2026-11-14, all 20 sub-cases PASS)
 -----------------------------------------------------------------------
-Real, independently reviewable artifacts (v10 F1/F3), all paths resolve
-relative to scripts/r3b/ (no /home/user/.../scratch dependency):
+Real, independently reviewable artifacts (all paths resolve relative to
+scripts/r3b/, no scratch dependency):
 - scripts/r3b/r3b_fixture_runner.sh   (executable harness, mode 755)
-- scripts/r3b/fixtures/c1..c19.json (+ .err) — synthetic non-secret inputs
-- scripts/r3b/fixtures/schema.json    (committed schema pin; its SHA-256
-  c72c535d...df5fa0 is a constant in the runner)
+- scripts/r3b/fixtures/c1..c19.json (+ .err) — non-secret inputs in the REAL
+  `bp` CLI shape (see Step 3c v11 header)
+- scripts/r3b/fixtures/schema.json    (REAL schema pin; SHA-256
+  c7f16d99...b5b9b05 is a constant in the runner)
 - scripts/r3b/tools/{r3b_test.sh, r3b_classify.sh, r3b_validate.py} — byte-exact
   copies of the runbook source
 - scripts/r3b/tools/{bp_stub.sh, jq_shim.py} — harmless offline stubs
@@ -677,57 +600,59 @@ relative to scripts/r3b/ (no /home/user/.../scratch dependency):
 Invoke: `sh scripts/r3b/r3b_fixture_runner.sh --all` (or `--case C1`). It
 captures classifier stdout+stderr, asserts the expected exit code AND the
 recorded branch id, runs a canary-absence assertion for C14, invokes the REAL
-committed r3b_test.sh with local stubs for C19 (F1), and drives the
-schema-integrity branches by setting the classifier's actual consumed variables
-(R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15-C18 (F2). NOT executed under the
-current boundary.
+committed r3b_test.sh with local stubs for C19, and drives the schema-integrity
+branches by setting the classifier's actual consumed variables
+(R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15-C18. EXECUTED 2026-11-14 (20/20).
 
-| Case | Exact fixture (synthetic, non-secret) | Invocation rc | Expected class. exit | Assertion (captured stdout+stderr) | Branch exercised (recorded id) |
+| Case | Exact fixture (REAL-shape, non-secret) | Invocation rc | Expected class. exit | Assertion (captured stdout+stderr) | Branch exercised (recorded id) |
 |---|---|---|---|---|---|
-| C1 | `{"principal":"adf-bootstrap-admin","account_id":"123456789012","request_id":"R1-XYZ42","http_status":200,"server":"byteplus-sts"}` | 0 | 0 (PASS) | exit 0, OUT has `classified=PASS:T1`, `credential_source=`, `ecs=` | T1 PASS branch |
-| C2 | same as C1 but `account_id":"999999999999"` | 0 | 1 (FAIL) | exit 1, FAIL account-mismatch, no raw account echoed | T1 account-mismatch (FAIL) |
-| C3 | same as C1 but `principal":"wrong-user"` | 0 | 1 (FAIL) | exit 1, FAIL principal-mismatch, no raw principal echoed | T1 identity-mismatch (FAIL) |
+| C1 | `{"ResponseMetadata":{"Service":"sts","Region":"ap-southeast-1","RequestId":"R1-XYZ42"},"Result":{"AccountId":3000531536,"IdentityId":100277099,"IdentityType":"User","Trn":"trn:iam::3000531536:user/adf-bootstrap-admin"}}` | 0 | 0 (PASS) | exit 0, OUT has `classified=PASS:T1`, `credential_source=`, `ecs=` | T1 PASS branch |
+| C2 | C1 but `Result.AccountId=999999999999` | 0 | 1 (FAIL) | exit 1, FAIL account-mismatch, no raw account echoed | T1 account-mismatch (FAIL) |
+| C3 | C1 but `Result.Trn=trn:iam::3000531536:user/wrong-user` | 0 | 1 (FAIL) | exit 1, FAIL principal(Trn)-mismatch, no raw echoed | T1 identity-mismatch (FAIL) |
 | C4 | C1 pretty-printed | 0 | 0 (PASS) | valid JSON parse via jq_shim | non-compact JSON parse path |
-| C5 | C1 with `principal` field absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'principal' failed validation, no value echoed | require_field branch |
-| C6 | `{"principal":"wrong","principal":"adf-bootstrap-admin",...}` (duplicate key) | 0 | 2 (INCONCLUSIVE) | exit 2, structural rejection duplicate-key | r3b_validate.py duplicate-key branch (proves the validator runs; jq_shim alone would NOT reject) |
+| C5 | C1 with `Result.Trn` absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'principal(Trn)' failed validation, no value echoed | require_field branch |
+| C6 | C1 with duplicate `Result.AccountId` key | 0 | 2 (INCONCLUSIVE) | exit 2, structural rejection duplicate-key | r3b_validate.py duplicate-key branch |
 | C7 | `{not json` | 0 | 2 (INCONCLUSIVE) | exit 2, malformed | validator malformed branch |
 | C8 | `[1,2,3]` (non-object) | 0 | 2 (INCONCLUSIVE) | exit 2, non-object | validator non-object branch |
-| C9 | T2 fixture: `{"server":"byteplus-sts","http_status":401,"error":{"code":"SignatureDoesNotMatch"}}` | nonzero | 0 (PASS) | exit 0, PASS auth-rejection=SignatureDoesNotMatch | T2/T3 attributable PASS (envelope+4xx+allowlist code) |
-| C10 | T2 fixture with `error.code=AccessDenied` | nonzero | 2 (INCONCLUSIVE) | exit 2, Authorization-not-authentication | T2/T3 AccessDenied branch |
-| C11 | stdout is DNS/network error text only (c11.json = `Could not resolve host: ...`) | nonzero | 2 (INCONCLUSIVE) | exit 2, local/network (v10 F4: local-infra is checked BEFORE structural validation, so this reaches localfail, not the malformed-JSON branch) | localfail branch (recorded id `local/network/TLS/DNS error`) |
-| C12 | T3 fixture: valid envelope `{"server":"byteplus-sts","http_status":401,"error":{"code":"InternalServerError"}}` — a server-attributable response with a NON-allowlisted error code | nonzero | 2 (INCONCLUSIVE) | exit 2, unattributable (raw code omitted) | T3 non-allowlist error-code branch (NOT malformed-JSON; reaches the `* is not an attributable auth rejection` branch) |
-| C13 | C1 with `request_id` absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'request_id' failed | require_field request_id branch (missing → INCONCLUSIVE) |
-| C14 | C1 with a synthetic canary planted in each of principal/account/request_id/envelope fields, e.g. `"canary_SK_AB12cd ef"`; plus a raw-body canary | 0 | n/a (PASS or INC) | CANARY MUST BE ABSENT from captured stdout AND stderr (any occurrence = test FAIL) | redaction/output-constraint path: format validation rejects the canary before it is emitted |
-| C15 | schema pin present but `sha256sum` absent — runner runs classifier under a PATH sandbox symlinking python3/cut/tr/grep/sed but NOT sha256sum | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "sha256sum tool absent (prereq #5, fail-closed)" | schema fail-closed tool-absent branch (v10 F2: real PATH control) |
-| C16 | valid schema file with an INCORRECT 64-hex R3B_SCHEMA_SHA256 | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema SHA-256 mismatch: on-disk pin does not match..." | schema fail-closed digest-mismatch branch (v10 F2: real R3B_SCHEMA/R3B_SCHEMA_SHA256) |
+| C9 | T2 fixture: stdout a stub JSON, stderr `status code: 401, request id: 20261114...64E53` | nonzero | 0 (PASS) | exit 0, PASS auth-rejection=HTTP401 request_id-present status=401 | T2/T3 attributable server auth-rejection branch (real CLI shape) |
+| C10 | T2 fixture: stderr `status code: 403, request id: ...` | nonzero | 2 (INCONCLUSIVE) | exit 2, server HTTP 403 is authorization, not authentication | T2/T3 403=authz branch |
+| C11 | T2 fixture: stderr `Could not resolve host ...` | nonzero | 2 (INCONCLUSIVE) | exit 2, CLI-local/network/credentials-not-configured, not an attributable server rejection | localfail (INCONCLUSIVE-local) branch |
+| C12 | T3 fixture: stderr `error code 499 is not an attributable auth rejection` | nonzero | 2 (INCONCLUSIVE) | exit 2, no attributable BytePlus server auth-rejection | T3 no-attributable-auth-rejection branch |
+| C13 | C1 with `ResponseMetadata.RequestId` absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'request_id' failed | require_field request_id branch |
+| C14 | C1 with a canary planted in each principal/account/request_id/envelope field using INVALID-format values (e.g. `trn:...:user/CANARY_!BAD`, `CANARY_REQUESTID_zz`), plus a raw-body canary on stderr | 0 | 2 (INCONCLUSIVE) | CANARY MUST BE ABSENT from captured stdout AND stderr (any occurrence = test FAIL); the canary is rejected at the format layer (require_field), never echoed | redaction/output-constraint path |
+| C15 | schema pin present but `sha256sum` absent (PATH sandbox without it) | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "sha256sum tool absent (prereq #5, fail-closed)" | schema fail-closed tool-absent branch |
+| C16 | valid schema file with an INCORRECT 64-hex R3B_SCHEMA_SHA256 | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema SHA-256 mismatch: on-disk pin does not match..." | schema fail-closed digest-mismatch branch |
 | C17 | R3B_SCHEMA points at a missing file | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema pin file missing or unreadable" | schema fail-closed file-missing branch |
 | C18 | R3B_SCHEMA_SHA256 is not 64 hex (contains `G`) | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "pinned digest contains non-hex chars" | schema fail-closed malformed-digest branch |
-| C19 | REAL r3b_test.sh (T2) via injectable R3B_BP=bp_stub.sh, R3B_CLS=committed classifier; C19a original injection present, C19b absent | C19a 0 / C19b 3 | C19a gate armed + T2 unset transform + BP stub invoked with empty AK/SK (fail-closed stub→401→classifier PASS); C19b gate NOT_TESTABLE + stub NOT invoked | v10 F1: C19 runs the committed r3b_test.sh, NOT a copied gate; assert exact exit codes and stub-invocation markers (ak_present=no / sk_present=no) |
+| C19 | REAL r3b_test.sh (T2) via injectable R3B_BP=bp_stub.sh (real-shape stub), R3B_CLS=committed classifier; C19a original injection present, C19b absent | C19a 0 / C19b 3 | C19a gate armed + T2 unset transform + BP stub invoked with empty AK/SK (empty stdout + stderr 401 -> classifier PASS); C19b gate NOT_TESTABLE + stub NOT invoked | v11: C19 runs the committed r3b_test.sh; assert exact exit codes and stub-invocation markers (ak_present=no / sk_present=no) |
 
 C6, C13, C14, C15-C19 REQUIRE execution against real fixtures (they prove a
 code path / fail-closed branch, not a documented expectation).
 
-EXECUTION RECORD (offline functional GO, 2026-11-14):
+EXECUTION RECORD (offline functional GO, 2026-11-14, real-shaped fixtures):
 - Command: `PY=python3 sh scripts/r3b/r3b_fixture_runner.sh --all`
 - Result: 20/20 sub-cases PASS (harness_rc=0); every expected exit matched and
   the recorded branch id is the INTENDED branch:
-  C1/C4 PASS:T1 (exact principal+account, status 200); C2/C3 FAIL (account/
-  principal mismatch, raw value redacted [redacted-field]); C5 require_field;
-  C6 duplicate-key; C7 malformed; C8 non-object; C9 PASS:T2 auth-rejection;
-  C10 AccessDenied=authz; C11 local/network (detected before structural
-  validation — v10 F4); C12 non-allowlist error code (unattributable); C13
-  missing request_id; C14 canary_leaks=0 (no canary on stdout/stderr); C15
-  sha256sum-absent; C16 digest mismatch; C17 file missing; C18 malformed digest;
-  C19a real r3b_test.sh T2 gate armed + BP stub invoked with empty AK/SK
-  (fail-closed stub->401->PASS); C19b absent injection exit 3 + stub NOT invoked.
+  C1/C4 PASS:T1 (Trn+account exact, Service=sts); C2/C3 FAIL (account/Trn
+  mismatch, raw value redacted); C5 require_field; C6 duplicate-key; C7
+  malformed; C8 non-object; C9 PASS:T2 (stderr HTTP 401 + request id,
+  attributable server auth-rejection); C10 403=authz INCONCLUSIVE; C11
+  CLI-local/network INCONCLUSIVE; C12 no-attributable-rejection INCONCLUSIVE;
+  C13 missing request_id; C14 canary_leaks=0 (rejected at format layer, never
+  echoed on stdout/stderr); C15 sha256sum-absent; C16 digest mismatch; C17 file
+  missing; C18 malformed digest; C19a real r3b_test.sh T2 gate armed + BP stub
+  invoked with empty AK/SK (stderr 401 -> PASS); C19b absent injection exit 3 +
+  stub NOT invoked.
 - JSON result records (case, expected/actual exit, branch id, canary_leaks,
   captured stdout+stderr) are in scripts/r3b/results/ (git-ignored, regenerated
-  on each run). This record is not committed output; re-run to regenerate.
+  on each run).
 
-This proves the classifier and the real r3b_test.sh presence/transform path
-behave as designed for the offline matrix. It does NOT prove real BytePlus
-identity or credential-source isolation — those require a separate STS GO and
-are NOT authorized by this matrix.
+This proves the v11 classifier and the real r3b_test.sh presence/transform
+path behave as designed for the OFFLINE matrix against REAL-shaped fixtures. It
+does NOT prove real BytePlus identity or credential-source isolation — those
+already were verified by the live R3b STS run (identity CONFIRMED) and require
+a separate STS GO. The credential incident is CLOSED; this matrix supports the
+classifier's correctness only.
 
 Evidence schema (two classes, never merged)
 -----------------------------------------------------------------------

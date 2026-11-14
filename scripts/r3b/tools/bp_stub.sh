@@ -1,16 +1,17 @@
 #!/bin/sh
 # bp_stub.sh — harmless OFFLINE stand-in for the pinned BytePlus CLI, used only
-# by the fixture runner (C19) to prove that r3b_test.sh invokes the CLI with the
-# transformed credential variables. It NEVER contacts a network, reads BWS
-# secrets, or talks to BytePlus. It observes the BYTEPLUS_* environment that
-# r3b_test.sh set and:
-#   - logs which credential variables it observed (to $BP_STUB_LOG);
-#   - writes a fixed synthetic JSON body to stdout and a fixed exit code.
+# by the fixture runner (C19) to prove r3b_test.sh invokes the CLI with the
+# transformed credential variables. v11: mirrors the REAL `bp` CLI shape.
+# It NEVER contacts a network, reads BWS secrets, or talks to BytePlus.
 #
-# Contract with r3b_test.sh: invoked as
-#   "$BP" sts GetCallerIdentity --region ... --output json
-# r3b_test.sh redirects stdout/stderr to private files. So this stub MUST write
-# the body to stdout and the exit code via `exit`.
+# Real CLI behavior being modelled (captures cap.U5j2in / cap.fozEam):
+#   present creds  -> stdout JSON, rc 0
+#       ResponseMetadata.{Service=sts,Region,RequestId} Result.{AccountId,
+#       IdentityId,IdentityType,Trn}
+#   absent creds   -> STDOUT EMPTY, rc 1, stderr carries the server rejection as
+#       "status code: 401, request id: <id>"
+#
+# Contract: invoked as  "$BP" sts GetCallerIdentity --region ... --output json
 set -u
 LOG="${BP_STUB_LOG:-/home/user/.hermes/profiles/coding/cache/scratch/bp_stub.log}"
 {
@@ -20,12 +21,11 @@ LOG="${BP_STUB_LOG:-/home/user/.hermes/profiles/coding/cache/scratch/bp_stub.log
   [ -n "${BYTEPLUS_REGION:-}" ] && echo "region=${BYTEPLUS_REGION}" || echo "region=empty"
 } >> "$LOG"
 
-# A credless invocation must NOT authenticate (fail-closed at the stub too).
 if [ -n "${BYTEPLUS_ACCESS_KEY:-}" ] && [ -n "${BYTEPLUS_SECRET_KEY:-}" ]; then
-  # present credentials -> pretend successful STS identity (valid new key)
-  printf '{"principal":"adf-bootstrap-admin","account_id":"123456789012","request_id":"R-STUB-1","http_status":200,"server":"byteplus-sts"}\n'
+  # present credentials -> pretend successful STS identity (real shape)
+  printf '{"ResponseMetadata":{"Service":"sts","Region":"ap-southeast-1","RequestId":"R-STUB-1"},"Result":{"AccountId":3000531536,"IdentityId":100277099,"IdentityType":"User","Trn":"trn:iam::3000531536:user/adf-bootstrap-admin"}}\n'
   exit 0
 fi
-# absent/invalid -> pretend server auth rejection
-printf '{"server":"byteplus-sts","http_status":401,"error":{"code":"SignatureDoesNotMatch"}}\n'
+# absent/invalid creds -> STDOUT EMPTY, server 401 auth-rejection on stderr
+printf 'status code: 401, request id: 20261114-STUB-REQID-DECAF\n' >&2
 exit 1

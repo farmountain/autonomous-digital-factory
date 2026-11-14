@@ -1,7 +1,13 @@
 {
-  "principal": "adf-bootstrap-admin",
-  "account_id": "123456789012",
-  "request_id": "R1-XYZ42",
-  "http_status": 200,
-  "server": "byteplus-sts"
+  "ResponseMetadata": {
+    "Service": "sts",
+    "Region": "ap-southeast-1",
+    "RequestId": "R1-XYZ42"
+  },
+  "Result": {
+    "AccountId": 3000531536,
+    "IdentityId": 100277099,
+    "IdentityType": "User",
+    "Trn": "trn:iam::3000531536:user/adf-bootstrap-admin"
+  }
 }
