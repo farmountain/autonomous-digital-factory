@@ -1,0 +1,54 @@
+2026-11-14 B-EXT-1 IAM diagnosis — verbatim attached policy documents (value-free)
+
+Source: read-only ListAttachedUserPolicies + GetPolicy (PolicyName + PolicyType
+System) under BWS-injected adf-bootstrap-admin. All three parsed from
+ResponseMetadata/Result.Policy.PolicyDocument. No credential/secret fields.
+
+--- IAMFullAccess (System, Category=iam, ServiceFull) ---
+{
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": ["iam:*"],
+            "Resource": ["*"]
+        }
+    ]
+}
+
+--- AccessKeySelfManageAccess (System, Category=iam, ServiceLimited) ---
+{
+    "Statement": [
+        {
+            "Effect": "Allow",
+            "Action": [
+                "iam:CreateAccessKey",
+                "iam:DeleteAccessKey",
+                "iam:UpdateAccessKey",
+                "iam:ListAccessKeys",
+                "iam:ListSecretKeys",
+                "iam:GetAccessKeyLastUsed"
+            ],
+            "Resource": ["trn:iam::*:user/${volc:UserName}"]
+        }
+    ]
+}
+
+--- NetworkAdministrator (System, Category=job_function) ---
+{"Statement":[
+  {"Effect":"Allow","Action":["vpc:*","directconnect:*","cen:*","natgateway:*",
+     "clb:*","clblogdelivery:*","vpn:*","alb:*","nat64gateway:*","fasttrack:*",
+     "anycasteip:*","privatelink:*","transitrouter:*","crb:*","bis:*",
+     "private_zone:*"],"Resource":["*"]},
+  {"Effect":"Allow","Action":["Volc_Observe:*","cloudmonitor:*"],"Resource":["*"]},
+  {"Effect":"Allow","Action":["iam:CreateServiceLinkedRole","iam:ListRoles",
+     "iam:GetRole"],"Resource":["*"]}]}
+
+Notably-absent (from ListPolicies catalog, AttachmentCount 0 on bootstrap):
+  AdministratorAccess  Action ["*"]  Resource ["*"]  (all-service, NOT attached)
+  TOSFullAccess        Action ["tos:*"]              (NOT attached)
+  TOSReadOnlyAccess    tos:Get*/List*/Head*          (NOT attached)
+
+Conclusion: none of the 3 attached policies grants ecs:DescribeImages or any
+ecs:*; effective ECS permission absent. ROOT CAUSE confirmed as missing ECS
+permission (policy-missing), not an explicit Deny/condition or provider mapping
+fault (provider binary references DescribeImages; no Deny).
