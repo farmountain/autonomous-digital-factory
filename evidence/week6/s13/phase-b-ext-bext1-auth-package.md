@@ -10,6 +10,13 @@ deployment boundaries + the minimality rule.
 When (and only when) the user signs this package with an explicit provisioning GO,
 the plan, budget, identities and acceptance protocol herein are the contract.
 
+2026-11-14 schema-validity status (offline, see phase-b-ext-bext1-schema-validated.md):
+all six provider resource types the plan uses are present in the live byteplus
+provider schema; `terraform validate` compiles clean; a negative control proves
+unknown argument names are rejected. The terraform profile is therefore
+SCHEMA-VALID offline. This does NOT authorize plan/apply/provisioning — those
+remain separate explicit GOs.
+
 Freeze base: 978560c (offline B-EXT-1 readiness). Referents: stage0-byteplus.md,
 ext-byteplus.md, ext-aws-blueprint.md (fallback), ADF-INFRA-CONTRACT.md,
 PROVIDER_COVERAGE.md, COST_RECONCILIATION.md, phase-b-ext-readiness.md.
