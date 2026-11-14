@@ -1,0 +1,27 @@
+2026-11-14 B-EXT-1 read-only terraform plan — raw provider emit (value-free)
+
+The full shared /tmp/bext1_plan.log captured by execute_code is preserved
+(this file documents the provider-install emission and the plan's decisive
+lines; the plan log's full 17.7K is in session history and scratch). No
+credential values appear anywhere.
+
+terraform init -> provider emission:
+- Installed byteplus-sdk/byteplus v0.0.25 (self-signed, key ID 1AECA3A744DF4697)
+- Installed byteplus-sdk/bytepluscc v0.0.1 (self-signed, key ID 4F1E07FEFE969465)
+
+terraform plan decisive lines (rc=1):
+- data.byteplus_images.witness: Reading...
+- Plan: 23 to add, 0 to change, 0 to destroy.
+- Error: AccessDenied: User is not authorized to perform: ecs:DescribeImages
+  on resource: []
+
+Planned 23 resources (from plan log grep):
+  iam_policy.op_deploy, iam_policy.verifier, iam_policy.witness_publish_only,
+  iam_user.op_deploy, iam_user.verifier, iam_user.witness_service,
+  iam_user_policy_attachment.op_deploy, .verifier, .witness_service,
+  security_group.witness_svc, security_group_rule.https_ingress_shared_egress,
+  subnet.witness_svc, tos_bucket x5, tos_bucket_encryption x5, vpc.b_ext_1.
+  (+ data.byteplus_images.witness, the failing data source)
+
+Boundaries: no apply, no spend, no repo state change; plan ran on a scratch
+copy under BWS-injected NEW key; credential values never printed.
