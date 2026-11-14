@@ -247,7 +247,10 @@ alone does NOT reject duplicate object keys, so we verify structure first):
 # Exit 0 = structurally valid with no duplicate keys; exit 2 otherwise.
 # Import-free, stdlib-only, reads the file path from argv[1]. Never prints the
 # body; prints only a one-line diagnostic category on failure.
-import json, sys
+import json
+import sys
+
+
 def dup_hook(pairs):
     # Reject duplicate keys anywhere in the tree.
     d = {}
@@ -256,16 +259,22 @@ def dup_hook(pairs):
             raise ValueError(f"duplicate key: {k}")
         d[k] = v
     return d
+
+
 try:
     with open(sys.argv[1], "r", encoding="utf-8") as f:
         data = json.load(f, object_pairs_hook=dup_hook)
 except json.JSONDecodeError:
-    print("malformed"); sys.exit(2)
+    print("malformed")
+    sys.exit(2)
 except ValueError as e:
-    print("duplicate-key"); sys.exit(2)
+    print("duplicate-key")
+    sys.exit(2)
 if not isinstance(data, dict):
-    print("non-object"); sys.exit(2)
-print("valid"); sys.exit(0)
+    print("non-object")
+    sys.exit(2)
+print("valid")
+sys.exit(0)
 ```
 
 ```sh
