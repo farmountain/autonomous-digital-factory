@@ -82,7 +82,8 @@ Notes on B/C:
 - No `terraform apply`, `refresh`, `destroy`.
 - No remote state backend contact (there is no backend block; local/throwaway only).
 - No cloud resource created, modified, or deleted. No spend.
-- No credential rotation performed — it is the owner console action (section 6).
+- No credential values were handled by Hermes. Phase 1-2 rotation is owner-reported
+  complete but NOT independently verified; R3a/R3b remain pending.
 
 ## 6. Remediation checklist (rotation status)
 
