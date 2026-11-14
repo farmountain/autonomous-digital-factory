@@ -64,22 +64,16 @@ caller-identity API — STS `GetCallerIdentity` (BytePlus STS action
 `sts.byteplusapi.com`, region `ap-southeast-1`) — signed with the NEW key. It
 returns the identity whose credentials actually authorized the request.
 
-Acceptance for R3b:
-1. Make a signed `GetCallerIdentity` request using the NEW key (via the
-   value-safe injection: `bws -o none run --project-id <id> -- bp sts
-   GetCallerIdentity --region ap-southeast-1`). Do NOT use `GetUser` on a named
-   target — that returns a *specified user's* profile and does not prove the
-   current signer's identity. Unambiguous caller identity comes from STS
-   `GetCallerIdentity`, not from querying another user.
-2. The returned principal / canonical identity must correspond to
-   `adf-bootstrap-admin`. Record ONLY the principal identity name, the account,
-   the request status/result and the RequestID — NEVER the AK/SK or the
-   Authorization header.
-3. If the identity does not match `adf-bootstrap-admin`, or cannot be confirmed,
-   R3b = FAIL. In that case DO NOT proceed to revoke the old key; stop and
-   investigate.
-   Note: the presence check (R3a) and the identity check (R3b) are two separate
-   checks and must not be conflated — presence ≠ authentication identity.
+Acceptance for R3b (full execution plan and classifier in Step 3c):
+1. Make a signed `GetCallerIdentity` request using the NEW key.
+2. CLASSIFY the structured response (Step 3c): the T1 positive control must
+   return principal `adf-bootstrap-admin` + correct account; T2/T3 must show an
+   ATTRIBUTABLE BytePlus authentication rejection (not merely a nonzero exit).
+3. Record ONLY the principal identity, the account, request status, RequestID
+   and the classification — NEVER the AK/SK or the Authorization header.
+4. Any ambiguous / unattributable / source-indeterminate result ⇒ R3b = FAIL.
+   In that case DO NOT proceed to revoke the old key; stop and investigate.
+   Presence ≠ authentication identity; these are two separate checks.
 
 ### Step 3b — Pinned and verified BytePlus CLI (supply-chain pin)
 
@@ -106,10 +100,11 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v3 — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v4 — NOT authorized to execute)
 
-Status: REVISED DRAFT v3. No GO for execution. Do NOT run STS until this plan is
-approved verbatim by the owner (v3 corrects R1-R4 from review of v2/85fcd0c).
+Status: REVISED DRAFT v4. No GO for execution. Do NOT run STS until this plan is
+approved verbatim by the owner (v4 fixes the three findings from review of
+v3/bf50b22: unused-STS-result, fake-alt-flag, insufficient-ECS-proof).
 
 Pinned executable: `/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp`
 (1.0.23, SHA-256 of tarball `db099f13…af45a`, tag → commit `2389993c…ce6f9d`).
@@ -126,57 +121,55 @@ already set/validated there); `bws -o none run` injects the two secrets into its
 child; all test-specific transformation happens in that child; nothing is echoed,
 traced (`set -x`), or printed as a value.
 
-=======================================================================
-R1 FIX — closed, connected execution chain (one path, TEST_CASE as argv)
-=======================================================================
-There are exactly TWO scripts, chained so every test flows through the SAME
-connected path:
-  r3b_outer.sh  -> (bws -o none run, injects TF_VAR_*) ->  r3b_test.sh "$TEST_CASE"
-`r3b_test.sh` is the DIRECT child of `bws run`, so it receives the injected
-variables; it performs the test transform, source isolation, mapping, and STS
-call. TEST_CASE is passed as a positional argument (argv), NOT via env — this is
-safe (it is not a secret) and cannot collide with the unset that `set -u` guards
-against.
+-----------------------------------------------------------------------
+CONNECTED EXECUTION CHAIN (all tests, one path; TEST_CASE as argv)
+-----------------------------------------------------------------------
+r3b_outer.sh -> (bws -o none run, injects TF_VAR_*) -> r3b_test.sh "$TEST_CASE"
+`r3b_test.sh` is the DIRECT child of `bws run` (receives the injected variables),
+performs test transform + source isolation + mapping, then invokes the pinned
+`bp`, captures the result into SECURE private files, and runs
+`r3b_classify.sh` on that captured response. TEST_CASE is argv, not env (safe,
+cannot collide with `set -u`).
 
 r3b_outer.sh (ALL tests start here; value-safe):
 ```sh
 #!/bin/sh
 set -u
-# R4: BWS token is already in the adf-provisioning process env. Never argv.
-# Usage: r3b_outer.sh <T1|T2|T3|T4|T5|T6>
-TEST_CASE="${1:?usage: r3b_outer.sh <T1..T6>}"
+TEST_CASE="${1:?usage: r3b_outer.sh <T1|T2|T3|T4|T5|T6>}"
 case "$TEST_CASE" in T1|T2|T3|T4|T5|T6) : ;; *) echo "bad TEST_CASE"; exit 2 ;; esac
 BWS=/home/user/.hermes/tools/bws-2.0.0-linux-x64/bws
 R3B_TEST=/home/user/.hermes/profiles/coding/cache/scratch/r3b_test.sh
-# Inject TF_VAR_* into r3b_test.sh; TEST_CASE travels as argv (not env).
 "$BWS" -o none run --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- \
   "$R3B_TEST" "$TEST_CASE"
 exit $?
 ```
 
-r3b_test.sh "$TEST_CASE" (direct child of bws; the ONLY place TF_VAR_* are read):
+r3b_test.sh "$TEST_CASE" (direct child of bws; secure capture; the ONLY place
+TF_VAR_* are read):
 ```sh
 #!/bin/sh
 set -u
 TEST_CASE="${1:?usage: r3b_test.sh <T1..T6>}"
 case "$TEST_CASE" in T1|T2|T3|T4|T5|T6) : ;; *) exit 2 ;; esac
 BP=/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp
+CLS=/home/user/.hermes/profiles/coding/cache/scratch/r3b_classify.sh
 echo "test_case=$TEST_CASE"
 
 # --- T1: use injected (valid new key).
-# --- T2/T4: unset both AFTER bws injected them. T3/T5: override with non-secret invalids.
+# --- T2/T4: unset both AFTER bws injected them. T3/T5: override with non-secret
+#     invalid literals. All after injection (R2).
 case "$TEST_CASE" in
   T2|T4) unset TF_VAR_byteplus_access_key TF_VAR_byteplus_secret_key ;;
   T3|T5) TF_VAR_byteplus_access_key="INVALID_AK_NOT_A_SECRET"
           TF_VAR_byteplus_secret_key="INVALID_SK_NOT_A_SECRET" ;;
 esac
 
-# --- R1 map, AFTER the test transform.
+# --- map, AFTER the transform.
 export BYTEPLUS_ACCESS_KEY="${TF_VAR_byteplus_access_key:-}"
 export BYTEPLUS_SECRET_KEY="${TF_VAR_byteplus_secret_key:-}"
 export BYTEPLUS_REGION="ap-southeast-1"
 
-# --- R4: permanently clear every alternative provider signal (unset, not "").
+# --- clear every alternative provider signal (unset, not ""), enumerated.
 unset BYTEPLUS_PROFILE BYTEPLUS_CLI_PROFILE
 unset BYTEPLUS_CLI_CONFIG_FILE BYTEPLUS_FILE_PATH
 unset BYTEPLUS_SESSION_TOKEN
@@ -186,96 +179,201 @@ unset BYTEPLUS_ECS_ROLE_NAME
 unset AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
 unset AWS_WEB_IDENTITY_TOKEN_FILE
 
-# --- T6: ECS exclusion is PROVEN, not assumed (R4 fix): probe the metadata
-#     endpoint reachability. Unset var does NOT disable ECS IMDS, so record it.
-if curl -sS --max-time 2 -o /dev/null http://169.254.169.254/latest/meta-data/; then
-  echo "ecs_imds=REACHABLE"
-else
-  echo "ecs_imds=UNREACHABLE"
-fi
-
-# --- isolated HOME, cleaned on every exit (including bp failure).
-TMPH="$(mktemp -d)"; export HOME="$TMPH"
-trap 'rm -rf "$TMPH"' EXIT INT TERM
+# --- SECURE capture: per-process private dir (mode 700), owned by the running
+#     user, files mode 600, never a fixed /tmp path; cleaned by trap on EVERY
+#     exit path including bp failure (fix for the /tmp/r3b.out defect).
+export HOME="$(mktemp -d /tmp/r3b.XXXXXX)"
+chmod 700 "$HOME"
+umask 077
+BP_OUT="$HOME/bp.out"; BP_ERR="$HOME/bp.err"
+trap 'rm -rf "$HOME"' EXIT INT TERM HUP
 
 # --- value-free presence booleans (as R3a).
 [ -n "${TF_VAR_byteplus_access_key:-}" ] && echo "ak_injected=yes" || echo "ak_injected=no"
 [ -n "${TF_VAR_byteplus_secret_key:-}" ] && echo "sk_injected=yes" || echo "sk_injected=no"
 
-# --- T4/T5: R3 fix — NO fake/placeholder alternative sources. They may only run
-#     when a REAL, NON-ADMIN OIDC/CLI test identity has been provisioned under a
-#     separate authorization; otherwise they are NOT TESTABLE and are skipped.
+# --- T4/T5: NO fake sources, NO bare env flag as proof. Run ONLY if a REAL,
+#     NON-ADMIN, SEPARATELY-AUTHORIZED test identity is both provisioned AND
+#     independently pre-validated, with the evidence recorded. Otherwise
+#     NOT TESTABLE (exit 3), never PASS.
 case "$TEST_CASE" in
   T4|T5)
-    if [ "${R3B_ALT_TESTABLE:-no}" = "yes" ]; then
-      echo "fallback_test=ARMED"   # real non-admin alt identity is provisioned
+    if [ "${R3B_ALT_TESTABLE:-no}" = "yes" ] \
+       && [ -s "${R3B_ALT_VALIDATED_EVIDENCE:-/dev/null}" ]; then
+      echo "fallback_test=ARMED  (real non-admin alt identity + validated evidence present)"
     else
-      echo "fallback_test=NOT_TESTABLE_ALT_IDENTITY_NOT_PROVISIONED"
+      echo "fallback_test=NOT_TESTABLE_ALT_IDENTITY_NOT_PROVISIONED_OR_UNVALIDATED"
       exit 3
     fi ;;
 esac
 
-# --- STS identity call.
-"$BP" sts GetCallerIdentity --region ap-southeast-1 --output json >/tmp/r3b.out 2>/tmp/r3b.err
+# --- T6 (ECS): recorded as a separate observation; does NOT gate T1-T3.
+#     A raw HTTP probe does NOT prove the SDK ECS provider is disabled; see the
+#     T6 section below. This line only snapshots IMDS reachability for the record.
+
+# --- STS identity call — CAPTURE, do not echo raw body.
+"$BP" sts GetCallerIdentity --region ap-southeast-1 --output json \
+  >"$BP_OUT" 2>"$BP_ERR"
 RCF=$?
-echo "r3b_rc=$RCF"
-# cat the response ONLY if it contains no key material; classify below.
-exit 0
+
+# --- CLASSIFY the captured response (never pass-through a nonzero bp as green).
+"$CLS" "$TEST_CASE" "$RCF" "$BP_OUT" "$BP_ERR"
+cls_rc=$?
+echo "r3b_classified_rc=$cls_rc"
+exit "$cls_rc"
 ```
 
-R2/T2-T3 FIX — attribution, not any-nonzero-exit:
-A non-zero exit is NOT evidence of "auth fail-closed". T2/T3 PASS only when the
-response is an ATTRIBUTABLE BytePlus authentication rejection (an IAM authentication
-error such as SignatureDoesNotMatch / InvalidAccessKey / AccessDenied returned by
-BytePlus STS with a specific error code). Local config/network/DNS/TLS/CLI errors
-are classified INCONCLUSIVE (R2 fix). Classification table below.
+r3b_classify.sh "$TEST_CASE" "$rc" "$out" "$err" (RESULT CLASSIFIER — the exit
+code is the classification; a nonzero `bp` never maps to PASS unless the
+classifier found an attributable BytePlus auth-rejection code):
 
-R3 FIX — fallback detection is evidence-based, not assumed:
-STS principal alone does NOT prove the provider. Fake OIDC strings / dotted TRNs /
-invalid JSON profiles are removed; they cannot demonstrate that the SDK attempted
-a provider. T4/T5 MAY only run when a real non-admin OIDC or CLI test identity has
-been provisioned (separate authorization) so that fallback yields an attributable
-principal/error. Until then T4/T5 = NOT TESTABLE (skipped, exit 3). ECS tested only
-via the reachability probe (T6); an UNREACHABLE result + the isolated env is the
-evidence that ECS cannot supply the credential; if REACHABLE, it is tested
-separately, never assumed away.
+```sh
+#!/bin/sh
+set -u
+TEST_CASE="$1"; RCF="$2"; OUT="$3"; ERR="$4"
+# Exit codes: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
+fail(){ echo "classified=FAIL:$1"; exit 1; }
+inc (){ echo "classified=INCONCLUSIVE:$1"; exit 2; }
+nt  (){ echo "classified=NOT_TESTABLE:$1"; exit 3; }
 
-Decision table (PASS / FAIL / INCONCLUSIVE / NOT TESTABLE):
+# --- Parse WITHOUT printing the raw body. Extract only a code/field signal.
+#     BytePlus auth-rejection code set (pinned against the CLI schema before GO):
+#       SignatureDoesNotMatch, InvalidAccessKey, InvalidAccessKeyId,
+#       AccessDenied, InvalidSignature, InvalidCredential, MissingAccessKeyId
+ERRCODE=$(grep -oE \
+  'SignatureDoesNotMatch|InvalidAccessKeyId?|AccessDenied|InvalidSignature|\
+   InvalidCredential|MissingAccessKeyId' "$OUT" "$ERR" 2>/dev/null | head -1)
+#     Local / infra errors that are NOT attributable to identity rejection:
+LOCAL=$(grep -oiE \
+  'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|\
+   unreachable|dns|name or service|parse error|unexpected token|no such file|command not found' \
+  "$OUT" "$ERR" 2>/dev/null | head -1)
 
-| Test | Env creds after inject | Alternative | Decision rule |
+case "$TEST_CASE" in
+  T1)
+    [ "$RCF" -ne 0 ] && fail "T1 rc=$RCF (nonzero, unclassified)"
+    # Only with rc=0 do we read principal/account; field names pinned to the
+    # CLI schema before GO. Fail closed if the expected key is absent.
+    PRINC=$(awk '/principal|Principal|"UserName"|"Name"/{print}' "$OUT" | head -1)
+    ACCT=$(awk '/account|Account|"AccountId"|"ID"/{print}' "$OUT" | head -1)
+    [ -z "$PRINC" ] && inc "T1 unparseable/empty principal (schema mismatch?)"
+    # expected principal contains adf-bootstrap-admin
+    case "$PRINC" in
+      *adf-bootstrap-admin*)
+        [ -n "$ACCT" ] && { echo "classified=PASS:T1 principal=adf-bootstrap-admin account=$ACCT"; exit 0; } \
+                     || fail "T1 account missing"
+        ;;
+      *) fail "T1 principal does not match adf-bootstrap-admin" ;;
+    esac
+    ;;
+  T2|T3)
+    [ "$RCF" -eq 0 ] && fail "$TEST_CASE succeeded with usable credentials (not fail-closed)"
+    [ -n "$ERRCODE" ] && { echo "classified=PASS:$TEST_CASE auth-rejection=$ERRCODE"; exit 0; }
+    [ -n "$LOCAL"  ] && inc "$TEST_CASE local/infra error (not attributable): $LOCAL"
+    inc "$TEST_CASE nonzero rc=$RCF with no attributable BytePlus auth-rejection code"
+    ;;
+  T4|T5)
+    nt "T4/T5 require separately-authorized validated non-admin identity"
+    ;;
+  T6)
+    nt "T6 is a separate work package; reported independently, does not gate T1-T3"
+    ;;
+  *) inc "unknown test case $TEST_CASE" ;;
+esac
+```
+
+-----------------------------------------------------------------------
+FIX 1 — STS result is CLASSIFIED, never silently dropped (zero-defect)
+-----------------------------------------------------------------------
+- `bp` output is captured into per-process mode-700 dir + mode-600 files
+  (`$HOME/bp.out`, `$HOME/bp.err`), created under a fresh `mktemp -d /tmp/r3b.XXXXXX`
+  owned by the running user, `umask 077`, removed by the EXIT/INT/TERM/HUP trap on
+  every path. No shared or fixed `/tmp/r3b.out`; no raw body ever printed.
+- `r3b_classify.sh` parses the captured response and converts it to the exit
+  code: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE. `r3b_test.sh` exits with
+  that code. A nonzero `bp` never becomes PASS; a green exit is only ever the
+  classifier's explicit decision.
+- T1 requires rc=0 AND a parseable principal matching `adf-bootstrap-admin` AND a
+  non-empty account. Unparseable => INCONCLUSIVE (fail-closed, schema is pinned
+  before GO).
+- T2/T3 require an ATTRIBUTABLE BytePlus auth-rejection code (SignatureDoesNotMatch
+  / InvalidAccessKey(Id) / AccessDenied / InvalidSignature / InvalidCredential /
+  MissingAccessKeyId). Local config / network / TLS / DNS / CLI errors =>
+  INCONCLUSIVE. Exact code set + field names are pinned against the installed
+  CLI's `--output json` schema in a review step before the first run (zero green
+  from a wrong schema).
+- Value-redaction: only booleans, the classifier decision, the principal/account
+  (T1) and the attributed error code (T2/T3) appear; never the raw response, AK,
+  SK, Authorization header, BWS token, env values or CLI-profile secrets.
+
+-----------------------------------------------------------------------
+FIX 2 — T4/T5: alternative source requires REAL provisioned identity + evidence
+-----------------------------------------------------------------------
+- A bare `R3B_ALT_TESTABLE=yes` is NOT proof. T4/T5 are gate-kept by BOTH
+  `R3B_ALT_TESTABLE=yes` AND a non-empty `R3B_ALT_VALIDATED_EVIDENCE` file whose
+  presence/validity is itself part of the recorded evidence. That evidence is
+  produced by an INDEPENDENT, SEPARATELY-AUTHORIZED work package that:
+  (a) provisions a real NON-ADMIN OIDC or CLI test identity (never an admin
+      identity; never reads or exposes other credentials),
+  (b) validates that identity itself (a signed request under it returns ITS OWN
+      expected principal) — this is the provider-attribution evidence,
+  (c) configures that identity into the isolated environment,
+  (d) proves the SDK actually attempted that provider (observable error/principal
+      trace distinct from the env-credential path).
+- Until those preconditions are truly satisfied, T4/T5 = NOT TESTABLE (exit 3),
+  not PASS, and not silently skipped into green. This is not weakened to make a
+  suite green.
+
+-----------------------------------------------------------------------
+FIX 3 — T6 (ECS): separated, evidence-based, NOT a gating conclusion
+-----------------------------------------------------------------------
+- A plain HTTP reachability probe of 169.254.169.254 does NOT prove the BytePlus
+  SDK ECS provider is available or unavailable (proxy/route/container isolation
+  skew it; HTTP 200 does not mean a working credential interface; failure does not
+  mean the provider is disabled).
+- Therefore T6 is an INDEPENDENT provider-verification work package with its own
+  scope, probe method (the SDK's actual metadata request path/protocol) and
+  evidence. It is REPORTED SEPARATELY from T1-T3.
+- T1/T2/T3 do NOT automatically acquire an "ECS excluded" conclusion. At most, the
+  isolated env + unattributable local check means ECS did not supply the credential
+  for that run — a run-level observation, not a provider exclusion proof.
+- If ECS cannot be proven excluded, T6 = NOT TESTABLE, and any subsequent claim of
+  "credential-source isolation proven" must say so explicitly rather than
+  inheriting it from T1-T3.
+
+-----------------------------------------------------------------------
+Decision table (every row is an output of r3b_classify.sh)
+-----------------------------------------------------------------------
+| Test | Env creds after inject | Alternative | Decision rule (classifier) |
 |---|---|---|---|
-| T1 | valid (unchanged) | none | STS principal == adf-bootstrap-admin + correct account => PASS; else FAIL |
-| T2 | unset in child | none | BytePlus-returned auth-rejection code => PASS (fail-closed). Non-zero exit from CONFIG/NET/TLS/CLI => INCONCLUSIVE. STS success => FAIL. |
-| T3 | invalid literal pair | none | BytePlus-returned auth-rejection code => PASS. CONFIG/NET/TLS/CLI error => INCONCLUSIVE. STS success => FAIL. |
-| T4 | unset in child | real non-admin alt identity | attributable fallback observed => record; if source unidentifiable => INCONCLUSIVE; no alt identity provisioned => NOT TESTABLE |
-| T5 | invalid literal pair | real non-admin alt identity | same as T4 |
-| T6 | n/a | ECS IMDS reachability | IMDS UNREACHABLE + isolated env => evidence ECS excluded (PASS for exclusion); IMDS REACHABLE => separate ECS test required; else NOT TESTABLE |
+| T1 | valid (unchanged) | none | rc0 AND principal=adf-bootstrap-admin AND account present => PASS; else FAIL; unparseable => INCONCLUSIVE |
+| T2 | unset in child | none | BytePlus auth-rejection code (SignatureDoesNotMatch/InvalidAccessKey/AccessDenied/...) => PASS; STS success => FAIL; local config/network/TLS/DNS/CLI error => INCONCLUSIVE |
+| T3 | invalid literal pair | none | same as T2 |
+| T4 | unset in child | REAL non-admin alt identity (separately authorized + pre-validated + evidence present) | attributable fallback observed => record+classify; source unidentifiable => INCONCLUSIVE; alt not provisioned/validated => NOT TESTABLE (exit 3) |
+| T5 | invalid literal pair | REAL non-admin alt identity | same as T4 |
+| T6 | n/a | ECS metadata provider | separate work package; provable => record; else NOT TESTABLE; never gates T1-T3 |
 
-Value-redaction and error handling (all tests):
-- No value ever printed/hashed/logged. Only booleans, rc, STS JSON fields under the
-  remote-identity schema, and attributed error codes.
-- `bws -o none` silences bws; child never runs `env`/`printenv`/`set -x`/credential
-  debug.
-- On `bp` non-zero exit, `r3b_rc` records it AND the classification reason (auth
-  rejection vs config/network); the trap still removes the isolated HOME.
-- Diagnostics carry no key material by construction.
+Exit-code contract: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
 
-Evidence schema (two classes, never merged) — unchanged required fields:
+Evidence schema (two classes, never merged):
 - Local isolation: test_case_id, timestamp (UTC), pinned_binary_sha256, build
   commit, env snapshot (which BYTEPLUS_/AWS_CONTAINER_* were set vs unset, masked),
-  test-case transform applied (T2/T3/T4/T5), alternative provisioned (T4/T5),
-  isolated HOME present, IMDS probe result (ecs_imds=REACHABLE/UNREACHABLE) (T6),
-  rc, value-free per-variable non-empty booleans.
-- Remote identity: test_case_id, timestamp, byteplus_account_id, PRINCIPAL as
-  returned by BytePlus, RequestID, HTTP status/error code.
-- NEVER recorded: AK, SK, Authorization header, full env values, OIDC token file
-  content, BWS token, cli profile secrets.
+  test-case transform applied (T2/T3/T4/T5), alternative provisioned + validated +
+  evidence path (T4/T5), capture dir perms (0700/0600), rc, classifier exit,
+  value-free per-variable non-empty booleans.
+- Remote identity (T1): test_case_id, timestamp, byteplus_account_id, PRINCIPAL as
+  returned by BytePlus, RequestID, HTTP status / error code.
+- NEVER recorded: raw response body, AK, SK, Authorization header, BWS token,
+  full env values, OIDC token file content, CLI profile secrets.
 
 Failure policy (binding): identity mismatch, credential-source ambiguity /
-INCONCLUSIVE, ambiguous result, or any NOT TESTABLE dependency that the test
-intends to exercise ⇒ R3b = FAIL. Old key is NOT revoked on failure. On PASS,
-old-key revocation is STILL a separate authorized action (Step 4) followed by
-audit review.
+INCONCLUSIVE, ambiguous or unattributable result ⇒ R3b = FAIL. Old key is NOT
+revoked on failure. R3b PASS requires: T1 PASS (identity) AND T2/T3 PASS
+(attributable fail-closed). T4/T5/T6 are separate work packages; T4/T5 NOT
+TESTABLE and T6 NOT TESTABLE are recorded as such and NEVER upgraded to PASS;
+they do not make the identity result cleaner than it is. On any PASS, old-key
+revocation is STILL a separate authorized action (Step 4) followed by audit
+review.
 
 ### Step 4 — Revoke the OLD (exposed) access key
 
