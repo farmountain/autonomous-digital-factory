@@ -88,8 +88,10 @@ Notes on B/C:
       with the new values — without printing the secret values.
 - [ ] R3a. Verify the new key's two credential variables are injected WITHOUT
       outputting values (presence check only — the `env` form is forbidden).
-- [ ] R3b. Verify (read-only IAM identity query) that the actual authenticating
-      identity is `adf-bootstrap-admin`; record identity + result only.
+- [ ] R3b. Verify the actual authenticating identity via BytePlus STS
+      `GetCallerIdentity` (signed with the new key; NOT `GetUser` on a named
+      target). Record principal identity (expected line) + request result only.
+      Identity mismatch or unconfirmable = FAIL: do not revoke the old key.
 - [ ] R4. Revoke/delete the OLD access key.
 - [ ] R5. Check BytePlus audit logs for any unexpected API call in the exposure window
       (2026-11-13, around 13:2x UTC and before) using the old key.

@@ -51,15 +51,30 @@ presence check that emits nothing but a confirmation line:
 
 Expected output: exactly `Both credential variables are present.` — nothing more.
 
-**R3b — Read-only IAM identity check (separate check).**
+**R3b — Caller-identity check (separate check; use BytePlus STS GetCallerIdentity).**
 The presence check proves only that variables were injected; it does NOT prove
-the new key authenticates as `adf-bootstrap-admin`. Perform a read-only IAM
-identity query (e.g. GetUser/GetCallerIdentity / a listing call that returns the
-principal identity) and RECORD ONLY the identity name and the request result —
-never the credential value. This must run via the value-safe injection
-(`bws -o none run -- ... <read-only-identity-query>`) and be verified to make
-no create/change/delete call. Record the confirmed principal identity (expected:
-`adf-bootstrap-admin`) and success/failure into the incident record (R6).
+the new key authenticates as `adf-bootstrap-admin`. Use the BytePlus dedicated
+caller-identity API — STS `GetCallerIdentity` (BytePlus STS action
+`GetCallerIdentity`; official CLI form `bp sts GetCallerIdentity`, endpoint
+`sts.byteplusapi.com`, region `ap-southeast-1`) — signed with the NEW key. It
+returns the identity whose credentials actually authorized the request.
+
+Acceptance for R3b:
+1. Make a signed `GetCallerIdentity` request using the NEW key (via the
+   value-safe injection: `bws -o none run --project-id <id> -- bp sts
+   GetCallerIdentity --region ap-southeast-1`). Do NOT use `GetUser` on a named
+   target — that returns a *specified user's* profile and does not prove the
+   current signer's identity. Unambiguous caller identity comes from STS
+   `GetCallerIdentity`, not from querying another user.
+2. The returned principal / canonical identity must correspond to
+   `adf-bootstrap-admin`. Record ONLY the principal identity name, the account,
+   the request status/result and the RequestID — NEVER the AK/SK or the
+   Authorization header.
+3. If the identity does not match `adf-bootstrap-admin`, or cannot be confirmed,
+   R3b = FAIL. In that case DO NOT proceed to revoke the old key; stop and
+   investigate.
+   Note: the presence check (R3a) and the identity check (R3b) are two separate
+   checks and must not be conflated — presence ≠ authentication identity.
 
 ### Step 4 — Revoke the OLD (exposed) access key
 
