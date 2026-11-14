@@ -106,6 +106,73 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
+### Step 3c — R3b execution plan (REVIEW DRAFT — NOT authorized to execute)
+
+Status: REVIEW DRAFT. No GO for execution. Do NOT run STS until this plan is
+approved verbatim by the owner.
+
+Pinned executable: `/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp`
+(1.0.23, SHA-256 of tarball `db099f13…af45a`, tag → commit `2389993c…ce6f9d`).
+
+Goal: prove the NEW key authenticates as `adf-bootstrap-admin`, and that no
+alternative credential source (CLI profile, OIDC, ECS role) can supply the
+credentials. Two distinct evidence classes must both be collected and kept
+separate: credential-source isolation (local) and server-observed identity (STS).
+
+Isolation harness — every test runs under this env (value-safe):
+- `bws -o none run --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- <script>`
+- map `TF_VAR_byteplus_access_key`→`BYTEPLUS_ACCESS_KEY`,
+  `TF_VAR_byteplus_secret_key`→`BYTEPLUS_SECRET_KEY`, set `BYTEPLUS_REGION=ap-southeast-1`
+- `unset` (not `=""`): BYTEPLUS_PROFILE, BYTEPLUS_CLI_PROFILE,
+  BYTEPLUS_CLI_CONFIG_FILE, BYTEPLUS_FILE_PATH, BYTEPLUS_OIDC_TOKEN_FILE,
+  BYTEPLUS_OIDC_ROLE_TRN, BYTEPLUS_OIDC_ROLE_SESSION_NAME, BYTEPLUS_OIDC_ROLE_POLICY,
+  BYTEPLUS_OIDC_STS_ENDPOINT, BYTEPLUS_ECS_ROLE_NAME, and each known
+  AWS_CONTAINER_CREDENTIALS_*/web-identity token var (enumerated individually,
+  not via glob)
+- isolate `HOME="$(mktemp -d)"`; cleanup trap removes it on every exit path
+- registry: NO `env`, `printenv`, `set -x`, credential debug; ERROR_OUT=none
+  from bws; values never printed/hashed/logged
+
+Test matrix:
+
+| Test | Env credentials | Alternative source | Expected outcome | Evidence captured |
+|---|---|---|---|---|
+| T1 | valid new key | absent (isolated HOME) | STS returns principal `adf-bootstrap-admin`, correct account | principal, account, RequestID, rc |
+| T2 | missing (unset) | absent | auth FAILED (no STS success) | rc, error code |
+| T3 | invalid complete pair | absent | auth FAILED; no alternate identity | rc, error code |
+| T4 | missing | deliberately available OIDC or CLI profile (planted in isolated HOME) | OBSERVE: does fallback occur? record, do not assert | source observed, rc |
+| T5 | invalid pair | deliberately available OIDC/CLI profile | OBSERVE: does fallback occur? record, do not assert | source observed, rc |
+| T6 | (separate) | ECS IMDS metadata endpoint | only if host exposes an IMDS endpoint; record reachability, or record ECS-not-testable | reachability, rc |
+
+T4/T5 are detect-only. If they reveal fallback to an alternative source, that is a
+FINDING that blocks R3b PASS until resolved; it does not get forced green.
+
+Command template (T1, value-safe):
+```
+env BWS_ACCESS_TOKEN=<from adf-provisioning .env> \
+  /home/user/.hermes/tools/bws-2.0.0-linux-x64/bws -o none run \
+    --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- \
+  /home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp \
+    sts GetCallerIdentity --region ap-southeast-1 --output json
+```
+(For T2/T3 the TF_VAR_* are unset/overridden with invalid values before bws run;
+for T4/T5 an OIDC token file + role TRN or a CLI profile are planted inside the
+isolated HOME.)
+
+Evidence schema (two classes, never merged):
+- Local isolation: test_case_id, timestamp (UTC), pinned_binary_sha256,
+  build_commit, env snapshot (masked: which BYTEPLUS_*/AWS_CONTAINER_* set vs
+  unset), isolated HOME present, alternative planted (which), IMDS reachability,
+  rc, and a value-free per-variable non-empty boolean (as in R3a).
+- Remote identity: test_case_id, timestamp, byteplus_account_id,
+  PRINCIPAL as returned by BytePlus, RequestID, HTTP status/error code.
+- NEVER recorded: AK, SK, Authorization header, full env values, OIDC token file
+  content.
+
+Failure policy (binding): identity mismatch, credential-source ambiguity, or
+ambiguous result ⇒ R3b = FAIL. Old key is NOT revoked on failure. On PASS, old-key
+revocation is STILL a separate authorized action (Step 4) followed by audit review.
+
 ### Step 4 — Revoke the OLD (exposed) access key
 
 Back in BytePlus IAM, mark the previous access key as inactive/delete it. The old
