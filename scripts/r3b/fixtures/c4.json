@@ -1,0 +1,7 @@
+{
+  "principal": "adf-bootstrap-admin",
+  "account_id": "123456789012",
+  "request_id": "R1-XYZ42",
+  "http_status": 200,
+  "server": "byteplus-sts"
+}

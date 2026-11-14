@@ -22,3 +22,6 @@ terraform.tfvars
 # Saved plans and crash logs contain sensitive values — never commit (B-EXT-1 plan files: dangerous)
 *.plan
 crash.log
+# R3b offline harness transient result records (machine-readable outputs of the
+# fixture runner; regenerated on each run, never committed)
+scripts/r3b/results/

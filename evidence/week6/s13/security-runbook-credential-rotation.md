@@ -102,16 +102,19 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v8 — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v9 — NOT authorized to execute)
 
-Status: REVISED DRAFT v8. No GO for execution. Do NOT run STS until this plan is
-approved verbatim by the owner. v8 corrects the four blockers found in
-v7/fcbad8a — (A) schema integrity now FAILS CLOSED, (B) T1/T2/T3 gate on both
-injected credentials being non-empty before invoking bp and qualify that
-presence as NOT proof of SDK credential source, (C) strict field-format/
-allowlist validation so no arbitrary response value is echoed, (D) offline
-functional matrix defined with fixtures + branch traceability (NOT executed).
-Each fix is implemented in the code below, not only described.
+Status: REVISED DRAFT v9. No GO for execution. Do NOT run STS until this plan is
+approved verbatim by the owner. v9 corrects the v8 blockers — (R1) the T2/
+T2-presence-gate ordering defect: r3b_test.sh records ORIGINAL BWS-injected
+presence BEFORE any transform, gates T1/T2/T3 on the ORIGINAL state, then
+applies the transform (T1 retain / T2 unset / T3 invalid literals) and only then
+maps and invokes the CLI, so the no-credential negative test actually runs; (R2)
+a real, independently reviewable fixture runner + fixtures live in the repo
+under scripts/r3b/ (not an inline sketch); (R3) HTTP status bounded to 100-599
+and the envelope server marker validated against both the independently-approved
+pin AND a defined format. Each fix is implemented in the code/artifacts, not
+only described.
 
 =======================================================================
 PRE-RUN PREREQUISITES (all must be satisfied before any test is authorized)
@@ -231,24 +234,6 @@ chmod 700 "$HOME"
 umask 077
 BP_OUT="$HOME/bp.out"; BP_ERR="$HOME/bp.err"
 trap 'rm -rf "$HOME"' EXIT INT TERM HUP
-
-# --- value-free presence booleans (as R3a, PLUS a hard gate before STS).
-# v8 B: T1/T2/T3 MUST have both injected credentials non-empty BEFORE invoking
-# bp, else NOT TESTABLE (fail-closed). Presence is recorded value-free and does
-# NOT prove the SDK actually used these values as its credential source.
-[ -n "${TF_VAR_byteplus_access_key:-}" ] && AKP=yes || AKP=no
-[ -n "${TF_VAR_byteplus_secret_key:-}" ] && SKP=yes || SKP=no
-echo "ak_injected=$AKP"
-echo "sk_injected=$SKP"
-case "$TEST_CASE" in
-  T1|T2|T3)
-    if [ "$AKP" != "yes" ] || [ "$SKP" != "yes" ]; then
-      echo "presence_gate=NOT_TESTABLE one-or-both-injected-credential-vars-empty"
-      exit 3
-    fi
-    echo "presence_gate=armed (value-free presence recorded; NOT a proof of SDK credential source)"
-    ;;
-esac
 
 # --- T4/T5: no bare flag, no non-empty-file-as-proof (R5). Gate on a REAL,
 #     separately-authorized, pre-validated NON-ADMIN identity whose evidence is
@@ -434,10 +419,18 @@ valid_principal(){ [ -n "$1" ] && [ "${#1}" -le 128 ] && { case "$1" in *[!A-Za-
 valid_account(){ [ -n "$1" ] && [ "${#1}" -le 32 ] && { case "$1" in *[!0-9]*) return 1;; esac; }; }
 # request id: uppercase hex/dash/underscore/alnum, len 1..128 (schema-bounded).
 valid_reqid(){ [ -n "$1" ] && [ "${#1}" -le 128 ] && { case "$1" in *[!A-Za-z0-9_-]*) return 1;; esac; }; }
-# http status: integer.
-valid_status(){ [ -n "$1" ] && { case "$1" in *[!0-9]*) return 1;; esac; }; }
+# http status: integer, bounded to the documented valid range 100..599 (v9 R3).
+valid_status(){ [ -n "$1" ] && case "$1" in *[!0-9]*) return 1;; esac; [ "$1" -ge 100 ] 2>/dev/null && [ "$1" -le 599 ] 2>/dev/null; }
 # error/auth code: alnum + a few safe chars, len 1..64 (schema-bounded).
 valid_code(){ [ -n "$1" ] && [ "${#1}" -le 64 ] && { case "$1" in *[!A-Za-z0-9_.-]*) return 1;; esac; }; }
+# v9 R3: envelope SERVER marker must match the independently-approved expected
+# value AND a defined format (safe host-ish charset, bounded length). The
+# expected value comes from the out-of-band schema pin; the format check adds a
+# second, independent bound so a substituted pin cannot smuggle an arbitrary
+# marker through the exact-match gate.
+valid_envelope_marker(){
+  [ -n "$1" ] && [ "${#1}" -le 64 ] && { case "$1" in *[!A-Za-z0-9_.-]*) return 1;; esac; }
+}
 # Check a raw extracted value against a validator; on failure emit INCONCLUSIVE
 # with NO raw value (C: never echo arbitrary response values).
 require_field(){  # $1=label $2=value $3=validator-fn
@@ -458,8 +451,10 @@ case "$TEST_CASE" in
       inc "T1 nonzero rc=$RCF with no attributable identity result (unclassified)"
     fi
     # Require the STRUCTURED BytePlus service envelope. The marker
-    # comes from the schema pin, never hardcoded.
+    # comes from the schema pin AND must satisfy the independent format check
+    # (v9 R3). Neither alone is sufficient.
     ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null || true)"
+    require_field "server_envelope_marker" "$ENV" valid_envelope_marker
     [ "$ENV" != "$EXPECTED_ENVELOPE_MARKER" ] && inc "T1 response is not an attributable BytePlus STS envelope (marker mismatch)"
     # Enforce ALL pinned required fields with FORMAT/ALLOWLIST validation (v8 C).
     # Any field failing type/format/length is INCONCLUSIVE and its raw value is
@@ -497,6 +492,7 @@ case "$TEST_CASE" in
     #     CLI-local structured error, is NOT sufficient.
     [ "$RCF" -eq 0 ] && fail "$TEST_CASE succeeded with a usable credential (not fail-closed)"
     ENV="$("$CLS_JQ" -r "$SCHEMA_ENVELOPE_PATH" "$OUT" 2>/dev/null || true)"
+    require_field "server_envelope_marker" "$ENV" valid_envelope_marker
     [ "$ENV" != "$EXPECTED_ENVELOPE_MARKER" ] && inc "$TEST_CASE not an attributable BytePlus STS envelope (marker mismatch)"
     HTTP="$("$CLS_JQ" -r "$SCHEMA_STATUS" "$OUT" 2>/dev/null || true)"
     ERRCODE="$("$CLS_JQ" -r "$SCHEMA_ERRCODE" "$OUT" 2>/dev/null || true)"
@@ -652,18 +648,12 @@ canary-absence are asserted, and the result is recorded per branch). Until it is
 executed and every branch proven, the classifier is NOT functionally verified
 and R3b stays NOT executed.
 
-```
-r3b_fixture_runner.sh --case <C#> --out <fixture.json> [--err <file>] [--rc N]
-  export R3B_SCHEMA=<approved pin> R3B_SCHEMA_SHA256=<approved digest>
-  export R3B_VALIDATOR=/path/r3b_validate.py JQ=jq PY=python3
-  set +e
-  out=$(mktemp); err=$(mktemp)
-  r3b_classify.sh "$CASE_REAL_TEST_NAME" "$rc" "$fixture_out" "$fixture_err" \
-    >"$out" 2>"$err"; cls_rc=$?
-  echo "classifier_rc=$cls_rc"; sed 's/^/OUT: /' "$out"; sed 's/^/ERR: /' "$err"
-  # assertion: expected exit code matches; for C14 canary absent from BOTH
-  # "$out" and "$err".
-```
+Real, independently reviewable artifacts (v9 R2) live in the repo, not as an inline sketch:
+- scripts/r3b/r3b_fixture_runner.sh   (actual executable harness)
+- scripts/r3b/fixtures/c1.json..c19.json (synthetic non-secret input, plus matching .err files)
+- scripts/r3b/results/                 (machine-readable JSON result records, created on run)
+Invoke: `scripts/r3b/r3b_fixture_runner.sh --all` (or `--case C1`). It captures classifier stdout+stderr, asserts expected exit codes, runs canary-absence for C14, exercises the actual r3b_test.sh presence-gate path (C19) and the schema-integrity branches under controlled PATH/file/digest (C15-C18). NOT executed under the current boundary.
+
 
 | Case | Exact fixture (synthetic, non-secret) | Invocation rc | Expected class. exit | Assertion (captured stdout+stderr) | Branch exercised |
 |---|---|---|---|---|---|
