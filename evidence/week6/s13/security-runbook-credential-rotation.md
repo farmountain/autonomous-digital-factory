@@ -66,11 +66,13 @@ returns the identity whose credentials actually authorized the request.
 
 Acceptance for R3b (full execution plan and classifier in Step 3c):
 1. Make a signed `GetCallerIdentity` request using the NEW key.
-2. CLASSIFY the structured response (Step 3c): the T1 positive control must
-   return principal `adf-bootstrap-admin` + correct account; T2/T3 must show an
-   ATTRIBUTABLE BytePlus authentication rejection (not merely a nonzero exit).
-3. Record ONLY the principal identity, the account, request status, RequestID
-   and the classification — NEVER the AK/SK or the Authorization header.
+2. STRUCTURED-PARSE the response (Step 3c) and CLASSIFY it: the T1 positive
+   control must return principal `adf-bootstrap-admin` AND the EXACT pre-pinned
+   BytePlus Account ID; T2/T3 must show an ATTRIBUTABLE BytePlus authentication
+   rejection (a structured service error with a documented auth-rejection code,
+   distinguished from authorization denial and from local errors).
+3. Record ONLY the principal, the account, request status, RequestID and the
+   classification — NEVER the AK/SK, the Authorization header, or the raw body.
 4. Any ambiguous / unattributable / source-indeterminate result ⇒ R3b = FAIL.
    In that case DO NOT proceed to revoke the old key; stop and investigate.
    Presence ≠ authentication identity; these are two separate checks.
@@ -100,36 +102,43 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v4 — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v5 — NOT authorized to execute)
 
-Status: REVISED DRAFT v4. No GO for execution. Do NOT run STS until this plan is
-approved verbatim by the owner (v4 fixes the three findings from review of
-v3/bf50b22: unused-STS-result, fake-alt-flag, insufficient-ECS-proof).
+Status: REVISED DRAFT v5. No GO for execution. Do NOT run STS until this plan is
+approved verbatim by the owner (v5 corrects R1-R6 from review of v4/2ef880d and
+binds all parsing to a CLI-schema pin + JSON parser that MUST precede any run).
 
-Pinned executable: `/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp`
-(1.0.23, SHA-256 of tarball `db099f13…af45a`, tag → commit `2389993c…ce6f9d`).
-Pinned bws: `/home/user/.hermes/tools/bws-2.0.0-linux-x64/bws` (2.0.0).
+=======================================================================
+PRE-RUN PREREQUISITES (all must be satisfied before any test is authorized)
+=======================================================================
+1. CLI RESPONSE-SCHEMA PIN (non-secret, version-grounded). Before any run, and
+   under a review GO, capture the ACTUAL `bp sts GetCallerIdentity --output json`
+   response shape (a structural sample with credential-bearing values redacted)
+   and record the exact field paths for: principal, account ID, request ID,
+   HTTP status, and the error object's code/message. This pin is NON-SECRET.
+   Parsing below is written against this pin; if it cannot be produced, NO test
+   may run (zero green from a wrong schema).
+2. EXPECTED ACCOUNT ID PIN (non-secret, independently confirmed constant—R1 fix).
+   `EXPECTED_ACCOUNT_ID` comes from an independently-confirmed, non-secret console
+   source, required input to the T1 classifier.
+3. AUTH-REJECTION CODE CATALOG pinned to the CLI schema (R3 fix): the documented
+   signature/credential-authentication codes only:
+   `SignatureDoesNotMatch`, `InvalidAccessKey`, `InvalidAccessKeyId`,
+   `InvalidSignature`, `InvalidCredential`, `MissingAccessKeyId`.
+   `AccessDenied` is AUTHORIZATION, never an authentication PASS.
+4. JSON PARSER present + version-recorded (e.g. `jq`). Parsing is done with a
+   reliable structure-aware parser, not text-grep over the raw body (R2 fix).
+5. Clean shell: no `env`/`printenv`/`set -x`/credential debug.
 
-Goal: prove the NEW key authenticates as `adf-bootstrap-admin`, and that no
-alternative credential source (CLI profile, OIDC, ECS role) silently supplies
-credentials. Two distinct evidence classes, never merged: local credential-source
-isolation and server-observed identity (STS).
-
-R4 core rule (unchanged): the BWS token and the BytePlus credentials are NEVER on
-a command line. R3b runs in the Hermes `adf-provisioning` profile env (BWS token
-already set/validated there); `bws -o none run` injects the two secrets into its
-child; all test-specific transformation happens in that child; nothing is echoed,
-traced (`set -x`), or printed as a value.
-
------------------------------------------------------------------------
+=======================================================================
 CONNECTED EXECUTION CHAIN (all tests, one path; TEST_CASE as argv)
------------------------------------------------------------------------
+=======================================================================
 r3b_outer.sh -> (bws -o none run, injects TF_VAR_*) -> r3b_test.sh "$TEST_CASE"
 `r3b_test.sh` is the DIRECT child of `bws run` (receives the injected variables),
-performs test transform + source isolation + mapping, then invokes the pinned
-`bp`, captures the result into SECURE private files, and runs
-`r3b_classify.sh` on that captured response. TEST_CASE is argv, not env (safe,
-cannot collide with `set -u`).
+performs test transform + source isolation + mapping, invokes the pinned `bp`,
+captures the result into SECURE private files, and runs `r3b_classify.sh` on the
+CAPTURED structured response. TEST_CASE is argv, not env (safe, cannot collide
+with `set -u`).
 
 r3b_outer.sh (ALL tests start here; value-safe):
 ```sh
@@ -179,9 +188,11 @@ unset BYTEPLUS_ECS_ROLE_NAME
 unset AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
 unset AWS_WEB_IDENTITY_TOKEN_FILE
 
-# --- SECURE capture: per-process private dir (mode 700), owned by the running
-#     user, files mode 600, never a fixed /tmp path; cleaned by trap on EVERY
-#     exit path including bp failure (fix for the /tmp/r3b.out defect).
+# --- R4 core: token from Hermes adf-provisioning process env; never argv/history.
+#     (BWS_ACCESS_TOKEN is already exported in that profile env.)
+
+# --- SECURE capture: per-process private dir (mode 700), files mode 600,
+#     fresh mktemp, umask 077, trap cleanup on EVERY exit path.
 export HOME="$(mktemp -d /tmp/r3b.XXXXXX)"
 chmod 700 "$HOME"
 umask 077
@@ -192,88 +203,101 @@ trap 'rm -rf "$HOME"' EXIT INT TERM HUP
 [ -n "${TF_VAR_byteplus_access_key:-}" ] && echo "ak_injected=yes" || echo "ak_injected=no"
 [ -n "${TF_VAR_byteplus_secret_key:-}" ] && echo "sk_injected=yes" || echo "sk_injected=no"
 
-# --- T4/T5: NO fake sources, NO bare env flag as proof. Run ONLY if a REAL,
-#     NON-ADMIN, SEPARATELY-AUTHORIZED test identity is both provisioned AND
-#     independently pre-validated, with the evidence recorded. Otherwise
-#     NOT TESTABLE (exit 3), never PASS.
+# --- T4/T5: no bare flag, no non-empty-file-as-proof (R5). Gate on a REAL,
+#     separately-authorized, pre-validated NON-ADMIN identity whose evidence is
+#     schema-validated. Otherwise NOT TESTABLE.
 case "$TEST_CASE" in
   T4|T5)
     if [ "${R3B_ALT_TESTABLE:-no}" = "yes" ] \
        && [ -s "${R3B_ALT_VALIDATED_EVIDENCE:-/dev/null}" ]; then
-      echo "fallback_test=ARMED  (real non-admin alt identity + validated evidence present)"
+      echo "fallback_test=ARMED  (evidence file present; schema-validated in classifier)"
     else
       echo "fallback_test=NOT_TESTABLE_ALT_IDENTITY_NOT_PROVISIONED_OR_UNVALIDATED"
       exit 3
     fi ;;
 esac
 
-# --- T6 (ECS): recorded as a separate observation; does NOT gate T1-T3.
-#     A raw HTTP probe does NOT prove the SDK ECS provider is disabled; see the
-#     T6 section below. This line only snapshots IMDS reachability for the record.
-
-# --- STS identity call — CAPTURE, do not echo raw body.
+# --- STS identity call — CAPTURE, never echo raw body.
 "$BP" sts GetCallerIdentity --region ap-southeast-1 --output json \
   >"$BP_OUT" 2>"$BP_ERR"
 RCF=$?
 
-# --- CLASSIFY the captured response (never pass-through a nonzero bp as green).
+# --- CLASSIFY the captured structured response (never pass-through non-zero).
 "$CLS" "$TEST_CASE" "$RCF" "$BP_OUT" "$BP_ERR"
 cls_rc=$?
 echo "r3b_classified_rc=$cls_rc"
 exit "$cls_rc"
 ```
 
-r3b_classify.sh "$TEST_CASE" "$rc" "$out" "$err" (RESULT CLASSIFIER — the exit
-code is the classification; a nonzero `bp` never maps to PASS unless the
-classifier found an attributable BytePlus auth-rejection code):
+r3b_classify.sh "$TEST_CASE" "$rc" "$out" "$err" — STRUCTURED, SCHEMA-BOUND
+classifier. Parses with a reliable JSON parser (jq by default) against the
+PINNED field paths from prereq #1. Exit codes: 0=PASS, 1=FAIL, 2=INCONCLUSIVE,
+3=NOT_TESTABLE. A nonzero `bp` never maps to PASS unless an attributable, pinned
+AUTH-REJECTION code (prereq #3) is present in the STRUCTURED response.
 
 ```sh
 #!/bin/sh
 set -u
 TEST_CASE="$1"; RCF="$2"; OUT="$3"; ERR="$4"
-# Exit codes: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
+CLS_JQ="${JQ:-jq}"          # reliable structure-aware parser (prereq #4)
+# Pinned (non-secret) field paths come from prereq #1; here as shell vars.
+SCHEMA_PRINC=".principal"   # REPLACE with the pinned path
+SCHEMA_ACCT=".account_id"   # REPLACE with the pinned path
+SCHEMA_REQID=".request_id"  # REPLACE with the pinned path
+SCHEMA_ERRCODE=".error.code" # REPLACE with the pinned path
+# Pinned auth-rejection code set (prereq #3).
+AUTH_CODES='SignatureDoesNotMatch|InvalidAccessKeyId?|InvalidSignature|InvalidCredential|MissingAccessKeyId'
 fail(){ echo "classified=FAIL:$1"; exit 1; }
 inc (){ echo "classified=INCONCLUSIVE:$1"; exit 2; }
 nt  (){ echo "classified=NOT_TESTABLE:$1"; exit 3; }
 
-# --- Parse WITHOUT printing the raw body. Extract only a code/field signal.
-#     BytePlus auth-rejection code set (pinned against the CLI schema before GO):
-#       SignatureDoesNotMatch, InvalidAccessKey, InvalidAccessKeyId,
-#       AccessDenied, InvalidSignature, InvalidCredential, MissingAccessKeyId
-ERRCODE=$(grep -oE \
-  'SignatureDoesNotMatch|InvalidAccessKeyId?|AccessDenied|InvalidSignature|\
-   InvalidCredential|MissingAccessKeyId' "$OUT" "$ERR" 2>/dev/null | head -1)
-#     Local / infra errors that are NOT attributable to identity rejection:
-LOCAL=$(grep -oiE \
-  'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|\
-   unreachable|dns|name or service|parse error|unexpected token|no such file|command not found' \
-  "$OUT" "$ERR" 2>/dev/null | head -1)
-
 case "$TEST_CASE" in
   T1)
-    [ "$RCF" -ne 0 ] && fail "T1 rc=$RCF (nonzero, unclassified)"
-    # Only with rc=0 do we read principal/account; field names pinned to the
-    # CLI schema before GO. Fail closed if the expected key is absent.
-    PRINC=$(awk '/principal|Principal|"UserName"|"Name"/{print}' "$OUT" | head -1)
-    ACCT=$(awk '/account|Account|"AccountId"|"ID"/{print}' "$OUT" | head -1)
-    [ -z "$PRINC" ] && inc "T1 unparseable/empty principal (schema mismatch?)"
-    # expected principal contains adf-bootstrap-admin
-    case "$PRINC" in
-      *adf-bootstrap-admin*)
-        [ -n "$ACCT" ] && { echo "classified=PASS:T1 principal=adf-bootstrap-admin account=$ACCT"; exit 0; } \
-                     || fail "T1 account missing"
-        ;;
-      *) fail "T1 principal does not match adf-bootstrap-admin" ;;
-    esac
+    # R4: nonzero exit with a local/infra signature => INCONCLUSIVE, not FAIL.
+    if [ "$RCF" -ne 0 ]; then
+      if grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found' "$OUT" "$ERR" 2>/dev/null | grep -q .; then
+        inc "T1 local/network/TLS/DNS error (rc=$RCF)"
+      fi
+      fail "T1 nonzero rc=$RCF (no attributable local sig)"
+    fi
+    # Structured parse (R2): extract via jq, exact-match, fail closed.
+    PRINC="$("$CLS_JQ" -r "$SCHEMA_PRINC" "$OUT" 2>/dev/null)"
+    ACCT="$("$CLS_JQ" -r "$SCHEMA_ACCT"  "$OUT" 2>/dev/null)"
+    REQID="$("$CLS_JQ" -r "$SCHEMA_REQID" "$OUT" 2>/dev/null)"
+    # Missing / duplicate / malformed / unexpected shape => INCONCLUSIVE.
+    if [ -z "$PRINC" ] || [ "$PRINC" = "null" ] || [ -z "$ACCT" ] || [ "$ACCT" = "null" ]; then
+      inc "T1 schema mismatch (principal/account field absent or unparseable)"
+    fi
+    # R1: EXACT principal AND EXACT account match.
+    [ "$PRINC" != "adf-bootstrap-admin" ] && fail "T1 principal mismatch (got $PRINC)"
+    if [ -n "${EXPECTED_ACCOUNT_ID:-}" ]; then
+      [ "$ACCT" != "$EXPECTED_ACCOUNT_ID" ] && fail "T1 account mismatch (got $ACCT != pinned $EXPECTED_ACCOUNT_ID)"
+    else
+      inc "T1 EXPECTED_ACCOUNT_ID not pinned (prereq #2 missing)"
+    fi
+    echo "classified=PASS:T1 principal=adf-bootstrap-admin account=$ACCT request_id=$REQID"
+    exit 0
     ;;
   T2|T3)
-    [ "$RCF" -eq 0 ] && fail "$TEST_CASE succeeded with usable credentials (not fail-closed)"
-    [ -n "$ERRCODE" ] && { echo "classified=PASS:$TEST_CASE auth-rejection=$ERRCODE"; exit 0; }
-    [ -n "$LOCAL"  ] && inc "$TEST_CASE local/infra error (not attributable): $LOCAL"
+    # R3: T2/T3 green ONLY on an attributable BytePlus AUTH-REJECTION code.
+    [ "$RCF" -eq 0 ] && fail "$TEST_CASE succeeded with a usable credential (not fail-closed)"
+    ERRCODE="$("$CLS_JQ" -r "$SCHEMA_ERRCODE" "$OUT" 2>/dev/null)"
+    if [ -n "$ERRCODE" ] && [ "$ERRCODE" != "null" ]; then
+      case "$ERRCODE" in
+        SignatureDoesNotMatch|InvalidAccessKey|InvalidAccessKeyId|InvalidSignature|InvalidCredential|MissingAccessKeyId)
+          echo "classified=PASS:$TEST_CASE auth-rejection=$ERRCODE"; exit 0 ;;
+        AccessDenied) inc "$TEST_CASE AccessDenied is authorization, not authentication (INCONCLUSIVE)" ;;
+        *) inc "$TEST_CASE error code $ERRCODE is not an attributable auth rejection" ;;
+      esac
+    fi
+    # local/infra | unattributable => INCONCLUSIVE
+    if grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error' "$OUT" "$ERR" 2>/dev/null | grep -q .; then
+      inc "$TEST_CASE local/network/TLS/DNS/CLI error (not attributable)"
+    fi
     inc "$TEST_CASE nonzero rc=$RCF with no attributable BytePlus auth-rejection code"
     ;;
   T4|T5)
-    nt "T4/T5 require separately-authorized validated non-admin identity"
+    nt "T4/T5 require separately-authorized schema-validated non-admin identity"
     ;;
   T6)
     nt "T6 is a separate work package; reported independently, does not gate T1-T3"
@@ -283,97 +307,135 @@ esac
 ```
 
 -----------------------------------------------------------------------
-FIX 1 — STS result is CLASSIFIED, never silently dropped (zero-defect)
+R1 — T1 exact account identity (corrected)
 -----------------------------------------------------------------------
-- `bp` output is captured into per-process mode-700 dir + mode-600 files
-  (`$HOME/bp.out`, `$HOME/bp.err`), created under a fresh `mktemp -d /tmp/r3b.XXXXXX`
-  owned by the running user, `umask 077`, removed by the EXIT/INT/TERM/HUP trap on
-  every path. No shared or fixed `/tmp/r3b.out`; no raw body ever printed.
-- `r3b_classify.sh` parses the captured response and converts it to the exit
-  code: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE. `r3b_test.sh` exits with
-  that code. A nonzero `bp` never becomes PASS; a green exit is only ever the
-  classifier's explicit decision.
-- T1 requires rc=0 AND a parseable principal matching `adf-bootstrap-admin` AND a
-  non-empty account. Unparseable => INCONCLUSIVE (fail-closed, schema is pinned
-  before GO).
-- T2/T3 require an ATTRIBUTABLE BytePlus auth-rejection code (SignatureDoesNotMatch
-  / InvalidAccessKey(Id) / AccessDenied / InvalidSignature / InvalidCredential /
-  MissingAccessKeyId). Local config / network / TLS / DNS / CLI errors =>
-  INCONCLUSIVE. Exact code set + field names are pinned against the installed
-  CLI's `--output json` schema in a review step before the first run (zero green
-  from a wrong schema).
-- Value-redaction: only booleans, the classifier decision, the principal/account
-  (T1) and the attributed error code (T2/T3) appear; never the raw response, AK,
-  SK, Authorization header, BWS token, env values or CLI-profile secrets.
+- EXPECTED_ACCOUNT_ID pinned as a non-secret, independently confirmed constant.
+- T1 PASS requires EXACT principal match AND EXACT account-ID match.
+- Missing, duplicate, malformed, null, or unexpected fields => INCONCLUSIVE
+  (never PASS). Nonzero bp with a local/infra signature => INCONCLUSIVE; a bare
+  nonzero without an attributable local signature => FAIL (identity could not be
+  established).
 
 -----------------------------------------------------------------------
-FIX 2 — T4/T5: alternative source requires REAL provisioned identity + evidence
+R2 — Structured JSON parsing + redaction (corrected)
 -----------------------------------------------------------------------
-- A bare `R3B_ALT_TESTABLE=yes` is NOT proof. T4/T5 are gate-kept by BOTH
-  `R3B_ALT_TESTABLE=yes` AND a non-empty `R3B_ALT_VALIDATED_EVIDENCE` file whose
-  presence/validity is itself part of the recorded evidence. That evidence is
-  produced by an INDEPENDENT, SEPARATELY-AUTHORIZED work package that:
-  (a) provisions a real NON-ADMIN OIDC or CLI test identity (never an admin
-      identity; never reads or exposes other credentials),
-  (b) validates that identity itself (a signed request under it returns ITS OWN
-      expected principal) — this is the provider-attribution evidence,
-  (c) configures that identity into the isolated environment,
-  (d) proves the SDK actually attempted that provider (observable error/principal
-      trace distinct from the env-credential path).
-- Until those preconditions are truly satisfied, T4/T5 = NOT TESTABLE (exit 3),
-  not PASS, and not silently skipped into green. This is not weakened to make a
-  suite green.
+- Parsing uses a reliable JSON parser (jq default) against pinned field paths.
+- Only principal, account, request ID, HTTP status and error code are extracted.
+- NEVER printed: raw response, the compact/pretty full JSON line, credentials,
+  Authorization headers, profile contents.
+- Parser must be tested (compact JSON, pretty JSON, missing fields, duplicate
+  fields, malformed JSON, unexpected shapes) — each such case => INCONCLUSIVE.
 
 -----------------------------------------------------------------------
-FIX 3 — T6 (ECS): separated, evidence-based, NOT a gating conclusion
+R3 — T2/T3 attributable authentication rejection (corrected)
 -----------------------------------------------------------------------
-- A plain HTTP reachability probe of 169.254.169.254 does NOT prove the BytePlus
-  SDK ECS provider is available or unavailable (proxy/route/container isolation
-  skew it; HTTP 200 does not mean a working credential interface; failure does not
-  mean the provider is disabled).
-- Therefore T6 is an INDEPENDENT provider-verification work package with its own
-  scope, probe method (the SDK's actual metadata request path/protocol) and
-  evidence. It is REPORTED SEPARATELY from T1-T3.
-- T1/T2/T3 do NOT automatically acquire an "ECS excluded" conclusion. At most, the
-  isolated env + unattributable local check means ECS did not supply the credential
-  for that run — a run-level observation, not a provider exclusion proof.
-- If ECS cannot be proven excluded, T6 = NOT TESTABLE, and any subsequent claim of
-  "credential-source isolation proven" must say so explicitly rather than
-  inheriting it from T1-T3.
+- Classification reads the STRUCTURED BytePlus SERVICE error code (via pinned
+  path), never an arbitrary string match across stdout/stderr.
+- Auth-rejection PASS set (pinned): SignatureDoesNotMatch, InvalidAccessKey,
+  InvalidAccessKeyId, InvalidSignature, InvalidCredential, MissingAccessKeyId.
+- AccessDenied = authorization denial => INCONCLUSIVE, not an auth PASS.
+- Local CLI/config/network/TLS/DNS failures and unattributable nonzero exits =>
+  INCONCLUSIVE.
+
+-----------------------------------------------------------------------
+R4 — T1 failure classification (corrected)
+-----------------------------------------------------------------------
+| Outcome | Classification |
+|---|---|
+| principal == adf-bootstrap-admin AND account == EXPECTED_ACCOUNT_ID | PASS |
+| principal != adf-bootstrap-admin | FAIL (identity mismatch) |
+| account != EXPECTED_ACCOUNT_ID | FAIL (account mismatch) |
+| nonzero bp + local/network/TLS/DNS signature | INCONCLUSIVE |
+| schematic ambiguity / missing / malformed / null field | INCONCLUSIVE |
+| EXPECTED_ACCOUNT_ID not pinned | NOT TESTABLE (blocked on prereq) |
+
+-----------------------------------------------------------------------
+R5 — T4/T5 evidence gate (corrected) — remains NOT TESTABLE now
+-----------------------------------------------------------------------
+- A non-empty evidence file is NOT sufficient. Evidence must be schema-validated
+  JSON produced by the SEPARATELY-AUTHORIZED work package, containing the real
+  non-admin identity, the provider used (oidc/cli), and a validation digest bound
+  to that identity's own pre-validation, plus provider-usage evidence.
+- Until that package exists and its evidence is validated, T4/T5 = NOT TESTABLE
+  (exit 3), never PASS, never skipped into green.
+- No admin alternative identity; never reads/exposes other credentials.
+
+-----------------------------------------------------------------------
+R6 — Provider-source inventory (against pinned CLI/SDK)
+-----------------------------------------------------------------------
+| Provider | Inputs | Handled | Exclusion status |
+|---|---|---|---|
+| Env (primary) | BYTEPLUS_ACCESS_KEY, BYTEPLUS_SECRET_KEY, BYTEPLUS_SESSION_TOKEN, BYTEPLUS_REGION | mapped / test-overridden | Yes (T1) / override-unset (T2-T5) |
+| OIDC | BYTEPLUS_OIDC_TOKEN_FILE, BYTEPLUS_OIDC_ROLE_TRN, BYTEPLUS_OIDC_ROLE_SESSION_NAME, BYTEPLUS_OIDC_ROLE_POLICY, BYTEPLUS_OIDC_STS_ENDPOINT | unset (enumerated) | Excluded in T-series env |
+| CLI config | BYTEPLUS_PROFILE, BYTEPLUS_CLI_PROFILE, BYTEPLUS_CLI_CONFIG_FILE, BYTEPLUS_FILE_PATH, ~/.byteplus/config.json | unset + isolated HOME | Excluded in T-series env |
+| ECS role | BYTEPLUS_ECS_ROLE_NAME, ECS IMDS (169.254.169.254), AWS_CONTAINER_CREDENTIALS_* | unset env + IMDS reachability recorded (T6) | NOT excluded — separate T6 work package; never claimed |
+
+Do NOT claim complete credential-source isolation where any provider remains
+untested or unexcluded (OIDC/CLI unset is evidential; ECS is a separate,
+separately-reported result). T6 stays its own work package.
 
 -----------------------------------------------------------------------
 Decision table (every row is an output of r3b_classify.sh)
 -----------------------------------------------------------------------
 | Test | Env creds after inject | Alternative | Decision rule (classifier) |
 |---|---|---|---|
-| T1 | valid (unchanged) | none | rc0 AND principal=adf-bootstrap-admin AND account present => PASS; else FAIL; unparseable => INCONCLUSIVE |
-| T2 | unset in child | none | BytePlus auth-rejection code (SignatureDoesNotMatch/InvalidAccessKey/AccessDenied/...) => PASS; STS success => FAIL; local config/network/TLS/DNS/CLI error => INCONCLUSIVE |
+| T1 | valid (unchanged) | none | rc0 + structured principal EXACT adf-bootstrap-admin + account EXACT EXPECTED_ACCOUNT_ID => PASS; identity/account mismatch => FAIL; local/net/schema/blank-field => INCONCLUSIVE |
+| T2 | unset in child | none | attributable BytePlus auth-rejection code => PASS; STS success => FAIL; AccessDenied (authz) or local/net/TLS/DNS or unattributable => INCONCLUSIVE |
 | T3 | invalid literal pair | none | same as T2 |
-| T4 | unset in child | REAL non-admin alt identity (separately authorized + pre-validated + evidence present) | attributable fallback observed => record+classify; source unidentifiable => INCONCLUSIVE; alt not provisioned/validated => NOT TESTABLE (exit 3) |
+| T4 | unset in child | REAL non-admin alt identity (schema-validated evidence) | attributable fallback observed => record+classify; source unidentifiable => INCONCLUSIVE; alt not provisioned/validated => NOT TESTABLE (exit 3) |
 | T5 | invalid literal pair | REAL non-admin alt identity | same as T4 |
 | T6 | n/a | ECS metadata provider | separate work package; provable => record; else NOT TESTABLE; never gates T1-T3 |
 
 Exit-code contract: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
 
-Evidence schema (two classes, never merged):
-- Local isolation: test_case_id, timestamp (UTC), pinned_binary_sha256, build
-  commit, env snapshot (which BYTEPLUS_/AWS_CONTAINER_* were set vs unset, masked),
-  test-case transform applied (T2/T3/T4/T5), alternative provisioned + validated +
-  evidence path (T4/T5), capture dir perms (0700/0600), rc, classifier exit,
-  value-free per-variable non-empty booleans.
-- Remote identity (T1): test_case_id, timestamp, byteplus_account_id, PRINCIPAL as
-  returned by BytePlus, RequestID, HTTP status / error code.
-- NEVER recorded: raw response body, AK, SK, Authorization header, BWS token,
-  full env values, OIDC token file content, CLI profile secrets.
+-----------------------------------------------------------------------
+Classifier test matrix (offline, synthetic non-secret cases — run under a review
+GO before any live run, no BytePlus contact at this step)
+-----------------------------------------------------------------------
+| Case | Input | Expected | Reason |
+|---|---|---|---|
+| C1 | valid T1 JSON, principal=adf-bootstrap-admin, account=EXPECTED | PASS | exact match |
+| C2 | valid JSON, account != EXPECTED | FAIL | account mismatch |
+| C3 | valid JSON, principal != adf-bootstrap-admin | FAIL | identity mismatch |
+| C4 | pretty-printed valid response | PASS | parser handles pretty JSON |
+| C5 | missing principal field | INCONCLUSIVE | schema mismatch |
+| C6 | duplicate principal field | INCONCLUSIVE | ambiguity |
+| C7 | malformed JSON | INCONCLUSIVE | unparseable |
+| C8 | non-object top level | INCONCLUSIVE | unexpected shape |
+| C9 | T2/T3 structured SignatureDoesNotMatch | PASS | attributable auth rejection |
+| C10 | T2/T3 structured AccessDenied | INCONCLUSIVE | authorization, not auth |
+| C11 | T2/T3 DNS/TLS error text | INCONCLUSIVE | local, not attributable |
+| C12 | unstructured/unattributable nonzero | INCONCLUSIVE | cannot attribute |
+| C13 | valid T1, request_id absent | INCONCLUSIVE | missing field |
+| C14 | raw credential value present in output (negative redaction test) | FAIL test | redaction must suppress it |
 
-Failure policy (binding): identity mismatch, credential-source ambiguity /
-INCONCLUSIVE, ambiguous or unattributable result ⇒ R3b = FAIL. Old key is NOT
-revoked on failure. R3b PASS requires: T1 PASS (identity) AND T2/T3 PASS
-(attributable fail-closed). T4/T5/T6 are separate work packages; T4/T5 NOT
-TESTABLE and T6 NOT TESTABLE are recorded as such and NEVER upgraded to PASS;
-they do not make the identity result cleaner than it is. On any PASS, old-key
-revocation is STILL a separate authorized action (Step 4) followed by audit
-review.
+These 14 offline cases are executed with jq against synthetic JSON (non-secret)
+to prove the classifier behaves correctly before any live STS call.
+
+-----------------------------------------------------------------------
+Evidence schema (two classes, never merged)
+-----------------------------------------------------------------------
+- Local isolation: test_case_id, timestamp (UTC), pinned_binary_sha256, build
+  commit, schema-pin hash, env snapshot (which BYTEPLUS_/AWS_CONTAINER_* were set
+  vs unset, masked), test-case transform applied (T2/T3/T4/T5), alternative
+  provisioned + schema-validated + evidence path (T4/T5), capture dir perms,
+  rc, classifier exit, value-free per-variable non-empty booleans.
+- Remote identity (T1): test_case_id, timestamp, byteplus_account_id (must equal
+  EXPECTED_ACCOUNT_ID), PRINCIPAL, RequestID, HTTP status / error code.
+- NEVER recorded: raw response, complete JSON line, AK, SK, Authorization header,
+  BWS token, full env values, OIDC token file content, CLI profile secrets.
+
+-----------------------------------------------------------------------
+Failure policy (binding)
+-----------------------------------------------------------------------
+- Identity mismatch, credential-source ambiguity / INCONCLUSIVE, ambiguous or
+  unattributable result ⇒ R3b = FAIL. Old key is NOT revoked on failure.
+- R3b PASS requires: T1 PASS (exact identity+account) AND T2/T3 PASS
+  (attributable authentication fail-closed). T4/T5 and T6 are separate work
+  packages; NOT TESTABLE is recorded as such and NEVER upgraded to PASS; they do
+  not make the identity result cleaner than it is.
+- On any PASS, old-key revocation is STILL a separate authorized action
+  (Step 4) followed by audit review.
 
 ### Step 4 — Revoke the OLD (exposed) access key
 
