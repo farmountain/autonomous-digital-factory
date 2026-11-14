@@ -175,16 +175,38 @@ BP=/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp
 CLS=/home/user/.hermes/profiles/coding/cache/scratch/r3b_classify.sh
 echo "test_case=$TEST_CASE"
 
-# --- T1: use injected (valid new key).
-# --- T2/T4: unset both AFTER bws injected them. T3/T5: override with non-secret
-#     invalid literals. All after injection (R2).
+# v9 R1 fix: record ORIGINAL injected presence IMMEDIATELY (before any
+# per-test transform). The gate below requires BOTH original BWS-injected
+# variables to be non-empty for T1/T2/T3 — only then is the TEST_CASE
+# transform applied. v8 ran the gate AFTER the T2/T4 unset, so T2 always
+# exited NOT_TESTABLE before ever invoking bp. That is corrected here.
+[ -n "${TF_VAR_byteplus_access_key:-}" ] && AKP_ORIG=yes || AKP_ORIG=no
+[ -n "${TF_VAR_byteplus_secret_key:-}" ] && SKP_ORIG=yes || SKP_ORIG=no
+echo "ak_injected=$AKP_ORIG"
+echo "sk_injected=$SKP_ORIG"
 case "$TEST_CASE" in
-  T2|T4) unset TF_VAR_byteplus_access_key TF_VAR_byteplus_secret_key ;;
-  T3|T5) TF_VAR_byteplus_access_key="INVALID_AK_NOT_A_SECRET"
-          TF_VAR_byteplus_secret_key="INVALID_SK_NOT_A_SECRET" ;;
+  T1|T2|T3)
+    if [ "$AKP_ORIG" != "yes" ] || [ "$SKP_ORIG" != "yes" ]; then
+      echo "presence_gate=NOT_TESTABLE one-or-both-ORIGINAL-injected-credential-vars-empty"
+      exit 3
+    fi
+    echo "presence_gate=armed (original injection present; value-free; NOT proof of SDK credential source)"
+    ;;
 esac
 
-# --- map, AFTER the transform.
+# --- TEST_CASE transform (AFTER the original-injection gate, so the negative
+#     tests T2/T3 are not pre-empted by the gate).
+#     T1: retain original values. T2: unset both. T3: replace with non-secret
+#     invalid literals. T4/T5 handled below (alternative identity).
+case "$TEST_CASE" in
+  T1) : ;;  # use injected (valid new key)
+  T2) unset TF_VAR_byteplus_access_key TF_VAR_byteplus_secret_key ;;
+  T3) TF_VAR_byteplus_access_key="INVALID_AK_NOT_A_SECRET"
+      TF_VAR_byteplus_secret_key="INVALID_SK_NOT_A_SECRET" ;;
+  T4|T5) : ;; # transform applied in the T4/T5 block below
+esac
+
+# --- map the TRANSFORMED values, AFTER the transform.
 export BYTEPLUS_ACCESS_KEY="${TF_VAR_byteplus_access_key:-}"
 export BYTEPLUS_SECRET_KEY="${TF_VAR_byteplus_secret_key:-}"
 export BYTEPLUS_REGION="ap-southeast-1"
