@@ -15,38 +15,28 @@ variable "project" {
   default     = "adf-bext1"
 }
 
-# ---- Network allow-lists (no secrets; REQUIRED narrow CIDRs of trusted peers) ----
-# Fail-closed: no default. A broad/empty CIDR must fail, so a real, narrow
-# Machine A / Machine B source must be supplied at plan/apply. /0-/8 (IPv4 and
-# IPv6) and invalid CIDRs are rejected; valid host/prefix ranges (IPv4 /9-/32,
-# IPv6 /9-/128) are accepted.
-variable "machine_a_cidr" {
+# ---- Network allow-list (no secret; REQUIRED narrow shared-egress CIDR) ----
+# Fail-closed: no default. Machine A (orchestrator) and Machine B (verifier)
+# share a single public NAT egress; the SG allow-lists that shared egress and
+# does NOT claim to separate the two nodes (they are indistinguishable by
+# public source IP). Broad / empty CIDR must fail; node separation is delegated
+# to the application layer (independent client identity + keys + Witness), NOT
+# to the SG. /0-/8 (IPv4 and IPv6) and invalid CIDRs are rejected; valid
+# host/prefix ranges (IPv4 /9-/32, IPv6 /9-/128) are accepted.
+variable "shared_egress_cidr" {
   type        = string
-  description = "Machine A (Singapore, orchestration) HTTPS source CIDR (narrow; fail-closed, no default)."
+  description = "Shared Machine A+B public NAT egress HTTPS source CIDR (narrow; fail-closed, no default; NOT node-separation)."
   validation {
     # Conditional form: guards the split() index from malformed input (&& in
     # Terraform does NOT short-circuit, so a missing "/" would throw instead of
     # yielding false). can() -> valid; prefix >= 9 accepts IPv4 /9-/32, IPv6
     # /9-/128; /0-/8 both families and invalid CIDRs rejected.
-    condition     = can(cidrhost(var.machine_a_cidr, 0)) ? (tonumber(split("/", var.machine_a_cidr)[1]) >= 9) : false
-    error_message = "machine_a_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
+    condition     = can(cidrhost(var.shared_egress_cidr, 0)) ? (tonumber(split("/", var.shared_egress_cidr)[1]) >= 9) : false
+    error_message = "shared_egress_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
   }
   validation {
-    condition     = can(cidrhost(var.machine_a_cidr, 0))
-    error_message = "machine_a_cidr is not a valid IP network/CIDR."
-  }
-}
-
-variable "machine_b_cidr" {
-  type        = string
-  description = "Machine B (verifier/recovery node) HTTPS source CIDR (narrow; fail-closed, no default)."
-  validation {
-    condition     = can(cidrhost(var.machine_b_cidr, 0)) ? (tonumber(split("/", var.machine_b_cidr)[1]) >= 9) : false
-    error_message = "machine_b_cidr must be a valid narrow CIDR (IPv4 /9-/32 or IPv6 /9-/128); /0-/8 (both families) and invalid CIDRs are rejected."
-  }
-  validation {
-    condition     = can(cidrhost(var.machine_b_cidr, 0))
-    error_message = "machine_b_cidr is not a valid IP network/CIDR."
+    condition     = can(cidrhost(var.shared_egress_cidr, 0))
+    error_message = "shared_egress_cidr is not a valid IP network/CIDR."
   }
 }
 

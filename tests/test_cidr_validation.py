@@ -1,12 +1,18 @@
 """Negative/positive CIDR validation tests for the B-EXT-1 fail-closed guard.
 
 These tests do NOT re-implement the validation. They extract the real
-``validation { condition = ... }`` expression for ``machine_a_cidr`` and
-``machine_b_cidr`` from ``terraform/variables.tf`` and evaluate that exact
-expression against a case matrix using ``terraform console``. Broad CIDRs
+``validation { condition = ... }`` expression for ``shared_egress_cidr`` from
+``terraform/variables.tf`` and evaluate that exact expression against a case
+matrix using ``terraform console``. Broad CIDRs
 (``/0``-``/8``, IPv4 and IPv6) and invalid CIDRs must evaluate to ``false``
 (rejected); narrow valid host/prefix CIDRs (IPv4 ``/9``-``/32``, IPv6
 ``/9``-``/128``) must evaluate to ``true`` (accepted).
+
+Note (2026-11-14): the two prior per-node variables (``machine_a_cidr``/
+``machine_b_cidr``) were removed and replaced by a single ``shared_egress_cidr``
+because Machine A and Machine B share one public NAT egress and the SG must not
+fake two-machine separation with identical /32 rules. This test now targets the
+single shared-egress variable.
 
 Requires the pinned Terraform CLI (1.9.5); the test resolves it from $PATH or
 the known scratch location and SKIPs (never FAILS) when it is absent, so a
@@ -85,9 +91,7 @@ def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
     console failure is never misread as a valid ``false``.
     """
     # Substitute the variable reference with the quoted literal CIDR.
-    expr = condition.replace("var.machine_a_cidr", f'"{cidr}"').replace(
-        "var.machine_b_cidr", f'"{cidr}"'
-    )
+    expr = condition.replace("var.shared_egress_cidr", f'"{cidr}"')
     with tempfile.TemporaryDirectory() as td:
         # empty config; console evaluates expressions with no providers/init
         (Path(td) / "main.tf").write_text("# empty")
@@ -127,7 +131,7 @@ def _eval_condition(terraform: str, condition: str, cidr: str) -> bool:
     _resolve_terraform() is None,
     reason="terraform CLI not available (offline gate SKIP, not FAIL)",
 )
-@pytest.mark.parametrize("var_name", ["machine_a_cidr", "machine_b_cidr"])
+@pytest.mark.parametrize("var_name", ["shared_egress_cidr"])
 @pytest.mark.parametrize(
     "label,cidr,expected",
     [(c[0], c[1], c[2]) for c in CASES],
@@ -145,7 +149,7 @@ def test_cidr_validation(var_name: str, label: str, cidr: str, expected: bool) -
 def test_cidr_variables_have_no_default() -> None:
     """Fail-closed: a broad default must not silently stand. No default may exist."""
     text = VARIABLES_TF.read_text()
-    for name in ("machine_a_cidr", "machine_b_cidr"):
+    for name in ("shared_egress_cidr",):
         m = re.search(rf'variable\s+"{re.escape(name)}"\s*\{{(.*?)\n\}}', text, re.S)
         assert m, f"variable {name} missing"
         assert "default =" not in m.group(1) and "default=" not in m.group(1), (
@@ -158,7 +162,7 @@ def test_condition_rejects_broad_and_accepts_narrow() -> None:
     tf = _resolve_terraform()
     if tf is None:
         pytest.skip("terraform CLI not available")
-    for name in ("machine_a_cidr", "machine_b_cidr"):
+    for name in ("shared_egress_cidr",):
         cond = _condition_for(name)
         assert _eval_condition(tf, cond, "0.0.0.0/0") is False, (
             f"{name}: /0 must reject"
