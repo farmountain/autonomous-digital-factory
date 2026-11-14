@@ -106,72 +106,158 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVIEW DRAFT — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v2 — NOT authorized to execute)
 
-Status: REVIEW DRAFT. No GO for execution. Do NOT run STS until this plan is
-approved verbatim by the owner.
+Status: REVISED DRAFT v2. No GO for execution. Do NOT run STS until this plan is
+approved verbatim by the owner (R1-R4 corrected from review of d4ff3d1).
 
 Pinned executable: `/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp`
 (1.0.23, SHA-256 of tarball `db099f13…af45a`, tag → commit `2389993c…ce6f9d`).
+Pinned bws: `/home/user/.hermes/tools/bws-2.0.0-linux-x64/bws` (2.0.0).
 
 Goal: prove the NEW key authenticates as `adf-bootstrap-admin`, and that no
-alternative credential source (CLI profile, OIDC, ECS role) can supply the
-credentials. Two distinct evidence classes must both be collected and kept
-separate: credential-source isolation (local) and server-observed identity (STS).
+alternative credential source (CLI profile, OIDC, ECS role) silently supplies
+credentials. Two distinct evidence classes, never merged: local credential-source
+isolation and server-observed identity (STS).
 
-Isolation harness — every test runs under this env (value-safe):
-- `bws -o none run --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- <script>`
-- map `TF_VAR_byteplus_access_key`→`BYTEPLUS_ACCESS_KEY`,
-  `TF_VAR_byteplus_secret_key`→`BYTEPLUS_SECRET_KEY`, set `BYTEPLUS_REGION=ap-southeast-1`
-- `unset` (not `=""`): BYTEPLUS_PROFILE, BYTEPLUS_CLI_PROFILE,
-  BYTEPLUS_CLI_CONFIG_FILE, BYTEPLUS_FILE_PATH, BYTEPLUS_OIDC_TOKEN_FILE,
-  BYTEPLUS_OIDC_ROLE_TRN, BYTEPLUS_OIDC_ROLE_SESSION_NAME, BYTEPLUS_OIDC_ROLE_POLICY,
-  BYTEPLUS_OIDC_STS_ENDPOINT, BYTEPLUS_ECS_ROLE_NAME, and each known
-  AWS_CONTAINER_CREDENTIALS_*/web-identity token var (enumerated individually,
-  not via glob)
-- isolate `HOME="$(mktemp -d)"`; cleanup trap removes it on every exit path
-- registry: NO `env`, `printenv`, `set -x`, credential debug; ERROR_OUT=none
-  from bws; values never printed/hashed/logged
+Core value-safety rule (R4): the BWS token and the BytePlus credentials are
+NEVER placed on a command line. The R3b invocation runs in the Hermes
+`adf-provisioning` profile environment, where `BWS_ACCESS_TOKEN` is already set
+and validated (this is the env/process-injection mechanism Hermes established for
+the profile); `bws -o none run` then injects the two secrets into the child, and
+the child performs ALL test-specific variable transformation AFTER injection.
+Nothing is echoed, traced (`set -x`), or printed as a value.
 
-Test matrix:
+Shared isolation wrapper (unchanged from the previous draft, now explicit)
+`r3b_env.sh` — every test runs under this, in the adf-provisioning profile env:
 
-| Test | Env credentials | Alternative source | Expected outcome | Evidence captured |
+```sh
+#!/bin/sh
+set -u
+# R4: token comes from the Hermes profile process env, never argv/history.
+export BWS_ACCESS_TOKEN    # already set in the adf-provisioning env
+BP=/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp
+BWS=/home/user/.hermes/tools/bws-2.0.0-linux-x64/bws
+"$BWS" -o none run --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- \
+  "$BP" sts GetCallerIdentity --region ap-southeast-1 --output json
+```
+
+Note: this is the SHARED wrapper for the identity call. The per-test wrapper
+below is what establishes isolation and maps variables (R1).
+
+Corrected per-test wrapper (R1 + R2) — this is the complete, reviewable T1…T5
+form. It runs INSIDE the bws-injected child so that test-specific
+unset/override happens AFTER bws has injected the real stored secrets (R2):
+
+```sh
+#!/bin/sh
+set -u
+# R2: ALL unset/override happens HERE, AFTER bws injected the real TF_VAR_*.
+# T1: leave them as injected (valid new key).
+# T2: unset both.
+# T3: override with clearly-invalid literal placeholders (never real secrets).
+# T4: same as T2, then deliberately plant an OIDC/CLI source below.
+# T5: same as T3, then deliberately plant an OIDC/CLI source below.
+case "${TEST_CASE}" in
+  T2|T4) unset TF_VAR_byteplus_access_key TF_VAR_byteplus_secret_key ;;
+  T3|T5) TF_VAR_byteplus_access_key="INVALID_AK_NOT_A_SECRET"
+          TF_VAR_byteplus_secret_key="INVALID_SK_NOT_A_SECRET" ;;
+esac
+
+# R1: map AFTER test transform, inside the child.
+export BYTEPLUS_ACCESS_KEY="${TF_VAR_byteplus_access_key:-}"
+export BYTEPLUS_SECRET_KEY="${TF_VAR_byteplus_secret_key:-}"
+export BYTEPLUS_REGION="ap-southeast-1"
+
+# R1: exclude every alternative source (unset, not ""), enumerated not glob.
+unset BYTEPLUS_PROFILE BYTEPLUS_CLI_PROFILE            # profile selectors
+unset BYTEPLUS_CLI_CONFIG_FILE BYTEPLUS_FILE_PATH      # config-path redirect
+unset BYTEPLUS_OIDC_TOKEN_FILE BYTEPLUS_OIDC_ROLE_TRN  # OIDC token+role
+unset BYTEPLUS_OIDC_ROLE_SESSION_NAME BYTEPLUS_OIDC_ROLE_POLICY BYTEPLUS_OIDC_STS_ENDPOINT
+unset BYTEPLUS_ECS_ROLE_NAME                           # ECS role
+unset AWS_CONTAINER_CREDENTIALS_FULL_URI AWS_CONTAINER_CREDENTIALS_RELATIVE_URI
+unset AWS_WEB_IDENTITY_TOKEN_FILE                      # enumerate, never glob
+
+# R1: isolated HOME, cleaned up on every exit.
+TMPH="$(mktemp -d)"; export HOME="$TMPH"
+trap 'rm -rf "$TMPH"' EXIT INT TERM
+
+# Value-free presence probe (as R3a) — records booleans only.
+[ -n "${TF_VAR_byteplus_access_key:-}" ] && echo "ak_injected=yes" || echo "ak_injected=no"
+[ -n "${TF_VAR_byteplus_secret_key:-}" ] && echo "sk_injected=yes" || echo "sk_injected=no"
+
+# T4/T5 fallback plant (R3): only when the test is a fallback test, plant a
+# source that is NOT a privileged admin identity (a throwaway/broken OIDC or a
+# CLI profile pointing at a non-admin role). This is evidence-based detection:
+# we plant an alternative whose successful use would be OBSERVABLE.
+if [ "${TEST_CASE}" = "T4" ] || [ "${TEST_CASE}" = "T5" ]; then
+  case "${TEST_CASE}" in
+    T4) : # plant OIDC token file + role TRN pointing to a non-admin role
+        printf 'PLANTED_OIDC_TOKEN_NOT_A_REAL_SECRET' > "$TMPH/oidc-token"
+        export BYTEPLUS_OIDC_TOKEN_FILE="$TMPH/oidc-token"
+        export BYTEPLUS_OIDC_ROLE_TRN="trn:iam:ap-southeast-1:...:role/planted-nonadmin-role"
+        ;;
+    T5) : # plant a CLI profile (non-admin role) in the isolated config path
+        printf '{"profiles":{...non-admin-role...}}' > "$TMPH/bp-config.json"
+        export BYTEPLUS_CLI_CONFIG_FILE="$TMPH/bp-config.json"
+        ;;
+  esac
+fi
+
+"$BP" sts GetCallerIdentity --region ap-southeast-1 --output json
+rc=$?
+echo "r3b_rc=$rc"
+exit $rc
+```
+
+Corrected test matrix (outcomes per R3):
+
+| Test | Env credentials (injected, then) | Alternative source planted | Expected outcome | PASS condition |
 |---|---|---|---|---|
-| T1 | valid new key | absent (isolated HOME) | STS returns principal `adf-bootstrap-admin`, correct account | principal, account, RequestID, rc |
-| T2 | missing (unset) | absent | auth FAILED (no STS success) | rc, error code |
-| T3 | invalid complete pair | absent | auth FAILED; no alternate identity | rc, error code |
-| T4 | missing | deliberately available OIDC or CLI profile (planted in isolated HOME) | OBSERVE: does fallback occur? record, do not assert | source observed, rc |
-| T5 | invalid pair | deliberately available OIDC/CLI profile | OBSERVE: does fallback occur? record, do not assert | source observed, rc |
-| T6 | (separate) | ECS IMDS metadata endpoint | only if host exposes an IMDS endpoint; record reachability, or record ECS-not-testable | reachability, rc |
+| T1 | left as injected (valid new key) | none | STS returns principal `adf-bootstrap-admin`, correct account | matches — PASS |
+| T2 | unset inside child | none | auth FAILED, no STS success, no substitute identity | auth failure only — PASS |
+| T3 | invalid literal pair inside child | none | auth FAILED, no substitute identity | auth failure only — PASS |
+| T4 | unset inside child | throwaway OIDC/non-admin role | detect fallback: OBSERVE whether the planted source is attempted/used | source identified; if source indeterminate ⇒ INCONCLUSIVE, no PASS |
+| T5 | invalid literal pair inside child | throwaway CLI non-admin profile | detect fallback: OBSERVE which source attempted/used | source identified; if indeterminate ⇒ INCONCLUSIVE, no PASS |
+| T6 | n/a (separate) | ECS IMDS reachability only | record reachability; if host exposes metadata, test it | reachability recorded; if untestable ⇒ NOT TESTABLE |
 
-T4/T5 are detect-only. If they reveal fallback to an alternative source, that is a
-FINDING that blocks R3b PASS until resolved; it does not get forced green.
+R3 rationale: STS principal alone does NOT reveal which provider supplied the
+credential. So T4/T5 detect fallback by PLANTING an alternative whose successful
+use is observable — either because it is a throwaway/broken role (so its
+attempt yields a distinct error) or because a planted CLI/OIDC path yields a
+distinct principal/error trace. If the set of possible sources cannot be
+narrowed to one, the result is classified **INCONCLUSIVE** and R3b does NOT
+pass. We deliberately do NOT use a privileged alternative identity to test
+fallback (that would create a second admin exposure). ECS (T6) is tested
+separately and only if the host exposes an IMDS endpoint; otherwise recorded
+**NOT TESTABLE**, not assumed away.
 
-Command template (T1, value-safe):
-```
-env BWS_ACCESS_TOKEN=<from adf-provisioning .env> \
-  /home/user/.hermes/tools/bws-2.0.0-linux-x64/bws -o none run \
-    --project-id 459cc41f-c374-45f7-94f2-b501005cb038 -- \
-  /home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp \
-    sts GetCallerIdentity --region ap-southeast-1 --output json
-```
-(For T2/T3 the TF_VAR_* are unset/overridden with invalid values before bws run;
-for T4/T5 an OIDC token file + role TRN or a CLI profile are planted inside the
-isolated HOME.)
+Value-redaction and error handling (all tests):
+- No value ever printed/hashed/logged. Only booleans, rc, and STS JSON fields
+  retained under the remote-identity schema.
+- `bws -o none` silences bws; the child never runs `env`/`printenv`/`set -x`/
+  credential debug.
+- On non-zero `bp` exit, `r3b_rc` records the failure; the wrapper trap still
+  removes the isolated HOME (cleanup guaranteed on every exit path).
+- Any unexpected stderr is captured only if it contains no key material (by
+  construction the wrapper cannot emit keys); diagnostic strings are whitespace/
+  control-only.
 
-Evidence schema (two classes, never merged):
-- Local isolation: test_case_id, timestamp (UTC), pinned_binary_sha256,
-  build_commit, env snapshot (masked: which BYTEPLUS_*/AWS_CONTAINER_* set vs
-  unset), isolated HOME present, alternative planted (which), IMDS reachability,
-  rc, and a value-free per-variable non-empty boolean (as in R3a).
-- Remote identity: test_case_id, timestamp, byteplus_account_id,
-  PRINCIPAL as returned by BytePlus, RequestID, HTTP status/error code.
+Evidence schema (two classes, never merged) — unchanged required fields:
+- Local isolation: test_case_id, timestamp (UTC), pinned_binary_sha256, build
+  commit, env snapshot (which BYTEPLUS_/AWS_CONTAINER_* set vs unset, masked),
+  test-case transform applied (T2/T3/T4/T5), alternative planted (T4/T5: which),
+  isolated HOME present, IMDS reachability (T6), rc, value-free per-variable
+  non-empty booleans.
+- Remote identity: test_case_id, timestamp, byteplus_account_id, PRINCIPAL as
+  returned by BytePlus, RequestID, HTTP status/error code.
 - NEVER recorded: AK, SK, Authorization header, full env values, OIDC token file
-  content.
+  content, BWS token.
 
-Failure policy (binding): identity mismatch, credential-source ambiguity, or
-ambiguous result ⇒ R3b = FAIL. Old key is NOT revoked on failure. On PASS, old-key
-revocation is STILL a separate authorized action (Step 4) followed by audit review.
+Failure policy (binding): identity mismatch, credential-source ambiguity /
+INCONCLUSIVE, or ambiguous result ⇒ R3b = FAIL. Old key is NOT revoked on
+failure. On PASS, old-key revocation is STILL a separate authorized action
+(Step 4) followed by audit review.
 
 ### Step 4 — Revoke the OLD (exposed) access key
 
