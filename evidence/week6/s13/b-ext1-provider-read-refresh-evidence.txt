@@ -1,0 +1,24 @@
+2026-11-14 B-EXT-1 provider read/refresh evidence — byteplus provider 0.0.25 symbol table
+Source: strings on terraform-provider-byteplus_v0.0.25 (registry-installed, pinned lock).
+Purpose: confirm plan/refresh performs READS on every declared resource, not only images.
+
+For each resource used by the config the provider implements a READ path
+(ReadResource / ReadResources / DatasourceResources / dataSource*Read) in
+addition to Create/Modify/Remove:
+
+  byteplus_vpc              byteplus/vpc/vpc           ReadResources, ReadResource, DatasourceResources
+  byteplus_subnet           byteplus/vpc/subnet        ReadResources, ReadResource, DatasourceResources
+  byteplus_security_group   byteplus/vpc/security_group        ReadResources/DatasourceResources
+  byteplus_security_group_rule byteplus/vpc/security_group_rule ReadResources/DatasourceResources
+  byteplus_ecs_instance     byteplus/ecs/ecs_instance  ReadResources, ReadResource, DatasourceResources
+  byteplus_images (ds)      byteplus/ecs/image         DatasourceResources (DescribeImages)
+  byteplus_tos_bucket       byteplus/tos/bucket        ReadResources, DatasourceResources
+  byteplus_tos_bucket_encryption byteplus/tos/bucket_encryption ReadResource, ReadResources
+
+=> a terraform PLAN/REFRESH invokes read/Describe ops across ALL infra
+   resources + data sources. op_deploy needs the read set (vpc/subnet/sg/
+   ecs-image/ecs-instance/tos-bucket/tos-encryption), not just ecs:DescribeImages.
+
+Full symbol list captured in session history (execute_code outputs). These are
+client-side implementation markers; the IAM Action grammar is still
+server/console-confirmed at apply (boundary A).
