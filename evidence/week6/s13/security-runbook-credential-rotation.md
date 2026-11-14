@@ -76,6 +76,28 @@ Acceptance for R3b:
    Note: the presence check (R3a) and the identity check (R3b) are two separate
    checks and must not be conflated — presence ≠ authentication identity.
 
+### Step 3b — Pinned and verified BytePlus CLI (supply-chain pin)
+
+Stage-1 authorisation (2026-11-13) covered CLI pin/verify only. Result (verified,
+recorded 2026-11-14):
+
+- Release: `byteplus-cli v1.0.23`, GitHub `byteplus-sdk/byteplus-cli`, published
+  2026-11-05T09:04:26Z, not draft/prerelease.
+- Checksum manifest: `byteplus-cli_1.0.23_SHA256SUMS`, re-fetched over TLS from
+  the release and byte-identical to the download. `sha256sum -c` on the
+  linux_amd64 tarball → **OK**.
+- linux_amd64 tarball SHA-256: `db099f13c6a8f175a54464e8e75fe469a0fc88934d6dca63f0372425d97af45a`
+  (matches the official manifest exactly).
+- Provenance (lightweight tag): `v1.0.23` → commit
+  `2389993cbc145944e5e5de541995f674bbce6f9d`, dated 2026-11-05T08:58:31Z, author
+  李书翔, message "Merge 'release/v1.0.23' into 'master'", parents
+  `d5f681c982` + `ca20c88a16`. The release binary ships from this tag; a
+  source build pinned to this commit is the build-provenance record.
+- Extracted `bp` from the verified tarball: reports `1.0.23`, ELF64 x86-64,
+  11,509,760 bytes.
+
+Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
+
 ### Step 4 — Revoke the OLD (exposed) access key
 
 Back in BytePlus IAM, mark the previous access key as inactive/delete it. The old
