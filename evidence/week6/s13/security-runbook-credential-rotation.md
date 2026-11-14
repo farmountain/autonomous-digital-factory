@@ -91,8 +91,11 @@ recorded 2026-11-14):
 - Provenance (lightweight tag): `v1.0.23` → commit
   `2389993cbc145944e5e5de541995f674bbce6f9d`, dated 2026-11-05T08:58:31Z, author
   李书翔, message "Merge 'release/v1.0.23' into 'master'", parents
-  `d5f681c982` + `ca20c88a16`. The release binary ships from this tag; a
-  source build pinned to this commit is the build-provenance record.
+  `d5f681c982` + `ca20c88a16`.
+  The release tag resolves to the pinned source commit. The downloaded release
+  artifact's integrity is verified against the publisher's checksum. A
+  cryptographically verifiable binding between this artifact and a build from
+  that source commit has NOT been established.
 - Extracted `bp` from the verified tarball: reports `1.0.23`, ELF64 x86-64,
   11,509,760 bytes.
 
