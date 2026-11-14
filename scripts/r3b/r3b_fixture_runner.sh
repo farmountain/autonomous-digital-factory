@@ -44,6 +44,12 @@ SCHEMA="$FIX_DIR/schema.json"
 # scripts/r3b/fixtures/schema.json at v10 authoring time). For C1-C14 the
 # harness uses this to satisfy the classifier's schema-pin fail-closed gate.
 SCHEMA_SHA256="c72c535d8b754fa50351b27613b57949c53678b92177c24c305a130265df5fa0"
+# Test-time pinned account constant (non-secret, offline placeholder used by the
+# synthetic fixtures: c1/c4/c13 carry account_id "123456789012"). The classifier
+# requires EXPECTED_ACCOUNT_ID to be set before T1 can PASS; the runner supplies
+# it for the offline matrix. In a REAL R3b run (under a separate GO), this is
+# overridden by the independently-confirmed account id.
+EXPECTED_ACCOUNT_ID="${R3B_EXPECTED_ACCOUNT_ID:-123456789012}"
 # A logger that faithfully prints the exact raster of a dictionary of strings.
 log(){ printf '%s\n' "$1"; }
 
@@ -65,6 +71,7 @@ assert_classify(){
   # FIRST, then "$@" so later assignments win.
   env R3B_SCHEMA="$SCHEMA" R3B_SCHEMA_SHA256="$SCHEMA_SHA256" \
       R3B_VALIDATOR="$VALIDATOR" PY="$PY" JQ="$TOOLS_DIR/jq_shim.py" \
+      EXPECTED_ACCOUNT_ID="$EXPECTED_ACCOUNT_ID" \
       "$@" \
       "$CLASSIFY" "$tname" "$rc" "$out" "$err" >"$o" 2>"$e"; actual=$?
   # branch id: the "classified=..." line the classifier emitted (first line).
@@ -111,6 +118,7 @@ assert_r3b_test(){
       BP_STUB_LOG="$logfile" R3B_BP="$BP_STUB" R3B_CLS="$CLASSIFY" \
       R3B_SCHEMA="$SCHEMA" R3B_SCHEMA_SHA256="$SCHEMA_SHA256" \
       R3B_VALIDATOR="$VALIDATOR" JQ="$TOOLS_DIR/jq_shim.py" PY="$PY" \
+      EXPECTED_ACCOUNT_ID="$EXPECTED_ACCOUNT_ID" \
         "$TEST_SCRIPT" T2 >"$o" 2>"$e"; rc=$?
       unset TF_VAR_byteplus_access_key TF_VAR_byteplus_secret_key
       expected=0
@@ -120,6 +128,7 @@ assert_r3b_test(){
       ( BP_STUB_LOG="$logfile" R3B_BP="$BP_STUB" R3B_CLS="$CLASSIFY" \
           R3B_SCHEMA="$SCHEMA" R3B_SCHEMA_SHA256="$SCHEMA_SHA256" \
           R3B_VALIDATOR="$VALIDATOR" JQ="$TOOLS_DIR/jq_shim.py" PY="$PY" \
+          EXPECTED_ACCOUNT_ID="$EXPECTED_ACCOUNT_ID" \
           "$TEST_SCRIPT" T2 >"$o" 2>"$e" )
       rc=$?
       expected=3
@@ -195,7 +204,7 @@ do_case C14 && assert_classify C14 T1 0 "$FIX_DIR/c14.json" "$FIX_DIR/c14.err" 2
 #      containing ONLY symlinks to the required tools, omitting sha256sum.
 make_path_no_sha(){  # build a PATH sandbox dir symlinking NEEDED tools but NOT sha256sum
   sb="$(mktemp -d)"
-  for tool in env python3 cut tr grep sed mktemp; do
+  for tool in env python3 cut tr grep sed mktemp rm; do
     t="$(command -v "$tool" 2>/dev/null)"
     [ -n "$t" ] && ln -sf "$t" "$sb/$tool"
   done

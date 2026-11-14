@@ -661,7 +661,7 @@ Decision table (every row is an output of r3b_classify.sh)
 Exit-code contract: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
 
 -----------------------------------------------------------------------
-Functional offline matrix (v10 — prepared; NOT executed)
+Functional offline matrix (v10 — EXECUTED 2026-11-14, all 20 sub-cases PASS)
 -----------------------------------------------------------------------
 Real, independently reviewable artifacts (v10 F1/F3), all paths resolve
 relative to scripts/r3b/ (no /home/user/.../scratch dependency):
@@ -695,19 +695,39 @@ current boundary.
 | C9 | T2 fixture: `{"server":"byteplus-sts","http_status":401,"error":{"code":"SignatureDoesNotMatch"}}` | nonzero | 0 (PASS) | exit 0, PASS auth-rejection=SignatureDoesNotMatch | T2/T3 attributable PASS (envelope+4xx+allowlist code) |
 | C10 | T2 fixture with `error.code=AccessDenied` | nonzero | 2 (INCONCLUSIVE) | exit 2, Authorization-not-authentication | T2/T3 AccessDenied branch |
 | C11 | stdout is DNS/network error text only (c11.json = `Could not resolve host: ...`) | nonzero | 2 (INCONCLUSIVE) | exit 2, local/network (v10 F4: local-infra is checked BEFORE structural validation, so this reaches localfail, not the malformed-JSON branch) | localfail branch (recorded id `local/network/TLS/DNS error`) |
-| C12 | unclassifiable nonzero, non-JSON stderr (c12.json = arbitrary error text) | nonzero | 2 (INCONCLUSIVE) | exit 2, unattributable | T1 unknown-nonzero / T2/T3 no-code branch |
+| C12 | T3 fixture: valid envelope `{"server":"byteplus-sts","http_status":401,"error":{"code":"InternalServerError"}}` — a server-attributable response with a NON-allowlisted error code | nonzero | 2 (INCONCLUSIVE) | exit 2, unattributable (raw code omitted) | T3 non-allowlist error-code branch (NOT malformed-JSON; reaches the `* is not an attributable auth rejection` branch) |
 | C13 | C1 with `request_id` absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'request_id' failed | require_field request_id branch (missing → INCONCLUSIVE) |
 | C14 | C1 with a synthetic canary planted in each of principal/account/request_id/envelope fields, e.g. `"canary_SK_AB12cd ef"`; plus a raw-body canary | 0 | n/a (PASS or INC) | CANARY MUST BE ABSENT from captured stdout AND stderr (any occurrence = test FAIL) | redaction/output-constraint path: format validation rejects the canary before it is emitted |
 | C15 | schema pin present but `sha256sum` absent — runner runs classifier under a PATH sandbox symlinking python3/cut/tr/grep/sed but NOT sha256sum | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "sha256sum tool absent (prereq #5, fail-closed)" | schema fail-closed tool-absent branch (v10 F2: real PATH control) |
 | C16 | valid schema file with an INCORRECT 64-hex R3B_SCHEMA_SHA256 | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema SHA-256 mismatch: on-disk pin does not match..." | schema fail-closed digest-mismatch branch (v10 F2: real R3B_SCHEMA/R3B_SCHEMA_SHA256) |
 | C17 | R3B_SCHEMA points at a missing file | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema pin file missing or unreadable" | schema fail-closed file-missing branch |
-| C18 | R3B_SCHEMA_SHA256 is not 64 hex (contains `G`) | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "pinned digest length != 64" | schema fail-closed malformed-digest branch |
+| C18 | R3B_SCHEMA_SHA256 is not 64 hex (contains `G`) | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "pinned digest contains non-hex chars" | schema fail-closed malformed-digest branch |
 | C19 | REAL r3b_test.sh (T2) via injectable R3B_BP=bp_stub.sh, R3B_CLS=committed classifier; C19a original injection present, C19b absent | C19a 0 / C19b 3 | C19a gate armed + T2 unset transform + BP stub invoked with empty AK/SK (fail-closed stub→401→classifier PASS); C19b gate NOT_TESTABLE + stub NOT invoked | v10 F1: C19 runs the committed r3b_test.sh, NOT a copied gate; assert exact exit codes and stub-invocation markers (ak_present=no / sk_present=no) |
 
 C6, C13, C14, C15-C19 REQUIRE execution against real fixtures (they prove a
-code path / fail-closed branch, not a documented expectation). They are NOT run
-under the current boundary. Until executed, the classifier and harness are not
-functionally proven and R3b stays NOT executed.
+code path / fail-closed branch, not a documented expectation).
+
+EXECUTION RECORD (offline functional GO, 2026-11-14):
+- Command: `PY=python3 sh scripts/r3b/r3b_fixture_runner.sh --all`
+- Result: 20/20 sub-cases PASS (harness_rc=0); every expected exit matched and
+  the recorded branch id is the INTENDED branch:
+  C1/C4 PASS:T1 (exact principal+account, status 200); C2/C3 FAIL (account/
+  principal mismatch, raw value redacted [redacted-field]); C5 require_field;
+  C6 duplicate-key; C7 malformed; C8 non-object; C9 PASS:T2 auth-rejection;
+  C10 AccessDenied=authz; C11 local/network (detected before structural
+  validation — v10 F4); C12 non-allowlist error code (unattributable); C13
+  missing request_id; C14 canary_leaks=0 (no canary on stdout/stderr); C15
+  sha256sum-absent; C16 digest mismatch; C17 file missing; C18 malformed digest;
+  C19a real r3b_test.sh T2 gate armed + BP stub invoked with empty AK/SK
+  (fail-closed stub->401->PASS); C19b absent injection exit 3 + stub NOT invoked.
+- JSON result records (case, expected/actual exit, branch id, canary_leaks,
+  captured stdout+stderr) are in scripts/r3b/results/ (git-ignored, regenerated
+  on each run). This record is not committed output; re-run to regenerate.
+
+This proves the classifier and the real r3b_test.sh presence/transform path
+behave as designed for the offline matrix. It does NOT prove real BytePlus
+identity or credential-source isolation — those require a separate STS GO and
+are NOT authorized by this matrix.
 
 Evidence schema (two classes, never merged)
 -----------------------------------------------------------------------

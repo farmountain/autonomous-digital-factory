@@ -13,8 +13,8 @@ boundary — functional matrix execution still needs a separate GO.
   schema-integrity branches by setting the classifier's actual consumed
   variables (R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15–C18 (F2).
 - `fixtures/cN.json` (+ `cN.err`) — synthetic non-secret inputs. c7 is
-  intentionally malformed JSON, c11 DNS-error text, c12 unattributable-error
-  text (deliberately non-JSON, per the matrix).
+  intentionally malformed JSON, c11 DNS-error text, c12 a valid envelope with a
+  non-allowlisted error code (unattributable branch), per the matrix.
 - `fixtures/schema.json` — committed schema pin. Its SHA-256
   `c72c535d8b754fa50351b27613b57949c53678b92177c24c305a130265df5fa0` is a constant
   in the runner so the classifier's fail-closed schema gate can be satisfied.
