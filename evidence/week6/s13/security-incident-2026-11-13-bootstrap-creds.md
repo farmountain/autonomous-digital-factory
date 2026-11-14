@@ -4,8 +4,8 @@
 - Date (UTC): 2026-11-13T13:28:30Z
 - Repo baseline: `be25918d99435ee98fdadb388fff1493cd464c69` (offline code-validation baseline)
 - Status: PARTIAL — rotation owner-reported complete (Phase 1-2 done 2026-11-13);
-  identity verification R3a/R3b NOT executed (awaits separate execution GO); old
-  key NOT revoked; incident remains OPEN until verification + audit review.
+  R3a EXECUTED (2026-11-13/14, presence-only PASS); R3b NOT executed (awaits GO);
+  old key NOT revoked; incident remains OPEN until R3b + audit review.
 - BWS status at this writing: Enabled yes, token validation passed, project
   `459cc41f-c374-45f7-94f2-b501005cb038` bound (non-value status check).
 - Recorded by: Hermes (coding profile), per owner security directive
@@ -91,9 +91,16 @@ Notes on B/C:
   key created; both `TF_VAR_byteplus_access_key` / `TF_VAR_byteplus_secret_key`
   updated in Bitwarden `ADF-BEXT1-bootstrap`. Owner-reported; NOT independently
   verified (verification requires the R3a/R3b execution GO).
-- [ ] R3a. Verify the new key's two credential variables are injected WITHOUT
+- [X] R3a. Verify the new key's two credential variables are injected WITHOUT
       outputting values (presence check only — the `env` form is forbidden).
-      NOT EXECUTED — requires separate execution GO.
+      EXECUTED 2026-11-13/14 under R3a-only GO: `bws -o none run --project-id
+      459cc41f-... -- r3a_check.sh` -> "R3a-PASS: both credential variables are
+      present and non-empty", exit 0. Value-free diagnostic confirmed both vars
+      non-empty (booleans only). Note: an earlier inline form returned exit 1
+      due to a shell-quoting artifact (not a credential failure); the first
+      value-free diagnostic and the file-based check both demonstrated the
+      variables are present. Presence only — proves injection, NOT identity or
+      key validity (that is R3b).
 - [ ] R3b. Verify the actual authenticating identity via BytePlus STS
       `GetCallerIdentity` (signed with the new key; NOT `GetUser` on a named
       target). Record principal identity (expected line) + request result only.

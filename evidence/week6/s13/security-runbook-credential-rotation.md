@@ -51,6 +51,11 @@ presence check that emits nothing but a confirmation line:
 
 Expected output: exactly `Both credential variables are present.` — nothing more.
 
+R3a EXECUTED 2026-11-13/14 under R3a-only GO: both variables present & non-empty,
+exit 0 (value-free diagnostics corroborated). Note: the inline `sh -c` form can
+mangle under nested quoting; a file-based check (`r3a_check.sh`) is the
+reproducible form. Presence only — R3b is required for identity/key validity.
+
 **R3b — Caller-identity check (separate check; use BytePlus STS GetCallerIdentity).**
 The presence check proves only that variables were injected; it does NOT prove
 the new key authenticates as `adf-bootstrap-admin`. Use the BytePlus dedicated
