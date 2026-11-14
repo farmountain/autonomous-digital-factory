@@ -2,8 +2,12 @@
 set -u
 TEST_CASE="${1:?usage: r3b_test.sh <T1..T6>}"
 case "$TEST_CASE" in T1|T2|T3|T4|T5|T6) : ;; *) exit 2 ;; esac
-BP=/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp
-CLS=/home/user/.hermes/profiles/coding/cache/scratch/r3b_classify.sh
+# v10 F1: the CLI and classifier paths are INJECTABLE (R3B_BP / R3B_CLS) so the
+# offline fixture runner can drive this exact script with harmless local stubs
+# without contacting BytePlus. During a real run these resolve to the pinned
+# binary and the committed classifier.
+BP="${R3B_BP:-/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp}"
+CLS="${R3B_CLS:-/home/user/autonomous-digital-factory/scripts/r3b/tools/r3b_classify.sh}"
 echo "test_case=$TEST_CASE"
 
 # v9 R1 fix: record ORIGINAL injected presence IMMEDIATELY (before any

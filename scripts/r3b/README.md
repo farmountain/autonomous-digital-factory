@@ -1,31 +1,55 @@
-# R3b offline fixture runner (v9)
+# R3b offline fixture runner (v10)
 
 Independent, reviewable artifacts for the R3b classifier functional matrix
-C1–C19 (ADF-SEC-2026-0001). These files are the REAL implementation, referenced
-by `security-runbook-credential-rotation.md` Step 3c v9 (R2). They are NOT run
-under the current authorization boundary — execution of the matrix still needs
-a separate GO.
+C1–C19 (ADF-SEC-2026-0001). Referenced by `security-runbook-credential-rotation.md`
+Step 3c v10 (F1–F5). These files are NOT run under the current authorization
+boundary — functional matrix execution still needs a separate GO.
 
-Layout
-- `r3b_fixture_runner.sh` — executable harness. Invokes the classifier per case,
-  captures stdout+stderr, asserts expected exit codes, asserts canary-absence
-  for C14, exercises the r3b_test.sh presence-gate path (C19) and the
-  schema-integrity branches C15–C18 under controlled PATH/file/digest, and
-  writes a machine-readable JSON result record per case into `results/`.
+## Layout (all paths resolve relative to this directory — no /home/user/.hermes scratch deps)
+- `r3b_fixture_runner.sh` — executable harness (mode 755). Invokes the committed
+  classifier per case, captures stdout+stderr, asserts the expected exit code
+  AND the recorded branch id, runs a canary-absence assertion for C14, invokes
+  the REAL committed `r3b_test.sh` with local stubs for C19 (F1), and drives the
+  schema-integrity branches by setting the classifier's actual consumed
+  variables (R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15–C18 (F2).
 - `fixtures/cN.json` (+ `cN.err`) — synthetic non-secret inputs. c7 is
   intentionally malformed JSON, c11 DNS-error text, c12 unattributable-error
   text (deliberately non-JSON, per the matrix).
-- `tools/` — copies of `r3b_test.sh`, `r3b_classify.sh`, `r3b_validate.py`
-  (same source as the runbook; kept here so the runner is self-contained).
-- `results/` — created at run time; git-ignored output records.
+- `fixtures/schema.json` — committed schema pin. Its SHA-256
+  `c72c535d8b754fa50351b27613b57949c53678b92177c24c305a130265df5fa0` is a constant
+  in the runner so the classifier's fail-closed schema gate can be satisfied.
+- `tools/r3b_test.sh`, `tools/r3b_classify.sh`, `tools/r3b_validate.py` —
+  byte-exact copies of the runbook source (verified by SHA at commit time).
+- `tools/bp_stub.sh` — harmless OFFLINE stand-in for the BytePlus CLI (C19 only);
+  never contacts the network, reads no secrets, logs which BYTEPLUS_* vars it saw.
+- `tools/jq_shim.py` — minimal jq-compatible dotted-path reader for environments
+  without jq (mirrors the classifier's exact `jq -r '<path>' <file>` usage).
+- `results/` — created at run time; git-ignored. One machine-readable JSON
+  record per case (case, expected/actual exit, recorded branch id,
+  canary_leaks, captured stdout+stderr).
 
-Run (only after a separate GO)
-    scripts/r3b/r3b_fixture_runner.sh --all        # C1..C19
-    scripts/r3b/r3b_fixture_runner.sh --case C14   # single case
+## Invoke (mode 755 — direct execution, or explicitly via sh)
+    sh scripts/r3b/r3b_fixture_runner.sh --all        # C1..C19
+    sh scripts/r3b/r3b_fixture_runner.sh --case C14   # single case
 
-Required env at run time (from the GO authorisation):
-    R3B_SCHEMA=<approved schema pin>  R3B_SCHEMA_SHA256=<approved 64-hex>
-    JQ=<jq>  PY=python3  R3B_VALIDATOR=<path>
+Required env at run time (from the GO authorisation; the runner supplies
+repository-local defaults so none are mandatory in the offline setting):
+    PY=python3   JQ=<jq | tools/jq_shim.py>   R3B_AK_PRESENT  R3B_SK_PRESENT
 
-Scope: offline synthetic fixtures only. Never calls BytePlus STS, never reads
-BWS secrets, never executes the `bp` binary.
+## F1 — C19
+C19 runs the REAL committed `tools/r3b_test.sh` (T2) with `R3B_BP=bp_stub.sh`
+and `R3B_CLS=tools/r3b_classify.sh`. It asserts:
+  C19a original-injection PRESENT  -> presence gate armed, T2 unset transform,
+       BP stub invoked with empty AK/SK (fail-closed stubs -> 401 -> classifier
+       PASS, exit 0);
+  C19b original-injection ABSENT   -> gate NOT_TESTABLE (exit 3), stub NOT
+       invoked.
+The presence gate is NOT reimplemented in the runner; it runs only in
+`r3b_test.sh` (the runner emulates BWS injection by exporting the two TF_VAR
+vars in the child env, value-free).
+
+## Scope
+Offline synthetic fixtures only. Never calls BytePlus STS, never reads BWS
+secrets, never executes the real `bp` binary, never touches Terraform/cloud.
+Static syntax/lint checks (sh -n, py_compile, ruff) are the only checks run
+under the current boundary; C1–C19 remain NOT executed until a separate GO.

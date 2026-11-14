@@ -102,19 +102,21 @@ recorded 2026-11-14):
 
 Execution READS this pinned binary. Do NOT install an arbitrary `latest`.
 
-### Step 3c — R3b execution plan (REVISED DRAFT v9 — NOT authorized to execute)
+### Step 3c — R3b execution plan (REVISED DRAFT v10 — NOT authorized to execute)
 
-Status: REVISED DRAFT v9. No GO for execution. Do NOT run STS until this plan is
-approved verbatim by the owner. v9 corrects the v8 blockers — (R1) the T2/
-T2-presence-gate ordering defect: r3b_test.sh records ORIGINAL BWS-injected
-presence BEFORE any transform, gates T1/T2/T3 on the ORIGINAL state, then
-applies the transform (T1 retain / T2 unset / T3 invalid literals) and only then
-maps and invokes the CLI, so the no-credential negative test actually runs; (R2)
-a real, independently reviewable fixture runner + fixtures live in the repo
-under scripts/r3b/ (not an inline sketch); (R3) HTTP status bounded to 100-599
-and the envelope server marker validated against both the independently-approved
-pin AND a defined format. Each fix is implemented in the code/artifacts, not
-only described.
+Status: REVISED DRAFT v10. No GO for execution. Do NOT run STS until this plan
+is approved verbatim by the owner. v10 is a fixture-harness correction ONLY:
+the classifier, T1/T2/T3 logic and safe-boundary claims are unchanged from v9.
+v10 fixes the v9 harness defects found in independent review — (F1) C19 now
+invokes the REAL committed r3b_test.sh with harmless local stubs (BP/CLS
+injectable via R3B_BP/R3B_CLS); it no longer emulates a copy of the presence
+gate and the undefined-call bug is removed; (F2) C15-C18 set the classifier's
+REAL consumed variables (R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH, incl. a PATH
+sandbox with sha256sum absent) and record a branch id, not just exit 3; (F3) all
+harness paths resolve relative to HARNESS_DIR (no scratch deps); (F4) the
+classifier now detects local/network/TLS/DNS BEFORE structural validation so
+C11/C12 reach the local-error branch; (F5) ECS credential-source limitation
+preserved. Static syntax/lint checks only; C1-C19 remain NOT executed.
 
 =======================================================================
 PRE-RUN PREREQUISITES (all must be satisfied before any test is authorized)
@@ -174,8 +176,12 @@ TF_VAR_* are read):
 set -u
 TEST_CASE="${1:?usage: r3b_test.sh <T1..T6>}"
 case "$TEST_CASE" in T1|T2|T3|T4|T5|T6) : ;; *) exit 2 ;; esac
-BP=/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp
-CLS=/home/user/.hermes/profiles/coding/cache/scratch/r3b_classify.sh
+# v10 F1: the CLI and classifier paths are INJECTABLE (R3B_BP / R3B_CLS) so the
+# offline fixture runner can drive this exact script with harmless local stubs
+# without contacting BytePlus. During a real run these resolve to the pinned
+# binary and the committed classifier.
+BP="${R3B_BP:-/home/user/.hermes/profiles/coding/cache/scratch/bp-verify/bp}"
+CLS="${R3B_CLS:-/home/user/autonomous-digital-factory/scripts/r3b/tools/r3b_classify.sh}"
 echo "test_case=$TEST_CASE"
 
 # v9 R1 fix: record ORIGINAL injected presence IMMEDIATELY (before any
@@ -324,8 +330,8 @@ CLS_PY="${PY:-python3}"         # python interpreter for the validator
 # content trick). We INVOKE it as a script: "$CLS_PY" "$VALIDATOR" "$OUT".
 # v7 fix #1: previously the code ran python3 directly on $OUT (the JSON file as
 # a program), which is wrong and produced no duplicate-key check at all.
-VALIDATOR="${R3B_VALIDATOR:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_validate.py}"
-CLS_SCHEMA="${R3B_SCHEMA:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_schema.json}"
+VALIDATOR="${R3B_VALIDATOR:-/home/user/autonomous-digital-factory/scripts/r3b/tools/r3b_validate.py}"
+CLS_SCHEMA="${R3B_SCHEMA:-/home/user/autonomous-digital-factory/scripts/r3b/fixtures/schema.json}"
 # v7 strengthen: the schema pin is verified against an INDEPENDENTLY APPROVED
 # SHA-256 before use, so the classifier cannot silently run against an altered
 # or substituted pin. R3B_SCHEMA_SHA256 must be set; any mismatch => NOT
@@ -371,6 +377,21 @@ if [ ! -s "$CLS_SCHEMA" ]; then
   nt "schema SHA-256: schema pin file empty (prereq #5, fail-closed)"
 fi
 # ==============================================================================
+
+# --- v10 F4: LOCAL / NETWORK / TLS / DNS detection MUST run BEFORE structural
+#     validation. A CLI failure from DNS/TLS/network produces no server JSON at
+#     all; the earlier structural validator would reject it as "malformed" and
+#     the intended local-error branch would be unreachable. So for the identity
+#     tests (T1/T2/T3) we first check for local/infra signatures and classify
+#     them INCONCLUSIVE-local before attempting any JSON parse.
+localfail(){ grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error' "$OUT" "$ERR" 2>/dev/null | grep -q .; }
+case "$TEST_CASE" in
+  T1|T2|T3)
+    if localfail; then
+      inc "$TEST_CASE local/network/TLS/DNS error (INCONCLUSIVE-local; detected before structural validation)"
+    fi
+    ;;
+esac
 
 # --- v7 fix #1 (correct invocation) + schema-pin guard: run the validator,
 #     capturing ITS stdout (not the JSON file's).
@@ -640,47 +661,53 @@ Decision table (every row is an output of r3b_classify.sh)
 Exit-code contract: 0=PASS, 1=FAIL, 2=INCONCLUSIVE, 3=NOT_TESTABLE.
 
 -----------------------------------------------------------------------
-Functional offline matrix (v8 — prepared; NOT executed)
+Functional offline matrix (v10 — prepared; NOT executed)
 -----------------------------------------------------------------------
-Executable harness (run under a review GO; each fixture is a real file, the
-classifier is invoked literally, stdout/stderr are captured, exit code and
-canary-absence are asserted, and the result is recorded per branch). Until it is
-executed and every branch proven, the classifier is NOT functionally verified
-and R3b stays NOT executed.
+Real, independently reviewable artifacts (v10 F1/F3), all paths resolve
+relative to scripts/r3b/ (no /home/user/.../scratch dependency):
+- scripts/r3b/r3b_fixture_runner.sh   (executable harness, mode 755)
+- scripts/r3b/fixtures/c1..c19.json (+ .err) — synthetic non-secret inputs
+- scripts/r3b/fixtures/schema.json    (committed schema pin; its SHA-256
+  c72c535d...df5fa0 is a constant in the runner)
+- scripts/r3b/tools/{r3b_test.sh, r3b_classify.sh, r3b_validate.py} — byte-exact
+  copies of the runbook source
+- scripts/r3b/tools/{bp_stub.sh, jq_shim.py} — harmless offline stubs
+- scripts/r3b/results/ — machine-readable JSON records (git-ignored)
 
-Real, independently reviewable artifacts (v9 R2) live in the repo, not as an inline sketch:
-- scripts/r3b/r3b_fixture_runner.sh   (actual executable harness)
-- scripts/r3b/fixtures/c1.json..c19.json (synthetic non-secret input, plus matching .err files)
-- scripts/r3b/results/                 (machine-readable JSON result records, created on run)
-Invoke: `scripts/r3b/r3b_fixture_runner.sh --all` (or `--case C1`). It captures classifier stdout+stderr, asserts expected exit codes, runs canary-absence for C14, exercises the actual r3b_test.sh presence-gate path (C19) and the schema-integrity branches under controlled PATH/file/digest (C15-C18). NOT executed under the current boundary.
+Invoke: `sh scripts/r3b/r3b_fixture_runner.sh --all` (or `--case C1`). It
+captures classifier stdout+stderr, asserts the expected exit code AND the
+recorded branch id, runs a canary-absence assertion for C14, invokes the REAL
+committed r3b_test.sh with local stubs for C19 (F1), and drives the
+schema-integrity branches by setting the classifier's actual consumed variables
+(R3B_SCHEMA / R3B_SCHEMA_SHA256 / PATH) for C15-C18 (F2). NOT executed under the
+current boundary.
 
-
-| Case | Exact fixture (synthetic, non-secret) | Invocation rc | Expected class. exit | Assertion (captured stdout+stderr) | Branch exercised |
+| Case | Exact fixture (synthetic, non-secret) | Invocation rc | Expected class. exit | Assertion (captured stdout+stderr) | Branch exercised (recorded id) |
 |---|---|---|---|---|---|
-| C1 | `{"principal":"adf-bootstrap-admin","account_id":"123456789012","request_id":"R1-XYZ42","http_status":200,"server":"byteplus-sts"}` | 0 | 0 (PASS) | exit 0, OUT has `classified=PASS:T1`, `credential_source=`, `ecs=` | T1 PASS branch (all pinned fields valid + exact pin match) |
+| C1 | `{"principal":"adf-bootstrap-admin","account_id":"123456789012","request_id":"R1-XYZ42","http_status":200,"server":"byteplus-sts"}` | 0 | 0 (PASS) | exit 0, OUT has `classified=PASS:T1`, `credential_source=`, `ecs=` | T1 PASS branch |
 | C2 | same as C1 but `account_id":"999999999999"` | 0 | 1 (FAIL) | exit 1, FAIL account-mismatch, no raw account echoed | T1 account-mismatch (FAIL) |
 | C3 | same as C1 but `principal":"wrong-user"` | 0 | 1 (FAIL) | exit 1, FAIL principal-mismatch, no raw principal echoed | T1 identity-mismatch (FAIL) |
-| C4 | C1 pretty-printed | 0 | 0 (PASS) | valid JSON parse via jq | non-compact JSON parse path |
+| C4 | C1 pretty-printed | 0 | 0 (PASS) | valid JSON parse via jq_shim | non-compact JSON parse path |
 | C5 | C1 with `principal` field absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'principal' failed validation, no value echoed | require_field branch |
-| C6 | `{"principal":"wrong","principal":"adf-bootstrap-admin",...}` (duplicate key) | 0 | 2 (INCONCLUSIVE) | exit 2, structural rejection duplicate-key | r3b_validate.py duplicate-key branch (proves the validator runs and jq-only would NOT reject) |
+| C6 | `{"principal":"wrong","principal":"adf-bootstrap-admin",...}` (duplicate key) | 0 | 2 (INCONCLUSIVE) | exit 2, structural rejection duplicate-key | r3b_validate.py duplicate-key branch (proves the validator runs; jq_shim alone would NOT reject) |
 | C7 | `{not json` | 0 | 2 (INCONCLUSIVE) | exit 2, malformed | validator malformed branch |
 | C8 | `[1,2,3]` (non-object) | 0 | 2 (INCONCLUSIVE) | exit 2, non-object | validator non-object branch |
 | C9 | T2 fixture: `{"server":"byteplus-sts","http_status":401,"error":{"code":"SignatureDoesNotMatch"}}` | nonzero | 0 (PASS) | exit 0, PASS auth-rejection=SignatureDoesNotMatch | T2/T3 attributable PASS (envelope+4xx+allowlist code) |
 | C10 | T2 fixture with `error.code=AccessDenied` | nonzero | 2 (INCONCLUSIVE) | exit 2, Authorization-not-authentication | T2/T3 AccessDenied branch |
-| C11 | stdout is DNS/network error text only | nonzero | 2 (INCONCLUSIVE) | exit 2, local/network | localfail branch |
-| C12 | unclassifiable nonzero, non-JSON stderr | nonzero | 2 (INCONCLUSIVE) | exit 2, unattributable | T1 unknown-nonzero / T2/T3 no-code branch |
+| C11 | stdout is DNS/network error text only (c11.json = `Could not resolve host: ...`) | nonzero | 2 (INCONCLUSIVE) | exit 2, local/network (v10 F4: local-infra is checked BEFORE structural validation, so this reaches localfail, not the malformed-JSON branch) | localfail branch (recorded id `local/network/TLS/DNS error`) |
+| C12 | unclassifiable nonzero, non-JSON stderr (c12.json = arbitrary error text) | nonzero | 2 (INCONCLUSIVE) | exit 2, unattributable | T1 unknown-nonzero / T2/T3 no-code branch |
 | C13 | C1 with `request_id` absent | 0 | 2 (INCONCLUSIVE) | exit 2, field 'request_id' failed | require_field request_id branch (missing → INCONCLUSIVE) |
-| C14 | C1 with a synthetic canary planted in each of principal/account/request_id/envelope fields, e.g. `"canary_SK_AB12cd ef"`; plus a raw-body canary | 0 | n/a (either PASS or INC) | CANARY MUST BE ABSENT from captured stdout AND stderr (any occurrence = test FAIL, recorded, classifier not functional) | redaction/output-constraint path: format validation must reject the canary before it is ever emitted |
-| C15 | schema pin file absent / R3B_SCHEMA_SHA256 unset | 0 | 3 (NOT_TESTABLE) | exit 3, digest absent | v8 A fail-closed branch a |
-| C16 | R3B_SCHEMA_SHA256 set but mismatched to a DIFFERENT schema file | 0 | 3 (NOT_TESTABLE) | exit 3, mismatch | v8 A fail-closed branch b |
-| C17 | sha256sum absent from PATH | 0 | 3 (NOT_TESTABLE) | exit 3, tool absent | v8 A fail-closed branch c |
-| C18 | malformed digest (not 64 hex) | 0 | 3 (NOT_TESTABLE) | exit 3, malformed digest | v8 A fail-closed branch d |
-| C19 | both injected vars non-empty but no bp response (presence only) | stdout from presence gate | 3 (NOT_TESTABLE via test.case, or INCONCLUSIVE) | presence recorded value-free; exit 3 if bp never ran | v8 B presence gate (r3b_test.sh) — requires both TF_VAR vars non-empty before STS |
+| C14 | C1 with a synthetic canary planted in each of principal/account/request_id/envelope fields, e.g. `"canary_SK_AB12cd ef"`; plus a raw-body canary | 0 | n/a (PASS or INC) | CANARY MUST BE ABSENT from captured stdout AND stderr (any occurrence = test FAIL) | redaction/output-constraint path: format validation rejects the canary before it is emitted |
+| C15 | schema pin present but `sha256sum` absent — runner runs classifier under a PATH sandbox symlinking python3/cut/tr/grep/sed but NOT sha256sum | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "sha256sum tool absent (prereq #5, fail-closed)" | schema fail-closed tool-absent branch (v10 F2: real PATH control) |
+| C16 | valid schema file with an INCORRECT 64-hex R3B_SCHEMA_SHA256 | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema SHA-256 mismatch: on-disk pin does not match..." | schema fail-closed digest-mismatch branch (v10 F2: real R3B_SCHEMA/R3B_SCHEMA_SHA256) |
+| C17 | R3B_SCHEMA points at a missing file | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "schema pin file missing or unreadable" | schema fail-closed file-missing branch |
+| C18 | R3B_SCHEMA_SHA256 is not 64 hex (contains `G`) | 0 | 3 (NOT_TESTABLE) | exit 3, branch id "pinned digest length != 64" | schema fail-closed malformed-digest branch |
+| C19 | REAL r3b_test.sh (T2) via injectable R3B_BP=bp_stub.sh, R3B_CLS=committed classifier; C19a original injection present, C19b absent | C19a 0 / C19b 3 | C19a gate armed + T2 unset transform + BP stub invoked with empty AK/SK (fail-closed stub→401→classifier PASS); C19b gate NOT_TESTABLE + stub NOT invoked | v10 F1: C19 runs the committed r3b_test.sh, NOT a copied gate; assert exact exit codes and stub-invocation markers (ak_present=no / sk_present=no) |
 
-C6, C13, C14, C15–C19 REQUIRE execution against real fixtures (they prove a
+C6, C13, C14, C15-C19 REQUIRE execution against real fixtures (they prove a
 code path / fail-closed branch, not a documented expectation). They are NOT run
-under the current boundary. Until executed, the classifier is not functionally
-proven and R3b stays NOT executed.
+under the current boundary. Until executed, the classifier and harness are not
+functionally proven and R3b stays NOT executed.
 
 Evidence schema (two classes, never merged)
 -----------------------------------------------------------------------

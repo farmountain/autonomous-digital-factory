@@ -1,0 +1,10 @@
+{
+  "principal_path": ".principal",
+  "account_path": ".account_id",
+  "request_id_path": ".request_id",
+  "status_path": ".http_status",
+  "error_code_path": ".error.code",
+  "server_envelope_path": ".server",
+  "server_envelope_marker": "byteplus-sts",
+  "ecs_metadata_excluded": "not-excluded"
+}

@@ -14,8 +14,8 @@ CLS_PY="${PY:-python3}"         # python interpreter for the validator
 # content trick). We INVOKE it as a script: "$CLS_PY" "$VALIDATOR" "$OUT".
 # v7 fix #1: previously the code ran python3 directly on $OUT (the JSON file as
 # a program), which is wrong and produced no duplicate-key check at all.
-VALIDATOR="${R3B_VALIDATOR:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_validate.py}"
-CLS_SCHEMA="${R3B_SCHEMA:-/home/user/.hermes/profiles/coding/cache/scratch/r3b_schema.json}"
+VALIDATOR="${R3B_VALIDATOR:-/home/user/autonomous-digital-factory/scripts/r3b/tools/r3b_validate.py}"
+CLS_SCHEMA="${R3B_SCHEMA:-/home/user/autonomous-digital-factory/scripts/r3b/fixtures/schema.json}"
 # v7 strengthen: the schema pin is verified against an INDEPENDENTLY APPROVED
 # SHA-256 before use, so the classifier cannot silently run against an altered
 # or substituted pin. R3B_SCHEMA_SHA256 must be set; any mismatch => NOT
@@ -61,6 +61,21 @@ if [ ! -s "$CLS_SCHEMA" ]; then
   nt "schema SHA-256: schema pin file empty (prereq #5, fail-closed)"
 fi
 # ==============================================================================
+
+# --- v10 F4: LOCAL / NETWORK / TLS / DNS detection MUST run BEFORE structural
+#     validation. A CLI failure from DNS/TLS/network produces no server JSON at
+#     all; the earlier structural validator would reject it as "malformed" and
+#     the intended local-error branch would be unreachable. So for the identity
+#     tests (T1/T2/T3) we first check for local/infra signatures and classify
+#     them INCONCLUSIVE-local before attempting any JSON parse.
+localfail(){ grep -oiE 'resolve|getaddrinfo|no such host|connection (refused|timed out)|tls|certificate|unreachable|dns|name or service|no such file|command not found|parse error' "$OUT" "$ERR" 2>/dev/null | grep -q .; }
+case "$TEST_CASE" in
+  T1|T2|T3)
+    if localfail; then
+      inc "$TEST_CASE local/network/TLS/DNS error (INCONCLUSIVE-local; detected before structural validation)"
+    fi
+    ;;
+esac
 
 # --- v7 fix #1 (correct invocation) + schema-pin guard: run the validator,
 #     capturing ITS stdout (not the JSON file's).
