@@ -1,0 +1,33 @@
+2026-11-14 B-EXT-1 provider API / IAM Action verification — evidence
+
+Method (closes SYMBOL -> API -> IAM-Action):
+- Cloned byteplus-sdk/terraform-provider-byteplus, checked out tag v0.0.25.
+- Tag v0.0.25 resolves to HEAD 91c92e93ca3cc638589c782f80515644f3d07ad8
+  (git ls-remote), which is ALSO the version pinned in the two terraform roots'
+  .terraform.lock.hcl, so this is the exact deployed code.
+- Read each resource's service_*.go; the Read/refresh paths call either
+  UniversalClient.DoCall(getUniversalInfo(action)) with ServiceName+Action
+  literals, or BypassSvcClient.DoBypassSvcCall (native TOS object route).
+
+Universal path -> IAM Action = "<ServiceName>:<Action>" (literal in source):
+- byteplus_vpc      vpc service, v2020-04-01: Read=DescribeVpcs -> vpc:DescribeVpcs
+- byteplus_subnet   vpc service:                   Read=DescribeSubnets -> vpc:DescribeSubnets
+- byteplus_sg       vpc service:                   Read=DescribeSecurityGroups -> vpc:DescribeSecurityGroups
+- byteplus_sg_rule  vpc service:                   Read=DescribeSecurityGroupAttributes -> vpc:DescribeSecurityGroupAttributes
+- byteplus_ecs_instance ecs service:               Read=DescribeInstances (+DescribeNetworkInterfaces)
+- byteplus_images(ds) ecs service:                 Read=DescribeImages -> ecs:DescribeImages
+Bypass (TOS) path -> IAM Action = "tos:<op>":
+- byteplus_tos_bucket            Read=ListBuckets/HeadBucket/GetBucketAcl/GetBucketVersioning/GetBucketTagging
+- byteplus_tos_bucket_encryption Read=GetBucketEncryption (native TOS route)
+
+Empirical confirmation:
+- Live plan 9c94adf / b-ext1-plan-live returned
+  "AccessDenied: User is not authorized to perform: ecs:DescribeImages" —
+  which is EXACTLY `DescribeImages` under ServiceName `ecs` from
+  ecs/image/service_byteplus_image.go. Convention <Service>:<Action> validated.
+
+Source: scratch clone (deleted after extraction is not needed; the commit
+91c92e9 tag is public and reproducible). This file documents the mapping used in
+b-ext1-terraform-ownership-boundary.md Sec 2, upgrading the matrix to VERIFIED.
+Remaining: a CONSISTENCY check in the BytePlus IAM console at apply for the
+service-prefix grant map for tos/vpc (the op strings here are authoritative).

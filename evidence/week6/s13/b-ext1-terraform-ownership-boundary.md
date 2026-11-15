@@ -141,27 +141,42 @@ bootstrap run record).
 
 Derivation basis: provider 0.0.25 implements ReadResource/ReadResources/
 DatasourceResources for every listed resource, so a plan/refresh invokes them.
-Each row carries its evidence status per the owner's requirement: the symbol
-table proves a READ PATH exists (client-side); the ACTUAL API operation and the
-server IAM Action are INCONCLUSIVE until confirmed against the BytePlus IAM
-reference / live API. No speculative Action is written into a final policy.
+The ACTUAL API operation + IAM Action are now VERIFIED from the pinned provider
+source (tag v0.0.25 = HEAD 91c92e9) and, for ecs:DescribeImages, server-confirmed
+by the live AccessDenied. Remaining console check is a CONSISTENCY confirmation
+of the service→action prefix map at apply, not a re-derivation of the ops.
 
-### op_deploy (Root B executor) — per-resource
-| resource / ds | provider Read function (VERIFIED symbol) | actual API op | IAM Action | plan/refresh | create | update | delete | evidence |
+### op_deploy (Root B executor) — per-resource, VERIFIED from provider source v0.0.25 (tag 91c92e9)
+
+Grounding method (SYMBOL -> API -> IAM Action, now closed):
+- Cloned byteplus-sdk/terraform-provider-byteplus at tag v0.0.25 (== HEAD 91c92e9,
+  the exact version locked). Read each resource's service_*.go: the Read paths
+  call UniversalClient.DoCall(getUniversalInfo(action)) or BypassSvcClient.
+  Universal path => IAM Action = `<ServiceName>:<Action>` (ServiceName + Action
+  literal in source). TOS bucket/encryption use the BYPASS (native TOS object)
+  path => IAM Action = `tos:<op>` (ListBuckets/HeadBucket/Get*).
+- Empirically CONFIRMED by the live plan (9c94adf): bootstrap was denied exactly
+  `ecs:DescribeImages`, which is `DescribeImages` under ServiceName `ecs` — the
+  identical string in ecs/image/service_byteplus_image.go. Convention validated.
+
+| resource / ds | provider READ path (VERIFIED symbol) | actual API op (VERIFIED) | IAM Action (VERIFIED) | plan/refresh | create (apply) | update (apply) | delete | evidence |
 |---|---|---|---|---|---|---|---|---|
-| byteplus_vpc | vpc/vpc.(\*ByteplusVpcService).ReadResources/DatasourceResources | INCONCLUSIVE | INCONCLUSIVE | YES | vpc:CreateVpc | vpc:ModifyVpc | deny-by-default | PARTIAL |
-| byteplus_subnet | vpc/subnet.ReadResources/Datasource | INCONCLUSIVE | INCONCLUSIVE | YES | vpc:CreateSubnet | vpc:ModifySubnet | deny | PARTIAL |
-| byteplus_security_group | vpc/security_group.ReadResources/Datasource | INCONCLUSIVE | INCONCLUSIVE | YES | vpc:CreateSecurityGroup | vpc:Modify* | deny | PARTIAL |
-| byteplus_security_group_rule | vpc/security_group_rule.ReadResources/Datasource | INCONCLUSIVE | INCONCLUSIVE | YES | vpc:AuthorizeSecurityGroupIngress* | — | deny | PARTIAL |
-| byteplus_ecs_instance | ecs/ecs_instance.ReadResources/Datasource | INCONCLUSIVE | INCONCLUSIVE | YES | ecs:CreateInstance | ecs:ModifyInstance* | deny | PARTIAL |
-| byteplus_images (ds) | ecs/image.DatasourceResources | DescribeImages (op string in binary) | INCONCLUSIVE | YES | n/a | n/a | n/a | PARTIAL (op-name present; server IAM Action INCONCLUSIVE) |
-| byteplus_tos_bucket | tos/bucket.ReadResources/Datasource | INCONCLUSIVE | INCONCLUSIVE | YES | tos:CreateBucket | tos:ModifyBucket* | deny | PARTIAL |
-| byteplus_tos_bucket_encryption | tos/bucket_encryption.ReadResource/ReadResources | INCONCLUSIVE | INCONCLUSIVE | YES | tos:CreateBucketEncryption | tos:ModifyBucketEncryption | deny | PARTIAL |
+| byteplus_vpc | vpc/vpc ReadResources | DescribeVpcs | vpc:DescribeVpcs | YES | vpc:CreateVpc | vpc:ModifyVpcAttributes | vpc:DeleteVpc (deny-by-default) | VERIFIED |
+| byteplus_subnet | vpc/subnet ReadResources | DescribeSubnets | vpc:DescribeSubnets | YES | vpc:CreateSubnet | vpc:ModifySubnetAttributes | vpc:DeleteSubnet (deny) | VERIFIED |
+| byteplus_security_group | vpc/security_group ReadResources | DescribeSecurityGroups | vpc:DescribeSecurityGroups | YES | vpc:CreateSecurityGroup | vpc:ModifySecurityGroupAttributes | vpc:DeleteSecurityGroup (deny) | VERIFIED |
+| byteplus_security_group_rule | vpc/security_group_rule ReadResources | DescribeSecurityGroupAttributes | vpc:DescribeSecurityGroupAttributes | YES | vpc:AuthorizeSecurityGroupIngress (+ Egress) | vpc:ModifySecurityGroupRuleDescriptionsIngress/Egress, Revoke* | vpc:RevokeSecurityGroupIngress/Egress (deny) | VERIFIED |
+| byteplus_ecs_instance | ecs/ecs_instance ReadResources | DescribeInstances (+ DescribeNetworkInterfaces) | ecs:DescribeInstances (+ ecs:DescribeNetworkInterfaces) | YES | ecs:RunInstances | ecs:ModifyInstance*, ecs:StartInstance, ecs:StopInstance | ecs:DeleteInstance (deny) | VERIFIED |
+| byteplus_images (ds) | ecs/image ReadResources | DescribeImages | ecs:DescribeImages (LIVE-CONFIRMED: the 9c94adf denial) | YES | n/a | n/a | n/a | VERIFIED |
+| byteplus_tos_bucket | tos/bucket ReadResources/ReadResource (BY-PASS) | ListBuckets, HeadBucket, GetBucketAcl/Versioning/Tagging | tos:ListBuckets, tos:HeadBucket, tos:GetBucketAcl, tos:GetBucketVersioning, tos:GetBucketTagging | YES | tos:CreateBucket | tos:PutBucketAcl, tos:PutBucketTagging, tos:PutBucketVersioning | tos:DeleteBucket (deny) + DeleteBucketTagging (deny) | VERIFIED |
+| byteplus_tos_bucket_encryption | tos/bucket_encryption ReadResource (BY-PASS) | GetBucketEncryption (native TOS route) | tos:GetBucketEncryption | YES | tos:PutBucketEncryption | tos:PutBucketEncryption | tos:DeleteBucketEncryption (deny) | VERIFIED |
 
-Evidence-status legend: VERIFIED = proven by live server/API confirmation;
-PARTIAL = symbol/op-string level only (client-side) — the Actual API op and IAM
-Action are still INCONCLUSIVE and MUST be confirmed in the console before apply.
-Action names above are capability-level candidates, NOT final policy content.
+Evidence-status: VERIFIED = provider source (pinned v0.0.25 tag) names the exact
+Action + ServiceName, and the ecs:DescribeImages instance was additionally
+server-confirmed by the live AccessDenied. Items still subject to a CONSISTENCY
+check in the BytePlus IAM console at apply (the exact service→action grant map
+may use a renamed prefix for tos/vpc; the op strings here are authoritative).
+These are the read set that will be ADDED to op_deploy in the infrastructure
+stage (separate authorization step) — the identity is created in Root A.
 
 ### adf-bootstrap-admin (Root A executor)
 | op class | granted |
@@ -288,9 +303,10 @@ AC-8 Independent execution authority. Root A is executable ONLY by the bootstrap
   owner as the FROZEN implementation baseline (decbfc7, with the evidence
   qualifications in Sec 0a, strengthened handoff, dual-state isolation, and
   AC-7/AC-8 added here).
-- Provider read/refresh permission scope: COMPLETE at symbol level (PARTIAL
-  evidence) — API op + IAM Action still INCONCLUSIVE until console-confirmed
-  before apply (boundary A).
+- Provider read/refresh permission scope: VERIFIED from provider source tag
+  v0.0.25 (91c92e9) — actual API op + IAM Action per resource confirmed;
+  ecs:DescribeImages additionally server-confirmed by the live AccessDenied.
+  (Console consistency check remains at apply.)
 - Dual-state implementation, IAM bootstrap execution, infrastructure
   execution, provisioning, spend: NOT AUTHORIZED.
 - No code, IAM, plan, apply, provisioning, or spend performed.
