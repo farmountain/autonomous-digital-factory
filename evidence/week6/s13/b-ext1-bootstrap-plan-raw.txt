@@ -1,0 +1,24 @@
+2026-11-14 B-EXT-1 bootstrap-root plan — raw decisive lines (value-free)
+
+identity: BWS-injected NEW adf-bootstrap-admin (STS-verified).
+root: terraform/iam-bootstrap (scratch copy, TF_DATA_DIR scratch).
+init_rc=0; plan_rc=0.
+
+Plan: 9 to add, 0 to change, 0 to destroy.
+
+will be created (all 9, no AccessDenied):
+  byteplus_iam_policy.op_deploy
+  byteplus_iam_policy.verifier
+  byteplus_iam_policy.witness_publish_only
+  byteplus_iam_user.op_deploy
+  byteplus_iam_user.verifier
+  byteplus_iam_user.witness_service
+  byteplus_iam_user_policy_attachment.op_deploy
+  byteplus_iam_user_policy_attachment.verifier
+  byteplus_iam_user_policy_attachment.witness_service
+no tfstate files created.
+
+Significance: same IAM resources previously blocked under the all-in-one root by
+ecs:DescribeImages AccessDenied now plan cleanly as Root A (IAM only) under the
+bootstrap identity. Split hypothesis confirmed. Create-permission is NOT proven
+by plan (apply is separate and gated).
