@@ -1,0 +1,32 @@
+# BytePlus B-EXT-1 — IAM Bootstrap root (Root A)
+#
+# OWNS: byteplus_iam_user.{op_deploy,witness_service,verifier},
+# byteplus_iam_policy.{*}, byteplus_iam_user_policy_attachment.{*} — the 9 iam_*
+# resources only. NO infra (vpc/subnet/sg/tos/ecs) resources here.
+#
+# Execution identity: adf-bootstrap-admin (IAMFullAccess = iam:*, which this
+# root's plan needs to CREATE the three operational identities/policies/
+# attachments). Root A is a bootstrap-only executor; it must NOT carry any
+# infra (ecs/vpc/tos) permission.
+#
+# Output interface to Root B (infrastructure): identity NAMES + account_id ONLY,
+# via the controlled, schema-versioned, checksummed handoff bundle (see
+# backends.md + the ownership-boundary contract AC-4/AC-8). Never credentials,
+# never state contents, never policy bodies.
+
+terraform {
+  required_version = ">= 1.5.0, < 2.0.0"
+  required_providers {
+    byteplus = {
+      source  = "byteplus-sdk/byteplus"
+      version = "0.0.25"
+    }
+  }
+}
+
+provider "byteplus" {
+  region = var.region
+  # Credentials from the operator's environment at apply only; never committed.
+  access_key = var.byteplus_access_key
+  secret_key = var.byteplus_secret_key
+}

@@ -2,9 +2,9 @@
 
 These tests do NOT re-implement the validation. They extract the real
 ``validation { condition = ... }`` expression for ``shared_egress_cidr`` from
-``terraform/variables.tf`` and evaluate that exact expression against a case
-matrix using ``terraform console``. Broad CIDRs
-(``/0``-``/8``, IPv4 and IPv6) and invalid CIDRs must evaluate to ``false``
+``terraform/infrastructure/variables.tf`` (the infrastructure root) and evaluate
+that exact expression against a case matrix using ``terraform console``. Broad
+CIDRs (``/0``-``/8``, IPv4 and IPv6) and invalid CIDRs must evaluate to ``false``
 (rejected); narrow valid host/prefix CIDRs (IPv4 ``/9``-``/32``, IPv6
 ``/9``-``/128``) must evaluate to ``true`` (accepted).
 
@@ -12,7 +12,7 @@ Note (2026-11-14): the two prior per-node variables (``machine_a_cidr``/
 ``machine_b_cidr``) were removed and replaced by a single ``shared_egress_cidr``
 because Machine A and Machine B share one public NAT egress and the SG must not
 fake two-machine separation with identical /32 rules. This test now targets the
-single shared-egress variable.
+single shared-egress variable in the infrastructure root (dual-root split).
 
 Requires the pinned Terraform CLI (1.9.5); the test resolves it from $PATH or
 the known scratch location and SKIPs (never FAILS) when it is absent, so a
@@ -31,7 +31,7 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-VARIABLES_TF = REPO / "terraform" / "variables.tf"
+VARIABLES_TF = REPO / "terraform" / "infrastructure" / "variables.tf"
 
 # (label, cidr, expected_condition_value) — expected True = accept, False = reject
 CASES = [

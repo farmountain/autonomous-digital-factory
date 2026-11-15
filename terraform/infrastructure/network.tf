@@ -1,16 +1,12 @@
-# BytePlus B-EXT-1 — network (VPC, subnet, security group)
+# BytePlus B-EXT-1 — infrastructure root: network (VPC, subnet, SG)
 #
-# Minimal private-but-reachable network for the witness service in Johor.
-# Uses the verified legacy byteplus provider resources.
-#
-# SG TRUST MODEL (per frozen B-EXT-1 decision, 2026-11-14):
-#   Machine A (orchestrator) and Machine B (verifier) share a single public
-#   NAT egress (179.239.25.141). BytePlus therefore CANNOT distinguish the two
-#   nodes by public source IP, and we MUST NOT fake two-machine isolation with
-#   two identical /32 rules. The SG allow-lists the shared NAT egress only and
-#   does NOT claim to separate A from B. Node/session separation is enforced at
-#   the APPLICATION layer (independent client identity + keys + mutual auth +
-#   Witness signature verification), not by the SG. No public admin ingress.
+# SG TRUST MODEL (per frozen B-EXT-1 decision): Machine A (orchestrator) and
+# Machine B (verifier) share a single public NAT egress. BytePlus CANNOT
+# distinguish them by public source IP, and we MUST NOT fake two-machine
+# isolation with identical /32 rules. The SG allow-lists the shared NAT egress
+# and does NOT claim to separate A from B. Node/session separation is enforced
+# at the APPLICATION layer (independent client identity + keys + mutual auth +
+# Witness signature verification), not by the SG. No public admin ingress.
 
 resource "byteplus_vpc" "b_ext_1" {
   vpc_name   = "${var.project}-vpc"

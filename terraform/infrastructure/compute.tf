@@ -1,4 +1,4 @@
-# BytePlus B-EXT-1 — compute (minimal, low-uptime witness service)
+# BytePlus B-EXT-1 — infrastructure root: compute (minimal low-uptime witness)
 
 # Pinned deployment-grade image, looked up by name via the verified
 # `byteplus_images` data source (name_regex filter).
