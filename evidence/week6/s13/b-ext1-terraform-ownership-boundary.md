@@ -299,6 +299,14 @@ AC-8 Independent execution authority. Root A is executable ONLY by the bootstrap
 ---
 
 ## Status
+AUTHORIZATION CHAIN (complete audit trail; every token is the owner's own
+imperative in this session, not self-granted):
+- Dual-root / dual-state split 73c3f95 : owner `===> go` (after freeze at 331f4d6).
+- Provider API/IAM Action mapping 4a9ac22 : owner `go`.
+- Bootstrap root plan c02c5ed : owner `go`.
+- Bootstrap APPLY (step 4): NOT AUTHORIZED (requires its own explicit GO).
+- Infrastructure plan / apply (steps 5-6): NOT AUTHORIZED.
+
 - Ownership/state boundary analysis: COMPLETE (this document) — accepted by
   owner as the FROZEN implementation baseline (decbfc7, with the evidence
   qualifications in Sec 0a, strengthened handoff, dual-state isolation, and
