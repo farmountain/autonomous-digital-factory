@@ -1,0 +1,87 @@
+{
+    "ResponseMetadata": {
+        "Action": "ListAttachedUserPolicies",
+        "Region": "ap-southeast-1",
+        "RequestId": "20261116115559C26D9FDDD6999DA519B3",
+        "Service": "iam",
+        "Version": "2018-01-01"
+    },
+    "Result": {
+        "AttachedPolicyMetadata": [
+            {
+                "AttachDate": "20261116T115557Z",
+                "Category": "Custom",
+                "Description": "Root A (iam-bootstrap) Terraform state backend: adf-iam-state only",
+                "IsJobFunctionPolicy": 0,
+                "IsServiceRolePolicy": 0,
+                "PolicyName": "adfb-ext1-roota-state-backend",
+                "PolicyScope": [
+                    {
+                        "AttachDate": "20261116T115557Z",
+                        "PolicyScopeType": "Global",
+                        "ProjectDisplayName": "",
+                        "ProjectName": ""
+                    }
+                ],
+                "PolicyTrn": "trn:iam::3000531536:policy/adfb-ext1-roota-state-backend",
+                "PolicyType": "Custom"
+            },
+            {
+                "AccessLevel": "ServiceLimited",
+                "AttachDate": "20261113T051243Z",
+                "Category": "iam",
+                "Description": "Allow IAM user to manage their own Access Keys.",
+                "IsJobFunctionPolicy": 0,
+                "IsServiceRolePolicy": 0,
+                "PolicyName": "AccessKeySelfManageAccess",
+                "PolicyScope": [
+                    {
+                        "AttachDate": "20261113T051243Z",
+                        "PolicyScopeType": "Global",
+                        "ProjectDisplayName": "",
+                        "ProjectName": ""
+                    }
+                ],
+                "PolicyTrn": "trn:iam::0:policy/AccessKeySelfManageAccess",
+                "PolicyType": "System"
+            },
+            {
+                "AccessLevel": "ServiceFull",
+                "AttachDate": "20261113T051243Z",
+                "Category": "iam",
+                "Description": "Provides full access to IAM.",
+                "IsJobFunctionPolicy": 0,
+                "IsServiceRolePolicy": 0,
+                "PolicyName": "IAMFullAccess",
+                "PolicyScope": [
+                    {
+                        "AttachDate": "20261113T051243Z",
+                        "PolicyScopeType": "Global",
+                        "ProjectDisplayName": "",
+                        "ProjectName": ""
+                    }
+                ],
+                "PolicyTrn": "trn:iam::0:policy/IAMFullAccess",
+                "PolicyType": "System"
+            },
+            {
+                "AttachDate": "20261113T051243Z",
+                "Category": "job_function",
+                "Description": "Provides all network and CloudMonitor permission",
+                "IsJobFunctionPolicy": 1,
+                "IsServiceRolePolicy": 0,
+                "PolicyName": "NetworkAdministrator",
+                "PolicyScope": [
+                    {
+                        "AttachDate": "20261113T051243Z",
+                        "PolicyScopeType": "Global",
+                        "ProjectDisplayName": "",
+                        "ProjectName": ""
+                    }
+                ],
+                "PolicyTrn": "trn:iam::0:policy/NetworkAdministrator",
+                "PolicyType": "System"
+            }
+        ]
+    }
+}

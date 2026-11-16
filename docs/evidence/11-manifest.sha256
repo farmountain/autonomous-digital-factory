@@ -233,6 +233,14 @@ b340a0e85ad615a3dd92d4dab3eb79d6f61aa94e50e42d92c37c46697390b36b  evidence/week6
 60d52c6b103d3b032b87284f3df36dacf9a3fe1ac16b827021f190173a381387  evidence/week6/s13/b-ext1-plan-live-raw.txt
 81d0302aa74a3e93b4026c327143dbb4fee6aef7230bde3e76705856b29c91e2  evidence/week6/s13/b-ext1-provider-iam-action-evidence.txt
 61107eb37d4b8d0295f3194c4715356543724ade1f04e9423c8b9fe164e0148f  evidence/week6/s13/b-ext1-provider-read-refresh-evidence.txt
+20c8dbab067c7cd47b1e71c503ae5b059d3c2d5d98413b1dca2c273e32fe8299  evidence/week6/s13/b-ext1-roota-live-test-raw.txt
+1fdecd51f51d32b857b3e60a4dfa0f2ffca80df416d9bb28089553d69703dc99  evidence/week6/s13/b-ext1-roota-policy-acceptance.md
+da7d7dc8a3529b5a9fefcec0af485db6b5d53d97beca95eb0b29fd8cbad8b702  evidence/week6/s13/b-ext1-roota-policy-attach.err
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/week6/s13/b-ext1-roota-policy-attach.out
+f5ae08f82e981b84d6e420f14d85ec2661fbf7320d6ce36eae186bb84d48cd10  evidence/week6/s13/b-ext1-roota-policy-create.err
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/week6/s13/b-ext1-roota-policy-create.out
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/week6/s13/b-ext1-roota-policy-list.err
+835667c2d5dc6db5b7e3f8c2d3896cf90adccfc4abe0d1819e14ef39196a7b1c  evidence/week6/s13/b-ext1-roota-policy-list.out
 5ae1f7304003b99176d9443bf10488d1d52b492afd2dd8a9be5a4fd5ef407a8c  evidence/week6/s13/b-ext1-state-backend-policy-final.md
 6dc510feb14acf741e64908a4c230ae3a81e0b25ca50194bbe9b0373f5e08dc1  evidence/week6/s13/b-ext1-state-backend-policy-proposal.md
 7b1048e7340bf4d520508002eec87bb661b18d8514c70aea75224e0af9e5836e  evidence/week6/s13/b-ext1-state-bucket-create-blocked.md

@@ -1,0 +1,27 @@
+==[1] init (live backend) ==
+
+You may now begin working with Terraform. Try running "terraform plan" to see
+any changes that are required for your infrastructure. All Terraform commands
+should now work.
+
+If you ever set or change modules or backend configuration for Terraform,
+rerun this command to reinitialize your working directory. If you forget, other
+commands will detect it and remind you to do so if necessary.
+INIT_RC=0
+==[2] plan (read-only; exercises refresh + remote state) ==
+  + handoff_bundle       = {
+      + account_id             = "3000531536"
+      + op_deploy_user         = (known after apply)
+      + outputs_schema_version = 1
+      + verifier_user          = (known after apply)
+      + witness_service_user   = (known after apply)
+    }
+  + op_deploy_user       = (known after apply)
+  + verifier_user        = (known after apply)
+  + witness_service_user = (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.
+PLAN_RC=2
