@@ -30,15 +30,15 @@ terraform {
   # State: adf-tf-state (Root B). Distinct key; TOS S3-compatible endpoint;
   # native lockfile (Terraform >=1.11). Credentials injected at run time.
   backend "s3" {
-    bucket = "adf-tf-state"
-    key    = "infrastructure/terraform.tfstate"
-    region = "ap-southeast-1"
-    endpoint { s3 = "https://tos-s3-ap-southeast-1.bytepluses.com" }
+    bucket                      = "adf-tf-state"
+    key                         = "infrastructure/terraform.tfstate"
+    region                      = "ap-southeast-1"
+    endpoints                   = { s3 = "https://tos-s3-ap-southeast-1.bytepluses.com" }
     use_lockfile                = true
     skip_credentials_validation = true
     skip_region_validation      = true
     skip_requesting_account_id  = true
-    force_path_style            = true
+    force_path_style            = false
     encrypt                     = true
   }
 }
