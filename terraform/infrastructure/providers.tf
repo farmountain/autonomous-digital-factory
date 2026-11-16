@@ -15,7 +15,7 @@
 # of identity truth.
 
 terraform {
-  required_version = ">= 1.5.0, < 2.0.0"
+  required_version = ">= 1.11.0, < 2.0.0"
   required_providers {
     byteplus = {
       source  = "byteplus-sdk/byteplus"
@@ -25,6 +25,21 @@ terraform {
       source  = "byteplus-sdk/bytepluscc"
       version = "0.0.1"
     }
+  }
+
+  # State: adf-tf-state (Root B). Distinct key; TOS S3-compatible endpoint;
+  # native lockfile (Terraform >=1.11). Credentials injected at run time.
+  backend "s3" {
+    bucket = "adf-tf-state"
+    key    = "infrastructure/terraform.tfstate"
+    region = "ap-southeast-1"
+    endpoint { s3 = "https://tos-s3-ap-southeast-1.bytepluses.com" }
+    use_lockfile                = true
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    force_path_style            = true
+    encrypt                     = true
   }
 }
 

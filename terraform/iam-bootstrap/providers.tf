@@ -15,12 +15,27 @@
 # never state contents, never policy bodies.
 
 terraform {
-  required_version = ">= 1.5.0, < 2.0.0"
+  required_version = ">= 1.11.0, < 2.0.0"
   required_providers {
     byteplus = {
       source  = "byteplus-sdk/byteplus"
       version = "0.0.25"
     }
+  }
+
+  # State: adf-iam-state (Root A). Distinct key; TOS S3-compatible endpoint;
+  # native lockfile (Terraform >=1.11). Credentials injected at run time.
+  backend "s3" {
+    bucket = "adf-iam-state"
+    key    = "iam-bootstrap/terraform.tfstate"
+    region = "ap-southeast-1"
+    endpoint { s3 = "https://tos-s3-ap-southeast-1.bytepluses.com" }
+    use_lockfile                = true
+    skip_credentials_validation = true
+    skip_region_validation      = true
+    skip_requesting_account_id  = true
+    force_path_style            = true
+    encrypt                     = true
   }
 }
 
