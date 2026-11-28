@@ -1,14 +1,16 @@
 # BytePlus B-EXT-1 — IAM Bootstrap root main.tf
 #
-# Owns the THREE separate operational identities + policies + attachments
-# (boundary D: real custody separation). Op / witness / verifier are created
-# and scoped here; their policies carry capability-level BytePlus action names.
+# Owns the THREE separate operational identities + their policies/attachments
+# (boundary D: real custody separation), PLUS the Root B state-backend policy
+# and its attachment to op_deploy. Op / witness / verifier are created and
+# scoped here; their policies carry capability-level BytePlus action names.
 # The exact single action strings are confirmed against the BytePlus IAM
 # reference at apply time (boundary-A discipline) and MUST NOT be widened.
 #
 # op_deploy: runs Terraform + adapters, owns infra state. It has ZERO iam:*
 # management (no user/policy/attachment create) — it must never control the
 # trust boundary. Deny on tos delete/delete-bucket/object-lock-configuration.
+# Its second, separate policy is the Root B state-backend grant below.
 #
 # witness_service: publish-only. PutObject into witness/raw evidence; Deny all
 # delete + retention-weaken.
@@ -125,6 +127,51 @@ resource "byteplus_iam_policy" "verifier" {
 resource "byteplus_iam_user_policy_attachment" "verifier" {
   user_name   = byteplus_iam_user.verifier.id
   policy_name = byteplus_iam_policy.verifier.id
+  policy_type = "Custom"
+}
+
+# Root B state backend policy (adf-tf-state) — attached to op_deploy.
+#
+# Declared HERE (Root A) because op_deploy is created by this root; managing the
+# policy + attachment in Terraform is what keeps Root B free of untracked manual
+# IAM (owner requirement). Document matches the finalized, reviewed Root B policy
+# in evidence/week6/s13/b-ext1-state-backend-policy-final.md verbatim.
+#
+# Scope: adf-tf-state only, its infrastructure/ prefix only, Delete only on the
+# .tflock lockfile. No bucket create/delete/policy action (so it cannot create
+# or weaken the bucket or object-lock/retention), no iam:* of any kind —
+# op_deploy stays IAM-administration-free. ListBucket stays bucket-scoped
+# because BytePlus exposes no confirmed TOS prefix condition key; each state
+# bucket is dedicated to exactly one root, so listing it exposes no other
+# root's state.
+resource "byteplus_iam_policy" "op_deploy_state_backend" {
+  policy_name = "adfb-ext1-rootb-state-backend"
+  description = "Root B (infrastructure) Terraform state backend: adf-tf-state infrastructure/ prefix only."
+  policy_document = jsonencode({
+    Version = "2012-10-17"
+    Statement = [
+      {
+        Effect   = "Allow"
+        Action   = ["tos:ListBucket"]
+        Resource = ["trn:tos:::adf-tf-state"]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["tos:Get*", "tos:Put*", "tos:Head*"]
+        Resource = ["trn:tos:::adf-tf-state/infrastructure/*"]
+      },
+      {
+        Effect   = "Allow"
+        Action   = ["tos:Get*", "tos:Put*", "tos:Delete*"]
+        Resource = ["trn:tos:::adf-tf-state/infrastructure/*.tflock"]
+      },
+    ]
+  })
+}
+
+resource "byteplus_iam_user_policy_attachment" "op_deploy_state_backend" {
+  user_name   = byteplus_iam_user.op_deploy.id
+  policy_name = byteplus_iam_policy.op_deploy_state_backend.id
   policy_type = "Custom"
 }
 

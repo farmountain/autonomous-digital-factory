@@ -1,0 +1,292 @@
+# B-EXT-1 Root B policy — raw read-only terraform plan log
+# run: 2026-11-28, Terraform 1.14.9, scratch copy of terraform/iam-bootstrap
+# backend: adf-iam-state / iam-bootstrap/terraform.tfstate (live, READ-ONLY plan)
+# identity: adf-bootstrap-admin via BWS injection (no secret values in log)
+# NOT applied.
+
+
+Terraform used the selected providers to generate the following execution
+plan. Resource actions are indicated with the following symbols:
+  + create
+
+Terraform will perform the following actions:
+
+  # byteplus_iam_policy.op_deploy will be created
+  + resource "byteplus_iam_policy" "op_deploy" {
+      + create_date     = (known after apply)
+      + description     = "Infrastructure + adapter rights for the B-EXT-1 operator; no IAM management, no sealed-evidence delete."
+      + id              = (known after apply)
+      + policy_document = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "vpc:CreateVpc",
+                          + "vpc:CreateSubnet",
+                          + "vpc:CreateSecurityGroup",
+                          + "ecs:CreateInstance",
+                          + "ecs:StartInstance",
+                          + "ecs:StopInstance",
+                          + "tos:CreateBucket",
+                          + "tos:CreateBucketEncryption",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "*",
+                        ]
+                    },
+                  + {
+                      + Action   = [
+                          + "tos:DeleteObject",
+                          + "tos:DeleteBucket",
+                          + "tos:PutBucketObjectLockConfiguration",
+                        ]
+                      + Effect   = "Deny"
+                      + Resource = [
+                          + "*",
+                        ]
+                    },
+                ]
+            }
+        )
+      + policy_name     = "adf-bext1-op-deploy-policy"
+      + policy_trn      = (known after apply)
+      + policy_type     = (known after apply)
+      + update_date     = (known after apply)
+    }
+
+  # byteplus_iam_policy.op_deploy_state_backend will be created
+  + resource "byteplus_iam_policy" "op_deploy_state_backend" {
+      + create_date     = (known after apply)
+      + description     = "Root B (infrastructure) Terraform state backend: adf-tf-state infrastructure/ prefix only."
+      + id              = (known after apply)
+      + policy_document = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "tos:ListBucket",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "trn:tos:::adf-tf-state",
+                        ]
+                    },
+                  + {
+                      + Action   = [
+                          + "tos:Get*",
+                          + "tos:Put*",
+                          + "tos:Head*",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "trn:tos:::adf-tf-state/infrastructure/*",
+                        ]
+                    },
+                  + {
+                      + Action   = [
+                          + "tos:Get*",
+                          + "tos:Put*",
+                          + "tos:Delete*",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "trn:tos:::adf-tf-state/infrastructure/*.tflock",
+                        ]
+                    },
+                ]
+              + Version   = "2012-10-17"
+            }
+        )
+      + policy_name     = "adfb-ext1-rootb-state-backend"
+      + policy_trn      = (known after apply)
+      + policy_type     = (known after apply)
+      + update_date     = (known after apply)
+    }
+
+  # byteplus_iam_policy.verifier will be created
+  + resource "byteplus_iam_policy" "verifier" {
+      + create_date     = (known after apply)
+      + description     = "Read-only evidence + K4 sign/verify; no evidence writes or deletes."
+      + id              = (known after apply)
+      + policy_document = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "tos:GetObject",
+                          + "tos:ListObjects",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "trn:tos:ap-southeast-1:3000531536:bucket/*",
+                        ]
+                    },
+                  + {
+                      + Action   = [
+                          + "kms:AsymmetricSign",
+                          + "kms:AsymmetricVerify",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "trn:kms:ap-southeast-1:3000531536:keys/adf-k4-verifier*",
+                        ]
+                    },
+                  + {
+                      + Action   = [
+                          + "tos:PutObject",
+                          + "tos:DeleteObject",
+                          + "tos:DeleteBucket",
+                          + "kms:ScheduleKeyDeletion",
+                          + "iam:AttachUserPolicy",
+                          + "iam:CreatePolicy",
+                        ]
+                      + Effect   = "Deny"
+                      + Resource = [
+                          + "*",
+                        ]
+                    },
+                ]
+            }
+        )
+      + policy_name     = "adf-bext1-verifier-policy"
+      + policy_trn      = (known after apply)
+      + policy_type     = (known after apply)
+      + update_date     = (known after apply)
+    }
+
+  # byteplus_iam_policy.witness_publish_only will be created
+  + resource "byteplus_iam_policy" "witness_publish_only" {
+      + create_date     = (known after apply)
+      + description     = "PutObject into witness/raw evidence only; deny all delete + retention weaken."
+      + id              = (known after apply)
+      + policy_document = jsonencode(
+            {
+              + Statement = [
+                  + {
+                      + Action   = [
+                          + "tos:PutObject",
+                        ]
+                      + Effect   = "Allow"
+                      + Resource = [
+                          + "trn:tos:ap-southeast-1:3000531536:bucket/*/adf-witness-events/*",
+                          + "trn:tos:ap-southeast-1:3000531536:bucket/*/adf-raw-evidence/*",
+                        ]
+                    },
+                  + {
+                      + Action   = [
+                          + "tos:DeleteObject",
+                          + "tos:DeleteBucket",
+                          + "tos:PutBucketObjectLockConfiguration",
+                          + "tos:PutObjectRetention",
+                        ]
+                      + Effect   = "Deny"
+                      + Resource = [
+                          + "*",
+                        ]
+                    },
+                ]
+            }
+        )
+      + policy_name     = "adf-bext1-witness-publish-only"
+      + policy_trn      = (known after apply)
+      + policy_type     = (known after apply)
+      + update_date     = (known after apply)
+    }
+
+  # byteplus_iam_user.op_deploy will be created
+  + resource "byteplus_iam_user" "op_deploy" {
+      + account_id             = (known after apply)
+      + create_date            = (known after apply)
+      + description            = "ADF B-EXT-1 deployment operator; runs Terraform and adapters, owns infra state."
+      + display_name           = "adf-bext1-op-deploy"
+      + email_is_verify        = (known after apply)
+      + id                     = (known after apply)
+      + mobile_phone_is_verify = (known after apply)
+      + trn                    = (known after apply)
+      + update_date            = (known after apply)
+      + user_id                = (known after apply)
+      + user_name              = "adf-op-deploy"
+    }
+
+  # byteplus_iam_user.verifier will be created
+  + resource "byteplus_iam_user" "verifier" {
+      + account_id             = (known after apply)
+      + create_date            = (known after apply)
+      + description            = "ADF B-EXT-1 independent verifier on Machine B; read-only evidence, K4 trust anchor."
+      + display_name           = "adf-bext1-verifier"
+      + email_is_verify        = (known after apply)
+      + id                     = (known after apply)
+      + mobile_phone_is_verify = (known after apply)
+      + trn                    = (known after apply)
+      + update_date            = (known after apply)
+      + user_id                = (known after apply)
+      + user_name              = "adf-verifier"
+    }
+
+  # byteplus_iam_user.witness_service will be created
+  + resource "byteplus_iam_user" "witness_service" {
+      + account_id             = (known after apply)
+      + create_date            = (known after apply)
+      + description            = "ADF B-EXT-1 witness publish-only service identity."
+      + display_name           = "adf-bext1-witness-service"
+      + email_is_verify        = (known after apply)
+      + id                     = (known after apply)
+      + mobile_phone_is_verify = (known after apply)
+      + trn                    = (known after apply)
+      + update_date            = (known after apply)
+      + user_id                = (known after apply)
+      + user_name              = "adf-witness-svc"
+    }
+
+  # byteplus_iam_user_policy_attachment.op_deploy will be created
+  + resource "byteplus_iam_user_policy_attachment" "op_deploy" {
+      + id          = (known after apply)
+      + policy_name = (known after apply)
+      + policy_type = "Custom"
+      + user_name   = (known after apply)
+    }
+
+  # byteplus_iam_user_policy_attachment.op_deploy_state_backend will be created
+  + resource "byteplus_iam_user_policy_attachment" "op_deploy_state_backend" {
+      + id          = (known after apply)
+      + policy_name = (known after apply)
+      + policy_type = "Custom"
+      + user_name   = (known after apply)
+    }
+
+  # byteplus_iam_user_policy_attachment.verifier will be created
+  + resource "byteplus_iam_user_policy_attachment" "verifier" {
+      + id          = (known after apply)
+      + policy_name = (known after apply)
+      + policy_type = "Custom"
+      + user_name   = (known after apply)
+    }
+
+  # byteplus_iam_user_policy_attachment.witness_service will be created
+  + resource "byteplus_iam_user_policy_attachment" "witness_service" {
+      + id          = (known after apply)
+      + policy_name = (known after apply)
+      + policy_type = "Custom"
+      + user_name   = (known after apply)
+    }
+
+Plan: 11 to add, 0 to change, 0 to destroy.
+
+Changes to Outputs:
+  + account_id           = "3000531536"
+  + handoff_bundle       = {
+      + account_id             = "3000531536"
+      + op_deploy_user         = (known after apply)
+      + outputs_schema_version = 1
+      + verifier_user          = (known after apply)
+      + witness_service_user   = (known after apply)
+    }
+  + op_deploy_user       = (known after apply)
+  + verifier_user        = (known after apply)
+  + witness_service_user = (known after apply)
+
+─────────────────────────────────────────────────────────────────────────────
+
+Note: You didn't use the -out option to save this plan, so Terraform can't
+guarantee to take exactly these actions if you run "terraform apply" now.

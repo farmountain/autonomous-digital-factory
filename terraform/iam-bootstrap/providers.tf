@@ -1,8 +1,10 @@
 # BytePlus B-EXT-1 — IAM Bootstrap root (Root A)
 #
 # OWNS: byteplus_iam_user.{op_deploy,witness_service,verifier},
-# byteplus_iam_policy.{*}, byteplus_iam_user_policy_attachment.{*} — the 9 iam_*
-# resources only. NO infra (vpc/subnet/sg/tos/ecs) resources here.
+# byteplus_iam_policy.{op_deploy,op_deploy_state_backend,witness_publish_only,verifier},
+# byteplus_iam_user_policy_attachment.{op_deploy,op_deploy_state_backend,
+#   witness_service,verifier} — 11 iam_* resources (3 users + 4 policies +
+# 4 attachments). NO infra (vpc/subnet/sg/tos/ecs) resources here.
 #
 # Execution identity: adf-bootstrap-admin (IAMFullAccess = iam:*, which this
 # root's plan needs to CREATE the three operational identities/policies/

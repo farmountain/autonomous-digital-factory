@@ -232,3 +232,65 @@ def test_ac8_handoff_gate_has_no_unsafe_default(var):
         assert "default     = false" in block, (
             "bootstrap_complete must default false (fail-closed)"
         )
+
+
+# --------------------------------------------------------------------------- #
+# AC-9  Root B state-backend policy is Terraform-managed (Bootstrap Plan
+#       update), scoped to adf-tf-state only, attached to op_deploy only.
+# --------------------------------------------------------------------------- #
+
+
+def _resource_block(txt: str, rtype: str, name: str) -> str:
+    """Return the body of a named resource block (up to the next block)."""
+    m = re.search(
+        rf'resource\s+"{rtype}"\s+"{name}"\s*\{{(.*?)(?=\nresource\s+"|\noutput\s+"|\Z)',
+        txt,
+        re.S,
+    )
+    assert m, f"resource {rtype}.{name} not found"
+    return m.group(1)
+
+
+def test_ac9_rootb_state_policy_declared_and_scoped():
+    txt = _read_tf(ROOT_A)
+    block = _resource_block(txt, "byteplus_iam_policy", "op_deploy_state_backend")
+    assert 'policy_name = "adfb-ext1-rootb-state-backend"' in block
+    actions = re.findall(r'"([a-z0-9]+:[A-Za-z*]+)"', block)
+    assert actions, "policy declares no actions"
+    assert all(a.startswith("tos:") for a in actions), actions
+    for forbidden in (
+        "tos:CreateBucket",
+        "tos:DeleteBucket",
+        "tos:PutBucketPolicy",
+        "tos:SetBucketPolicy",
+    ):
+        assert forbidden not in block, f"{forbidden} must not be granted"
+    assert "iam:" not in block, "op_deploy state policy must grant no iam:*"
+    # own bucket only (cross-state isolation)
+    assert "trn:tos:::adf-tf-state" in block
+    assert "adf-iam-state" not in block
+    # object ops confined to the infrastructure/ prefix; Delete only on .tflock
+    assert "trn:tos:::adf-tf-state/infrastructure/*" in block
+    assert "trn:tos:::adf-tf-state/infrastructure/*.tflock" in block
+
+
+def test_ac9_rootb_state_policy_attached_to_op_deploy_only():
+    txt = _read_tf(ROOT_A)
+    block = _resource_block(
+        txt, "byteplus_iam_user_policy_attachment", "op_deploy_state_backend"
+    )
+    assert "byteplus_iam_user.op_deploy.id" in block
+    assert "byteplus_iam_policy.op_deploy_state_backend.id" in block
+    assert 'policy_type = "Custom"' in block
+    assert "adf-bootstrap-admin" not in block
+
+
+def test_ac9_roota_policy_not_redeclared():
+    """Root A's own state policy is an owner-authorized bootstrap exception.
+
+    It was created via the IAM API before any Terraform state existed
+    (GO ROOT A ONLY); re-declaring it here would make Bootstrap Apply try to
+    create a duplicate. Adoption is a separate owner-import decision.
+    """
+    txt = _read_tf(ROOT_A)
+    assert "adfb-ext1-roota-state-backend" not in txt
