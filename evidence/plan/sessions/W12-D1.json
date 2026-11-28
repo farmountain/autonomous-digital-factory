@@ -1,0 +1,7 @@
+{
+  "acceptance": [],
+  "reason": "session test file missing: tests/plan/test_w12_d1.py",
+  "session_id": "W12-D1",
+  "started_at": "2026-11-28T03:44:55.307600+00:00",
+  "status": "NOT_IMPLEMENTED"
+}

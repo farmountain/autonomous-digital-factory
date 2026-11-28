@@ -1,0 +1,702 @@
+[
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-a"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-b"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-c"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-a"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-b"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-c"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-a"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-b"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-c"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-a"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-b"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-c"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-d"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-e"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-a"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-b"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-c"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-a"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-b"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-c"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-e"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-a"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-b"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-c"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-a"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-b"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-c"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-d"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-a"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-b"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-c"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-e"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-a"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-b"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-c"
+  },
+  {
+    "accepted": false,
+    "arm": "no_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-d"
+  },
+  {
+    "accepted": true,
+    "arm": "no_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-e"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-b"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-c"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "dependency_resolution_dag_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-01-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-b"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-c"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "constraint_satisfaction_planning",
+    "cost_usd": null,
+    "task_id": "ADF50-02-e"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-b"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-c"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-d"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "code_change_verification",
+    "cost_usd": null,
+    "task_id": "ADF50-03-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-a"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-b"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-c"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-d"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "bug_diagnosis_and_fix",
+    "cost_usd": null,
+    "task_id": "ADF50-04-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-a"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-b"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-c"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-d"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "test_generation",
+    "cost_usd": null,
+    "task_id": "ADF50-05-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-b"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-c"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "refactor_without_regression",
+    "cost_usd": null,
+    "task_id": "ADF50-06-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-b"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-c"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "security_hardening",
+    "cost_usd": null,
+    "task_id": "ADF50-07-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-b"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-c"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "data_schema_migration",
+    "cost_usd": null,
+    "task_id": "ADF50-08-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-a"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-b"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-c"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "api_contract_integration",
+    "cost_usd": null,
+    "task_id": "ADF50-09-e"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-a"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-b"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-c"
+  },
+  {
+    "accepted": false,
+    "arm": "freeform_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-d"
+  },
+  {
+    "accepted": true,
+    "arm": "freeform_plan",
+    "category": "incident_recovery",
+    "cost_usd": null,
+    "task_id": "ADF50-10-e"
+  }
+]

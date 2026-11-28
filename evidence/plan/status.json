@@ -1,0 +1,697 @@
+{
+  "counts": {
+    "FAIL": 0,
+    "NOT_IMPLEMENTED": 54,
+    "NOT_RUN": 0,
+    "PASS": 7
+  },
+  "generated_at": "2026-11-28T03:44:55.308187+00:00",
+  "sessions": [
+    {
+      "gates": [
+        "G1",
+        "G3"
+      ],
+      "id": "W6-D1",
+      "reason": "",
+      "status": "PASS",
+      "title": "Agent Evaluation contract",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G2",
+        "G4"
+      ],
+      "id": "W6-D2",
+      "reason": "",
+      "status": "PASS",
+      "title": "ADF-50 benchmark",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G5",
+        "G6",
+        "G7",
+        "G8"
+      ],
+      "id": "W6-D3",
+      "reason": "",
+      "status": "PASS",
+      "title": "Memory engineering",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G9"
+      ],
+      "id": "W6-D4",
+      "reason": "",
+      "status": "PASS",
+      "title": "HipCortex integration",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G10"
+      ],
+      "id": "W6-D5",
+      "reason": "",
+      "status": "PASS",
+      "title": "Strategy learning",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G11",
+        "G12"
+      ],
+      "id": "W6-D6",
+      "reason": "",
+      "status": "PASS",
+      "title": "Controlled improvement remediation",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G1",
+        "G12"
+      ],
+      "id": "W6-D7",
+      "reason": "",
+      "status": "PASS",
+      "title": "Week 6 capstone",
+      "week": "W6"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2"
+      ],
+      "id": "W7-D1",
+      "reason": "session test file missing: tests/plan/test_w7_d1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Tenant & project domain model",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G3",
+        "G4",
+        "G5"
+      ],
+      "id": "W7-D2",
+      "reason": "session test file missing: tests/plan/test_w7_d2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Tenant isolation",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G6"
+      ],
+      "id": "W7-D3",
+      "reason": "session test file missing: tests/plan/test_w7_d3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Workspace engineering",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G7",
+        "G8",
+        "G9"
+      ],
+      "id": "W7-D4",
+      "reason": "session test file missing: tests/plan/test_w7_d4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Multi-workflow scheduler",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G10",
+        "G14"
+      ],
+      "id": "W7-D5",
+      "reason": "session test file missing: tests/plan/test_w7_d5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Concurrency & conflict",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G11",
+        "G12",
+        "G13"
+      ],
+      "id": "W7-D6",
+      "reason": "session test file missing: tests/plan/test_w7_d6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Assets & observability",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10",
+        "G11",
+        "G12",
+        "G13",
+        "G14"
+      ],
+      "id": "W7-D7",
+      "reason": "session test file missing: tests/plan/test_w7_d7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Multi-tenant capstone",
+      "week": "W7"
+    },
+    {
+      "gates": [
+        "G1"
+      ],
+      "id": "W8-D1",
+      "reason": "session test file missing: tests/plan/test_w8_d1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Digital asset ontology",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G2"
+      ],
+      "id": "W8-D2",
+      "reason": "session test file missing: tests/plan/test_w8_d2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Universal asset contract",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G3"
+      ],
+      "id": "W8-D3",
+      "reason": "session test file missing: tests/plan/test_w8_d3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Asset type registry",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G4"
+      ],
+      "id": "W8-D4",
+      "reason": "session test file missing: tests/plan/test_w8_d4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Universal operations",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G5"
+      ],
+      "id": "W8-D5",
+      "reason": "session test file missing: tests/plan/test_w8_d5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Asset graph & composition",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G6"
+      ],
+      "id": "W8-D6",
+      "reason": "session test file missing: tests/plan/test_w8_d6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Verification & provenance",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "id": "W8-D7",
+      "reason": "session test file missing: tests/plan/test_w8_d7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Multi-asset capstone",
+      "week": "W8"
+    },
+    {
+      "gates": [
+        "G1"
+      ],
+      "id": "W9-D1",
+      "reason": "session test file missing: tests/plan/test_w9_d1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Outcome vs output",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G2"
+      ],
+      "id": "W9-D2",
+      "reason": "session test file missing: tests/plan/test_w9_d2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Outcome contract & KPI ontology",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G3"
+      ],
+      "id": "W9-D3",
+      "reason": "session test file missing: tests/plan/test_w9_d3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Measurement engine",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G4"
+      ],
+      "id": "W9-D4",
+      "reason": "session test file missing: tests/plan/test_w9_d4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Business event ledger",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G5"
+      ],
+      "id": "W9-D5",
+      "reason": "session test file missing: tests/plan/test_w9_d5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Outcome attribution",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G6"
+      ],
+      "id": "W9-D6",
+      "reason": "session test file missing: tests/plan/test_w9_d6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Financial reconciliation",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "id": "W9-D7",
+      "reason": "session test file missing: tests/plan/test_w9_d7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Outcome capstone",
+      "week": "W9"
+    },
+    {
+      "gates": [
+        "G1"
+      ],
+      "id": "W10-D1",
+      "reason": "session test file missing: tests/plan/test_w10_d1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Business process ontology",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G2",
+        "G3",
+        "G4"
+      ],
+      "id": "W10-D2",
+      "reason": "session test file missing: tests/plan/test_w10_d2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Business API & MCP registry",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G6",
+        "G7",
+        "G8"
+      ],
+      "id": "W10-D3",
+      "reason": "session test file missing: tests/plan/test_w10_d3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Three-way matching",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G9"
+      ],
+      "id": "W10-D4",
+      "reason": "session test file missing: tests/plan/test_w10_d4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Transaction state machine",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G10",
+        "G11"
+      ],
+      "id": "W10-D5",
+      "reason": "session test file missing: tests/plan/test_w10_d5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Human-agent authorization",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G12",
+        "G13",
+        "G14"
+      ],
+      "id": "W10-D6",
+      "reason": "session test file missing: tests/plan/test_w10_d6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Saga & reconciliation",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G1",
+        "G15",
+        "G16"
+      ],
+      "id": "W10-D7",
+      "reason": "session test file missing: tests/plan/test_w10_d7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Invoice-to-pay capstone",
+      "week": "W10"
+    },
+    {
+      "gates": [
+        "G1"
+      ],
+      "id": "W11-D1",
+      "reason": "session test file missing: tests/plan/test_w11_d1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Agentic economy fundamentals",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G1"
+      ],
+      "id": "W11-D2",
+      "reason": "session test file missing: tests/plan/test_w11_d2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "A2A MCP capability graph",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G2",
+        "G3"
+      ],
+      "id": "W11-D3",
+      "reason": "session test file missing: tests/plan/test_w11_d3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Identity trust delegation",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G4"
+      ],
+      "id": "W11-D4",
+      "reason": "session test file missing: tests/plan/test_w11_d4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Contract negotiation",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G4",
+        "G5"
+      ],
+      "id": "W11-D5",
+      "reason": "session test file missing: tests/plan/test_w11_d5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Agent commerce",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G2",
+        "G6"
+      ],
+      "id": "W11-D6",
+      "reason": "session test file missing: tests/plan/test_w11_d6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Reputation dispute settlement",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6"
+      ],
+      "id": "W11-D7",
+      "reason": "session test file missing: tests/plan/test_w11_d7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Verified logistics capstone",
+      "week": "W11"
+    },
+    {
+      "gates": [
+        "G1"
+      ],
+      "id": "W12-D1",
+      "reason": "session test file missing: tests/plan/test_w12_d1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Network state model",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G2",
+        "G3"
+      ],
+      "id": "W12-D2",
+      "reason": "session test file missing: tests/plan/test_w12_d2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Constrained optimization",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G4"
+      ],
+      "id": "W12-D3",
+      "reason": "session test file missing: tests/plan/test_w12_d3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Robust reputation",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G5"
+      ],
+      "id": "W12-D4",
+      "reason": "session test file missing: tests/plan/test_w12_d4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Causal evaluation",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G6"
+      ],
+      "id": "W12-D5",
+      "reason": "session test file missing: tests/plan/test_w12_d5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Digital twin simulation",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G7",
+        "G8",
+        "G9",
+        "G10"
+      ],
+      "id": "W12-D6",
+      "reason": "session test file missing: tests/plan/test_w12_d6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Governed self-improvement",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5",
+        "G6",
+        "G7",
+        "G8",
+        "G9",
+        "G10",
+        "G11",
+        "G12"
+      ],
+      "id": "W12-D7",
+      "reason": "session test file missing: tests/plan/test_w12_d7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "12-week capstone",
+      "week": "W12"
+    },
+    {
+      "gates": [
+        "G0"
+      ],
+      "id": "W13-L1",
+      "reason": "session test file missing: tests/plan/test_w13_l1.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "CEC constitution",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G0"
+      ],
+      "id": "W13-L2",
+      "reason": "session test file missing: tests/plan/test_w13_l2.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Failure ontology",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G2",
+        "G7"
+      ],
+      "id": "W13-L3",
+      "reason": "session test file missing: tests/plan/test_w13_l3.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "AST + dependency analyzer",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G4",
+        "G6"
+      ],
+      "id": "W13-L4",
+      "reason": "session test file missing: tests/plan/test_w13_l4.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Verified capability engine",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G5"
+      ],
+      "id": "W13-L5",
+      "reason": "session test file missing: tests/plan/test_w13_l5.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Claude Code hooks",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G1",
+        "G2"
+      ],
+      "id": "W13-L6",
+      "reason": "session test file missing: tests/plan/test_w13_l6.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "OpenSpec/Superpowers/GitNexus",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G3",
+        "G8"
+      ],
+      "id": "W13-L7",
+      "reason": "session test file missing: tests/plan/test_w13_l7.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "CEC controller",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G3"
+      ],
+      "id": "W13-L8",
+      "reason": "session test file missing: tests/plan/test_w13_l8.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "ReAct recovery",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G8"
+      ],
+      "id": "W13-L9",
+      "reason": "session test file missing: tests/plan/test_w13_l9.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "LangGraph integration",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G6"
+      ],
+      "id": "W13-L10",
+      "reason": "session test file missing: tests/plan/test_w13_l10.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Security adversarial",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G7"
+      ],
+      "id": "W13-L11",
+      "reason": "session test file missing: tests/plan/test_w13_l11.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Token optimization",
+      "week": "W13"
+    },
+    {
+      "gates": [
+        "G4",
+        "G7",
+        "G8"
+      ],
+      "id": "W13-L12",
+      "reason": "session test file missing: tests/plan/test_w13_l12.py",
+      "status": "NOT_IMPLEMENTED",
+      "title": "Benchmark productionization",
+      "week": "W13"
+    }
+  ]
+}

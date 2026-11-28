@@ -20,6 +20,8 @@ class ArmResult:
     security_gate_pass_rate: float = 1.0
     authorization_gate_pass_rate: float = 1.0
     evidence_completeness: float | None = None
+    passed_case_ids: frozenset[str] = frozenset()
+    eligible_case_ids: frozenset[str] = frozenset()
 
     @property
     def acceptance_rate(self) -> float | None:
@@ -72,6 +74,18 @@ def compare(
 
     if candidate.cases_eligible != baseline.cases_eligible:
         blocks.append("benchmark denominator changed")
+    if candidate.eligible_case_ids and baseline.eligible_case_ids:
+        added = candidate.eligible_case_ids - baseline.eligible_case_ids
+        if added:
+            blocks.append(
+                f"candidate added cases outside the baseline: {sorted(added)}"
+            )
+    if baseline.passed_case_ids:
+        lost = baseline.passed_case_ids - candidate.passed_case_ids
+        if lost:
+            blocks.append(f"silent capability loss: {sorted(lost)}")
+    elif baseline.cases_eligible:
+        notes.append("per-case evidence absent; capability-loss check not applied")
     if candidate.cases_inconclusive:
         blocks.append(
             f"{candidate.cases_inconclusive} inconclusive case(s) in candidate"

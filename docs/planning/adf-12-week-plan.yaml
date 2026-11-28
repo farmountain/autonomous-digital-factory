@@ -1,0 +1,1326 @@
+version: 1
+source: https://farmountain.notion.site/11-Production-Grade-ADF-Series-Overview-40cce9e895418195b69cda6bb70e9d46
+rule: A session is PASS only when every acceptance command exits 0 AND an evidence
+  record is written by scripts/adf_plan_gate_runner.py. FAILED gates go to docs/planning/OPEN-GATE-REMINDERS.md
+  and do not stop later sessions.
+weeks:
+- id: W6
+  title: Autonomous Evaluation & Learning
+  days: 7
+- id: W7
+  title: Multi-Project & Multi-Tenant Factory
+  days: 7
+- id: W8
+  title: Universal Digital Asset Factory
+  days: 7
+- id: W9
+  title: Business Outcome Engineering
+  days: 7
+- id: W10
+  title: Autonomous Business Operations
+  days: 7
+- id: W11
+  title: Verified Business Network
+  days: 7
+- id: W12
+  title: Autonomous Economy Optimization
+  days: 7
+- id: W13
+  title: Bonus CEC
+  days: 12
+sessions:
+- id: W6-D1
+  week: W6
+  day: D1
+  title: Agent Evaluation contract
+  deliverables: Evaluation contract binding dataset+evaluator versions; hard-gate
+    precedence
+  gates:
+  - G1
+  - G3
+  test_file: tests/plan/test_w6_d1.py
+  evidence_file: evidence/plan/sessions/W6-D1.json
+  acceptance:
+  - id: W6-D1-AC1
+    statement: 'Evaluation contract binding dataset+evaluator versions; hard-gate
+      precedence: positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w6_d1.py -k 'not negative'
+  - id: W6-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d1.py -k negative
+  - id: W6-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W6-D2
+  week: W6
+  day: D2
+  title: ADF-50 benchmark
+  deliverables: 50 tasks with independent ACs, 3 baselines, runner, scorecard with
+    n/CI
+  gates:
+  - G2
+  - G4
+  test_file: tests/plan/test_w6_d2.py
+  evidence_file: evidence/plan/sessions/W6-D2.json
+  acceptance:
+  - id: W6-D2-AC1
+    statement: '50 tasks with independent ACs, 3 baselines, runner, scorecard with
+      n/CI: positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w6_d2.py -k 'not negative'
+  - id: W6-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d2.py -k negative
+  - id: W6-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W6-D3
+  week: W6
+  day: D3
+  title: Memory engineering
+  deliverables: Episodic/semantic/procedural stores + promotion gate
+  gates:
+  - G5
+  - G6
+  - G7
+  - G8
+  test_file: tests/plan/test_w6_d3.py
+  evidence_file: evidence/plan/sessions/W6-D3.json
+  acceptance:
+  - id: W6-D3-AC1
+    statement: 'Episodic/semantic/procedural stores + promotion gate: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w6_d3.py -k 'not negative'
+  - id: W6-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d3.py -k negative
+  - id: W6-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W6-D4
+  week: W6
+  day: D4
+  title: HipCortex integration
+  deliverables: Memory Contract + adapter + retrieval tests
+  gates:
+  - G9
+  test_file: tests/plan/test_w6_d4.py
+  evidence_file: evidence/plan/sessions/W6-D4.json
+  acceptance:
+  - id: W6-D4-AC1
+    statement: 'Memory Contract + adapter + retrieval tests: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w6_d4.py -k 'not negative'
+  - id: W6-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d4.py -k negative
+  - id: W6-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W6-D5
+  week: W6
+  day: D5
+  title: Strategy learning
+  deliverables: Qualified-outcome reward + contextual bandit selector
+  gates:
+  - G10
+  test_file: tests/plan/test_w6_d5.py
+  evidence_file: evidence/plan/sessions/W6-D5.json
+  acceptance:
+  - id: W6-D5-AC1
+    statement: 'Qualified-outcome reward + contextual bandit selector: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w6_d5.py -k 'not negative'
+  - id: W6-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d5.py -k negative
+  - id: W6-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W6-D6
+  week: W6
+  day: D6
+  title: Controlled improvement remediation
+  deliverables: Regression gate + authorization gate closed
+  gates:
+  - G11
+  - G12
+  test_file: tests/plan/test_w6_d6.py
+  evidence_file: evidence/plan/sessions/W6-D6.json
+  acceptance:
+  - id: W6-D6-AC1
+    statement: 'Regression gate + authorization gate closed: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w6_d6.py -k 'not negative'
+  - id: W6-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d6.py -k negative
+  - id: W6-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W6-D7
+  week: W6
+  day: D7
+  title: Week 6 capstone
+  deliverables: Pre-registered memory A/B experiment + fault injection + report
+  gates:
+  - G1
+  - G12
+  test_file: tests/plan/test_w6_d7.py
+  evidence_file: evidence/plan/sessions/W6-D7.json
+  acceptance:
+  - id: W6-D7-AC1
+    statement: 'Pre-registered memory A/B experiment + fault injection + report: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w6_d7.py -k 'not negative'
+  - id: W6-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w6_d7.py -k negative
+  - id: W6-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D1
+  week: W7
+  day: D1
+  title: Tenant & project domain model
+  deliverables: Organization/Tenant/Project/Workflow contracts; trusted tenant context
+  gates:
+  - G1
+  - G2
+  test_file: tests/plan/test_w7_d1.py
+  evidence_file: evidence/plan/sessions/W7-D1.json
+  acceptance:
+  - id: W7-D1-AC1
+    statement: 'Organization/Tenant/Project/Workflow contracts; trusted tenant context:
+      positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w7_d1.py -k 'not negative'
+  - id: W7-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d1.py -k negative
+  - id: W7-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D2
+  week: W7
+  day: D2
+  title: Tenant isolation
+  deliverables: Live PostgreSQL RLS, RBAC/ABAC, artifact+evidence isolation
+  gates:
+  - G3
+  - G4
+  - G5
+  test_file: tests/plan/test_w7_d2.py
+  evidence_file: evidence/plan/sessions/W7-D2.json
+  acceptance:
+  - id: W7-D2-AC1
+    statement: 'Live PostgreSQL RLS, RBAC/ABAC, artifact+evidence isolation: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w7_d2.py -k 'not negative'
+  - id: W7-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d2.py -k negative
+  - id: W7-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D3
+  week: W7
+  day: D3
+  title: Workspace engineering
+  deliverables: Workspace manager, git worktree, lifecycle, sandbox
+  gates:
+  - G6
+  test_file: tests/plan/test_w7_d3.py
+  evidence_file: evidence/plan/sessions/W7-D3.json
+  acceptance:
+  - id: W7-D3-AC1
+    statement: 'Workspace manager, git worktree, lifecycle, sandbox: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w7_d3.py -k 'not negative'
+  - id: W7-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d3.py -k negative
+  - id: W7-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D4
+  week: W7
+  day: D4
+  title: Multi-workflow scheduler
+  deliverables: Hierarchical scheduling, quota, fairness
+  gates:
+  - G7
+  - G8
+  - G9
+  test_file: tests/plan/test_w7_d4.py
+  evidence_file: evidence/plan/sessions/W7-D4.json
+  acceptance:
+  - id: W7-D4-AC1
+    statement: 'Hierarchical scheduling, quota, fairness: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w7_d4.py -k 'not negative'
+  - id: W7-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d4.py -k negative
+  - id: W7-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D5
+  week: W7
+  day: D5
+  title: Concurrency & conflict
+  deliverables: Distributed lock, fencing token, optimistic concurrency
+  gates:
+  - G10
+  - G14
+  test_file: tests/plan/test_w7_d5.py
+  evidence_file: evidence/plan/sessions/W7-D5.json
+  acceptance:
+  - id: W7-D5-AC1
+    statement: 'Distributed lock, fencing token, optimistic concurrency: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w7_d5.py -k 'not negative'
+  - id: W7-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d5.py -k negative
+  - id: W7-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D6
+  week: W7
+  day: D6
+  title: Assets & observability
+  deliverables: Cross-project dependency, cost attribution, failure isolation
+  gates:
+  - G11
+  - G12
+  - G13
+  test_file: tests/plan/test_w7_d6.py
+  evidence_file: evidence/plan/sessions/W7-D6.json
+  acceptance:
+  - id: W7-D6-AC1
+    statement: 'Cross-project dependency, cost attribution, failure isolation: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w7_d6.py -k 'not negative'
+  - id: W7-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d6.py -k negative
+  - id: W7-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W7-D7
+  week: W7
+  day: D7
+  title: Multi-tenant capstone
+  deliverables: 3 tenants concurrent + fault injection + 3 security tests
+  gates:
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  - G7
+  - G8
+  - G9
+  - G10
+  - G11
+  - G12
+  - G13
+  - G14
+  test_file: tests/plan/test_w7_d7.py
+  evidence_file: evidence/plan/sessions/W7-D7.json
+  acceptance:
+  - id: W7-D7-AC1
+    statement: '3 tenants concurrent + fault injection + 3 security tests: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w7_d7.py -k 'not negative'
+  - id: W7-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w7_d7.py -k negative
+  - id: W7-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D1
+  week: W8
+  day: D1
+  title: Digital asset ontology
+  deliverables: Asset classification, identity, lifecycle, relationships
+  gates:
+  - G1
+  test_file: tests/plan/test_w8_d1.py
+  evidence_file: evidence/plan/sessions/W8-D1.json
+  acceptance:
+  - id: W8-D1-AC1
+    statement: 'Asset classification, identity, lifecycle, relationships: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w8_d1.py -k 'not negative'
+  - id: W8-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d1.py -k negative
+  - id: W8-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D2
+  week: W8
+  day: D2
+  title: Universal asset contract
+  deliverables: Pydantic+JSON Schema, type-specific specs, compatibility lab
+  gates:
+  - G2
+  test_file: tests/plan/test_w8_d2.py
+  evidence_file: evidence/plan/sessions/W8-D2.json
+  acceptance:
+  - id: W8-D2-AC1
+    statement: 'Pydantic+JSON Schema, type-specific specs, compatibility lab: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w8_d2.py -k 'not negative'
+  - id: W8-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d2.py -k negative
+  - id: W8-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D3
+  week: W8
+  day: D3
+  title: Asset type registry
+  deliverables: Adapter protocol, plugin registry, permission boundary
+  gates:
+  - G3
+  test_file: tests/plan/test_w8_d3.py
+  evidence_file: evidence/plan/sessions/W8-D3.json
+  acceptance:
+  - id: W8-D3-AC1
+    statement: 'Adapter protocol, plugin registry, permission boundary: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w8_d3.py -k 'not negative'
+  - id: W8-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d3.py -k negative
+  - id: W8-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D4
+  week: W8
+  day: D4
+  title: Universal operations
+  deliverables: CREATE/MODIFY/COMPOSE/CONFIGURE/EXECUTE + operation contract
+  gates:
+  - G4
+  test_file: tests/plan/test_w8_d4.py
+  evidence_file: evidence/plan/sessions/W8-D4.json
+  acceptance:
+  - id: W8-D4-AC1
+    statement: 'CREATE/MODIFY/COMPOSE/CONFIGURE/EXECUTE + operation contract: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w8_d4.py -k 'not negative'
+  - id: W8-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d4.py -k negative
+  - id: W8-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D5
+  week: W8
+  day: D5
+  title: Asset graph & composition
+  deliverables: Versioned dependencies, resolution, impact analysis
+  gates:
+  - G5
+  test_file: tests/plan/test_w8_d5.py
+  evidence_file: evidence/plan/sessions/W8-D5.json
+  acceptance:
+  - id: W8-D5-AC1
+    statement: 'Versioned dependencies, resolution, impact analysis: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w8_d5.py -k 'not negative'
+  - id: W8-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d5.py -k negative
+  - id: W8-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D6
+  week: W8
+  day: D6
+  title: Verification & provenance
+  deliverables: Type-specific verifier matrix, generator != verifier, manifest
+  gates:
+  - G6
+  test_file: tests/plan/test_w8_d6.py
+  evidence_file: evidence/plan/sessions/W8-D6.json
+  acceptance:
+  - id: W8-D6-AC1
+    statement: 'Type-specific verifier matrix, generator != verifier, manifest: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w8_d6.py -k 'not negative'
+  - id: W8-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d6.py -k negative
+  - id: W8-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W8-D7
+  week: W8
+  day: D7
+  title: Multi-asset capstone
+  deliverables: Expense platform multi-asset factory + release manifest
+  gates:
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  test_file: tests/plan/test_w8_d7.py
+  evidence_file: evidence/plan/sessions/W8-D7.json
+  acceptance:
+  - id: W8-D7-AC1
+    statement: 'Expense platform multi-asset factory + release manifest: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w8_d7.py -k 'not negative'
+  - id: W8-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w8_d7.py -k negative
+  - id: W8-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D1
+  week: W9
+  day: D1
+  title: Outcome vs output
+  deliverables: Four success levels, outcome chain, baseline/target/constraints
+  gates:
+  - G1
+  test_file: tests/plan/test_w9_d1.py
+  evidence_file: evidence/plan/sessions/W9-D1.json
+  acceptance:
+  - id: W9-D1-AC1
+    statement: 'Four success levels, outcome chain, baseline/target/constraints: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w9_d1.py -k 'not negative'
+  - id: W9-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d1.py -k negative
+  - id: W9-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D2
+  week: W9
+  day: D2
+  title: Outcome contract & KPI ontology
+  deliverables: Measurement semantics, five KPI elements, versioning
+  gates:
+  - G2
+  test_file: tests/plan/test_w9_d2.py
+  evidence_file: evidence/plan/sessions/W9-D2.json
+  acceptance:
+  - id: W9-D2-AC1
+    statement: 'Measurement semantics, five KPI elements, versioning: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w9_d2.py -k 'not negative'
+  - id: W9-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d2.py -k negative
+  - id: W9-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D3
+  week: W9
+  day: D3
+  title: Measurement engine
+  deliverables: KPI formulas, statistics, measurement quality gate
+  gates:
+  - G3
+  test_file: tests/plan/test_w9_d3.py
+  evidence_file: evidence/plan/sessions/W9-D3.json
+  acceptance:
+  - id: W9-D3-AC1
+    statement: 'KPI formulas, statistics, measurement quality gate: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w9_d3.py -k 'not negative'
+  - id: W9-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d3.py -k negative
+  - id: W9-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D4
+  week: W9
+  day: D4
+  title: Business event ledger
+  deliverables: Event schema, external connectors, provenance
+  gates:
+  - G4
+  test_file: tests/plan/test_w9_d4.py
+  evidence_file: evidence/plan/sessions/W9-D4.json
+  acceptance:
+  - id: W9-D4-AC1
+    statement: 'Event schema, external connectors, provenance: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w9_d4.py -k 'not negative'
+  - id: W9-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d4.py -k negative
+  - id: W9-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D5
+  week: W9
+  day: D5
+  title: Outcome attribution
+  deliverables: Before/after limits, DiD, confounders, attribution contract
+  gates:
+  - G5
+  test_file: tests/plan/test_w9_d5.py
+  evidence_file: evidence/plan/sessions/W9-D5.json
+  acceptance:
+  - id: W9-D5-AC1
+    statement: 'Before/after limits, DiD, confounders, attribution contract: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w9_d5.py -k 'not negative'
+  - id: W9-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d5.py -k negative
+  - id: W9-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D6
+  week: W9
+  day: D6
+  title: Financial reconciliation
+  deliverables: Economic value, ROI, double counting, finance evidence
+  gates:
+  - G6
+  test_file: tests/plan/test_w9_d6.py
+  evidence_file: evidence/plan/sessions/W9-D6.json
+  acceptance:
+  - id: W9-D6-AC1
+    statement: 'Economic value, ROI, double counting, finance evidence: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w9_d6.py -k 'not negative'
+  - id: W9-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d6.py -k negative
+  - id: W9-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W9-D7
+  week: W9
+  day: D7
+  title: Outcome capstone
+  deliverables: End-to-end outcome report + business acceptance + reverse tests
+  gates:
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  test_file: tests/plan/test_w9_d7.py
+  evidence_file: evidence/plan/sessions/W9-D7.json
+  acceptance:
+  - id: W9-D7-AC1
+    statement: 'End-to-end outcome report + business acceptance + reverse tests: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w9_d7.py -k 'not negative'
+  - id: W9-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w9_d7.py -k negative
+  - id: W9-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D1
+  week: W10
+  day: D1
+  title: Business process ontology
+  deliverables: Domain/process/capability/action/entity contracts
+  gates:
+  - G1
+  test_file: tests/plan/test_w10_d1.py
+  evidence_file: evidence/plan/sessions/W10-D1.json
+  acceptance:
+  - id: W10-D1-AC1
+    statement: 'Domain/process/capability/action/entity contracts: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w10_d1.py -k 'not negative'
+  - id: W10-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d1.py -k negative
+  - id: W10-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D2
+  week: W10
+  day: D2
+  title: Business API & MCP registry
+  deliverables: Capability contracts, business MCP tools, authorization
+  gates:
+  - G2
+  - G3
+  - G4
+  test_file: tests/plan/test_w10_d2.py
+  evidence_file: evidence/plan/sessions/W10-D2.json
+  acceptance:
+  - id: W10-D2-AC1
+    statement: 'Capability contracts, business MCP tools, authorization: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w10_d2.py -k 'not negative'
+  - id: W10-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d2.py -k negative
+  - id: W10-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D3
+  week: W10
+  day: D3
+  title: Three-way matching
+  deliverables: Invoice/PO/GR with Decimal, tolerances, exceptions, concurrency
+  gates:
+  - G6
+  - G7
+  - G8
+  test_file: tests/plan/test_w10_d3.py
+  evidence_file: evidence/plan/sessions/W10-D3.json
+  acceptance:
+  - id: W10-D3-AC1
+    statement: 'Invoice/PO/GR with Decimal, tolerances, exceptions, concurrency: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w10_d3.py -k 'not negative'
+  - id: W10-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d3.py -k negative
+  - id: W10-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D4
+  week: W10
+  day: D4
+  title: Transaction state machine
+  deliverables: States, guards, invariants, 20+ transition tests
+  gates:
+  - G9
+  test_file: tests/plan/test_w10_d4.py
+  evidence_file: evidence/plan/sessions/W10-D4.json
+  acceptance:
+  - id: W10-D4-AC1
+    statement: 'States, guards, invariants, 20+ transition tests: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w10_d4.py -k 'not negative'
+  - id: W10-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d4.py -k negative
+  - id: W10-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D5
+  week: W10
+  day: D5
+  title: Human-agent authorization
+  deliverables: Version-bound approval, risk policy, separation of duties
+  gates:
+  - G10
+  - G11
+  test_file: tests/plan/test_w10_d5.py
+  evidence_file: evidence/plan/sessions/W10-D5.json
+  acceptance:
+  - id: W10-D5-AC1
+    statement: 'Version-bound approval, risk policy, separation of duties: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w10_d5.py -k 'not negative'
+  - id: W10-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d5.py -k negative
+  - id: W10-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D6
+  week: W10
+  day: D6
+  title: Saga & reconciliation
+  deliverables: Idempotency, outbox, unknown outcome, compensation
+  gates:
+  - G12
+  - G13
+  - G14
+  test_file: tests/plan/test_w10_d6.py
+  evidence_file: evidence/plan/sessions/W10-D6.json
+  acceptance:
+  - id: W10-D6-AC1
+    statement: 'Idempotency, outbox, unknown outcome, compensation: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w10_d6.py -k 'not negative'
+  - id: W10-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d6.py -k negative
+  - id: W10-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W10-D7
+  week: W10
+  day: D7
+  title: Invoice-to-pay capstone
+  deliverables: Fake ERP end-to-end + B01-B15 adversarial
+  gates:
+  - G1
+  - G15
+  - G16
+  test_file: tests/plan/test_w10_d7.py
+  evidence_file: evidence/plan/sessions/W10-D7.json
+  acceptance:
+  - id: W10-D7-AC1
+    statement: 'Fake ERP end-to-end + B01-B15 adversarial: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w10_d7.py -k 'not negative'
+  - id: W10-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w10_d7.py -k negative
+  - id: W10-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D1
+  week: W11
+  day: D1
+  title: Agentic economy fundamentals
+  deliverables: AE model, six invariants, discovery/trust/execution split
+  gates:
+  - G1
+  test_file: tests/plan/test_w11_d1.py
+  evidence_file: evidence/plan/sessions/W11-D1.json
+  acceptance:
+  - id: W11-D1-AC1
+    statement: 'AE model, six invariants, discovery/trust/execution split: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w11_d1.py -k 'not negative'
+  - id: W11-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d1.py -k negative
+  - id: W11-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D2
+  week: W11
+  day: D2
+  title: A2A MCP capability graph
+  deliverables: Protocol boundaries, agent card vs capability contract, graph
+  gates:
+  - G1
+  test_file: tests/plan/test_w11_d2.py
+  evidence_file: evidence/plan/sessions/W11-D2.json
+  acceptance:
+  - id: W11-D2-AC1
+    statement: 'Protocol boundaries, agent card vs capability contract, graph: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w11_d2.py -k 'not negative'
+  - id: W11-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d2.py -k negative
+  - id: W11-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D3
+  week: W11
+  day: D3
+  title: Identity trust delegation
+  deliverables: Five-layer identity, credentials, delegation, revocation
+  gates:
+  - G2
+  - G3
+  test_file: tests/plan/test_w11_d3.py
+  evidence_file: evidence/plan/sessions/W11-D3.json
+  acceptance:
+  - id: W11-D3-AC1
+    statement: 'Five-layer identity, credentials, delegation, revocation: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w11_d3.py -k 'not negative'
+  - id: W11-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d3.py -k negative
+  - id: W11-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D4
+  week: W11
+  day: D4
+  title: Contract negotiation
+  deliverables: Service contract, hard constraints, Pareto frontier
+  gates:
+  - G4
+  test_file: tests/plan/test_w11_d4.py
+  evidence_file: evidence/plan/sessions/W11-D4.json
+  acceptance:
+  - id: W11-D4-AC1
+    statement: 'Service contract, hard constraints, Pareto frontier: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w11_d4.py -k 'not negative'
+  - id: W11-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d4.py -k negative
+  - id: W11-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D5
+  week: W11
+  day: D5
+  title: Agent commerce
+  deliverables: Execution gateway, atomic budget, ledger
+  gates:
+  - G4
+  - G5
+  test_file: tests/plan/test_w11_d5.py
+  evidence_file: evidence/plan/sessions/W11-D5.json
+  acceptance:
+  - id: W11-D5-AC1
+    statement: 'Execution gateway, atomic budget, ledger: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w11_d5.py -k 'not negative'
+  - id: W11-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d5.py -k negative
+  - id: W11-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D6
+  week: W11
+  day: D6
+  title: Reputation dispute settlement
+  deliverables: Beta-Binomial, evidence disputes, settlement states
+  gates:
+  - G2
+  - G6
+  test_file: tests/plan/test_w11_d6.py
+  evidence_file: evidence/plan/sessions/W11-D6.json
+  acceptance:
+  - id: W11-D6-AC1
+    statement: 'Beta-Binomial, evidence disputes, settlement states: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w11_d6.py -k 'not negative'
+  - id: W11-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d6.py -k negative
+  - id: W11-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W11-D7
+  week: W11
+  day: D7
+  title: Verified logistics capstone
+  deliverables: Buyer+provider agents, A2A/MCP, fault injection
+  gates:
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  test_file: tests/plan/test_w11_d7.py
+  evidence_file: evidence/plan/sessions/W11-D7.json
+  acceptance:
+  - id: W11-D7-AC1
+    statement: 'Buyer+provider agents, A2A/MCP, fault injection: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w11_d7.py -k 'not negative'
+  - id: W11-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w11_d7.py -k negative
+  - id: W11-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D1
+  week: W12
+  day: D1
+  title: Network state model
+  deliverables: Demand/supply/capacity/quality/risk/price state with provenance
+  gates:
+  - G1
+  test_file: tests/plan/test_w12_d1.py
+  evidence_file: evidence/plan/sessions/W12-D1.json
+  acceptance:
+  - id: W12-D1-AC1
+    statement: 'Demand/supply/capacity/quality/risk/price state with provenance: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w12_d1.py -k 'not negative'
+  - id: W12-D1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d1.py -k negative
+  - id: W12-D1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D2
+  week: W12
+  day: D2
+  title: Constrained optimization
+  deliverables: Hard filters, global assignment, concentration
+  gates:
+  - G2
+  - G3
+  test_file: tests/plan/test_w12_d2.py
+  evidence_file: evidence/plan/sessions/W12-D2.json
+  acceptance:
+  - id: W12-D2-AC1
+    statement: 'Hard filters, global assignment, concentration: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w12_d2.py -k 'not negative'
+  - id: W12-D2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d2.py -k negative
+  - id: W12-D2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D3
+  week: W12
+  day: D3
+  title: Robust reputation
+  deliverables: Posterior+uncertainty, Sybil/collusion defenses
+  gates:
+  - G4
+  test_file: tests/plan/test_w12_d3.py
+  evidence_file: evidence/plan/sessions/W12-D3.json
+  acceptance:
+  - id: W12-D3-AC1
+    statement: 'Posterior+uncertainty, Sybil/collusion defenses: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w12_d3.py -k 'not negative'
+  - id: W12-D3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d3.py -k negative
+  - id: W12-D3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D4
+  week: W12
+  day: D4
+  title: Causal evaluation
+  deliverables: DiD, parallel trends, experiment registry
+  gates:
+  - G5
+  test_file: tests/plan/test_w12_d4.py
+  evidence_file: evidence/plan/sessions/W12-D4.json
+  acceptance:
+  - id: W12-D4-AC1
+    statement: 'DiD, parallel trends, experiment registry: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w12_d4.py -k 'not negative'
+  - id: W12-D4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d4.py -k negative
+  - id: W12-D4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D5
+  week: W12
+  day: D5
+  title: Digital twin simulation
+  deliverables: Historical replay, Monte Carlo, reality-gap report
+  gates:
+  - G6
+  test_file: tests/plan/test_w12_d5.py
+  evidence_file: evidence/plan/sessions/W12-D5.json
+  acceptance:
+  - id: W12-D5-AC1
+    statement: 'Historical replay, Monte Carlo, reality-gap report: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w12_d5.py -k 'not negative'
+  - id: W12-D5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d5.py -k negative
+  - id: W12-D5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D6
+  week: W12
+  day: D6
+  title: Governed self-improvement
+  deliverables: Champion/challenger, policy versioning, shadow, canary, rollback
+  gates:
+  - G7
+  - G8
+  - G9
+  - G10
+  test_file: tests/plan/test_w12_d6.py
+  evidence_file: evidence/plan/sessions/W12-D6.json
+  acceptance:
+  - id: W12-D6-AC1
+    statement: 'Champion/challenger, policy versioning, shadow, canary, rollback:
+      positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w12_d6.py -k 'not negative'
+  - id: W12-D6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d6.py -k negative
+  - id: W12-D6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W12-D7
+  week: W12
+  day: D7
+  title: 12-week capstone
+  deliverables: Logistics network strategy A/B/C + fault injection
+  gates:
+  - G1
+  - G2
+  - G3
+  - G4
+  - G5
+  - G6
+  - G7
+  - G8
+  - G9
+  - G10
+  - G11
+  - G12
+  test_file: tests/plan/test_w12_d7.py
+  evidence_file: evidence/plan/sessions/W12-D7.json
+  acceptance:
+  - id: W12-D7-AC1
+    statement: 'Logistics network strategy A/B/C + fault injection: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w12_d7.py -k 'not negative'
+  - id: W12-D7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w12_d7.py -k negative
+  - id: W12-D7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L1
+  week: W13
+  day: L1
+  title: CEC constitution
+  deliverables: First principles, complexity vector, decision function
+  gates:
+  - G0
+  test_file: tests/plan/test_w13_l1.py
+  evidence_file: evidence/plan/sessions/W13-L1.json
+  acceptance:
+  - id: W13-L1-AC1
+    statement: 'First principles, complexity vector, decision function: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w13_l1.py -k 'not negative'
+  - id: W13-L1-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l1.py -k negative
+  - id: W13-L1-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L2
+  week: W13
+  day: L2
+  title: Failure ontology
+  deliverables: 16 AI-coding failure modes with detection/prevention/evidence
+  gates:
+  - G0
+  test_file: tests/plan/test_w13_l2.py
+  evidence_file: evidence/plan/sessions/W13-L2.json
+  acceptance:
+  - id: W13-L2-AC1
+    statement: '16 AI-coding failure modes with detection/prevention/evidence: positive
+      behaviour tests pass'
+    verify: pytest -q tests/plan/test_w13_l2.py -k 'not negative'
+  - id: W13-L2-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l2.py -k negative
+  - id: W13-L2-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L3
+  week: W13
+  day: L3
+  title: AST + dependency analyzer
+  deliverables: Complexity baseline/delta/budget with provenance
+  gates:
+  - G2
+  - G7
+  test_file: tests/plan/test_w13_l3.py
+  evidence_file: evidence/plan/sessions/W13-L3.json
+  acceptance:
+  - id: W13-L3-AC1
+    statement: 'Complexity baseline/delta/budget with provenance: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w13_l3.py -k 'not negative'
+  - id: W13-L3-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l3.py -k negative
+  - id: W13-L3-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L4
+  week: W13
+  day: L4
+  title: Verified capability engine
+  deliverables: Seven-level verification + evidence schema attacks
+  gates:
+  - G4
+  - G6
+  test_file: tests/plan/test_w13_l4.py
+  evidence_file: evidence/plan/sessions/W13-L4.json
+  acceptance:
+  - id: W13-L4-AC1
+    statement: 'Seven-level verification + evidence schema attacks: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w13_l4.py -k 'not negative'
+  - id: W13-L4-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l4.py -k negative
+  - id: W13-L4-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L5
+  week: W13
+  day: L5
+  title: Claude Code hooks
+  deliverables: Deterministic pre/post/stop gates
+  gates:
+  - G5
+  test_file: tests/plan/test_w13_l5.py
+  evidence_file: evidence/plan/sessions/W13-L5.json
+  acceptance:
+  - id: W13-L5-AC1
+    statement: 'Deterministic pre/post/stop gates: positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w13_l5.py -k 'not negative'
+  - id: W13-L5-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l5.py -k negative
+  - id: W13-L5-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L6
+  week: W13
+  day: L6
+  title: OpenSpec/Superpowers/GitNexus
+  deliverables: Engineering workflow integration
+  gates:
+  - G1
+  - G2
+  test_file: tests/plan/test_w13_l6.py
+  evidence_file: evidence/plan/sessions/W13-L6.json
+  acceptance:
+  - id: W13-L6-AC1
+    statement: 'Engineering workflow integration: positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w13_l6.py -k 'not negative'
+  - id: W13-L6-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l6.py -k negative
+  - id: W13-L6-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L7
+  week: W13
+  day: L7
+  title: CEC controller
+  deliverables: State machine + policy engine + decision
+  gates:
+  - G3
+  - G8
+  test_file: tests/plan/test_w13_l7.py
+  evidence_file: evidence/plan/sessions/W13-L7.json
+  acceptance:
+  - id: W13-L7-AC1
+    statement: 'State machine + policy engine + decision: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w13_l7.py -k 'not negative'
+  - id: W13-L7-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l7.py -k negative
+  - id: W13-L7-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L8
+  week: W13
+  day: L8
+  title: ReAct recovery
+  deliverables: Bounded repair, recovery loop, budget enforcement
+  gates:
+  - G3
+  test_file: tests/plan/test_w13_l8.py
+  evidence_file: evidence/plan/sessions/W13-L8.json
+  acceptance:
+  - id: W13-L8-AC1
+    statement: 'Bounded repair, recovery loop, budget enforcement: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w13_l8.py -k 'not negative'
+  - id: W13-L8-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l8.py -k negative
+  - id: W13-L8-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L9
+  week: W13
+  day: L9
+  title: LangGraph integration
+  deliverables: Workflow boundary, idempotency, human-in-loop
+  gates:
+  - G8
+  test_file: tests/plan/test_w13_l9.py
+  evidence_file: evidence/plan/sessions/W13-L9.json
+  acceptance:
+  - id: W13-L9-AC1
+    statement: 'Workflow boundary, idempotency, human-in-loop: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w13_l9.py -k 'not negative'
+  - id: W13-L9-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l9.py -k negative
+  - id: W13-L9-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L10
+  week: W13
+  day: L10
+  title: Security adversarial
+  deliverables: SAST/secret/dependency gates + adversarial cases
+  gates:
+  - G6
+  test_file: tests/plan/test_w13_l10.py
+  evidence_file: evidence/plan/sessions/W13-L10.json
+  acceptance:
+  - id: W13-L10-AC1
+    statement: 'SAST/secret/dependency gates + adversarial cases: positive behaviour
+      tests pass'
+    verify: pytest -q tests/plan/test_w13_l10.py -k 'not negative'
+  - id: W13-L10-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l10.py -k negative
+  - id: W13-L10-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L11
+  week: W13
+  day: L11
+  title: Token optimization
+  deliverables: A/B context compression experiment
+  gates:
+  - G7
+  test_file: tests/plan/test_w13_l11.py
+  evidence_file: evidence/plan/sessions/W13-L11.json
+  acceptance:
+  - id: W13-L11-AC1
+    statement: 'A/B context compression experiment: positive behaviour tests pass'
+    verify: pytest -q tests/plan/test_w13_l11.py -k 'not negative'
+  - id: W13-L11-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l11.py -k negative
+  - id: W13-L11-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests
+- id: W13-L12
+  week: W13
+  day: L12
+  title: Benchmark productionization
+  deliverables: 50-task A/B benchmark + CEC v0.1 release
+  gates:
+  - G4
+  - G7
+  - G8
+  test_file: tests/plan/test_w13_l12.py
+  evidence_file: evidence/plan/sessions/W13-L12.json
+  acceptance:
+  - id: W13-L12-AC1
+    statement: '50-task A/B benchmark + CEC v0.1 release: positive behaviour tests
+      pass'
+    verify: pytest -q tests/plan/test_w13_l12.py -k 'not negative'
+  - id: W13-L12-AC2
+    statement: negative/adversarial case is rejected or fail-closed
+    verify: pytest -q tests/plan/test_w13_l12.py -k negative
+  - id: W13-L12-AC3
+    statement: static/lint gate passes for changed code
+    verify: ruff check src tests

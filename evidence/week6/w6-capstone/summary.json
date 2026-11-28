@@ -1,0 +1,52 @@
+{
+  "claims": "synthetic harness evidence only; no improvement claim",
+  "dataset_digest": "5b96c8cc584e9e98f3d9f8c1c50441d16c33c79b8fc5631e5dd7034c253310e0",
+  "evidence_class": "synthetic",
+  "expected_outcomes": 100,
+  "not_tested": [
+    "live planner execution",
+    "real HipCortex retrieval",
+    "provider cost or latency"
+  ],
+  "pre_registration_digest": "a8f25352a10bbd1f72be8da720b009e7b7bbd71790a3cfd3aa187e5cf41afb0f",
+  "raw_outcomes": 100,
+  "scorecard": {
+    "arms": [
+      {
+        "acceptance_rate": 0.64,
+        "accepted": 32,
+        "arm": "no_plan",
+        "categories_seen": 10,
+        "cost_measured": false,
+        "cost_total": null,
+        "hard_gate_failures": 0,
+        "n": 50,
+        "wilson_95": [
+          0.5014076201030195,
+          0.7586143703281711
+        ]
+      },
+      {
+        "acceptance_rate": 0.62,
+        "accepted": 31,
+        "arm": "freeform_plan",
+        "categories_seen": 10,
+        "cost_measured": false,
+        "cost_total": null,
+        "hard_gate_failures": 0,
+        "n": 50,
+        "wilson_95": [
+          0.4815019502239357,
+          0.7413740415742278
+        ]
+      }
+    ],
+    "baseline": "no_plan",
+    "dataset_digest": "5b96c8cc584e9e98f3d9f8c1c50441d16c33c79b8fc5631e5dd7034c253310e0",
+    "dataset_id": "adf-50",
+    "dataset_version": "1.0.0",
+    "deltas": {
+      "freeform_plan": -0.020000000000000018
+    }
+  }
+}

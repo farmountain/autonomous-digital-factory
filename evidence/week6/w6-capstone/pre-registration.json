@@ -1,0 +1,16 @@
+{
+  "arms": [
+    "no_plan",
+    "freeform_plan"
+  ],
+  "dataset_digest": "5b96c8cc584e9e98f3d9f8c1c50441d16c33c79b8fc5631e5dd7034c253310e0",
+  "dataset_id": "adf-50",
+  "dataset_version": "1.0.0",
+  "digest": "a8f25352a10bbd1f72be8da720b009e7b7bbd71790a3cfd3aa187e5cf41afb0f",
+  "evidence_class": "synthetic",
+  "experiment_id": "w6-capstone-memory-ab",
+  "frozen_at": "2026-11-28T03:44:49.090691+00:00",
+  "metric": "verified acceptance rate per arm",
+  "sample_size": 50,
+  "seed": 7
+}

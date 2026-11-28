@@ -47,6 +47,31 @@ def _tasks(payload: dict) -> list[dict]:
     )
 
 
+def evaluation_contract_id(
+    *,
+    schema_version: str,
+    evaluator_version: str,
+    dataset_id: str,
+    dataset_version: str,
+) -> str:
+    """Stable identity of the full evaluation contract (not just the evidence)."""
+    material = "|".join(
+        (schema_version, evaluator_version, dataset_id, dataset_version)
+    )
+    return hashlib.sha256(material.encode("utf-8")).hexdigest()[:32]
+
+
+def _dataset(payload: dict) -> tuple[str, str]:
+    candidate = payload.get("benchmark") or payload.get("dataset") or {}
+    if not isinstance(candidate, dict):
+        return "", ""
+    dataset_id = str(candidate.get("dataset_id", "") or candidate.get("id", ""))
+    dataset_version = str(
+        candidate.get("dataset_version", "") or candidate.get("version", "")
+    )
+    return dataset_id, dataset_version
+
+
 def evaluate(
     evidence: Evidence,
     *,
@@ -113,6 +138,18 @@ def evaluate(
     limitations: list[str] = []
 
     schema = str(payload.get("schema_version", ""))
+    dataset_id, dataset_version = _dataset(payload)
+    dataset_claimed = bool(payload.get("benchmark") or payload.get("dataset"))
+    contract_id = evaluation_contract_id(
+        schema_version=schema or SCHEMA_VERSION,
+        evaluator_version=EVALUATOR_VERSION,
+        dataset_id=dataset_id,
+        dataset_version=dataset_version,
+    )
+    if dataset_claimed and (not dataset_id or not dataset_version):
+        blockers.append(
+            "evaluation contract incomplete: dataset id and version are required"
+        )
     if schema not in SUPPORTED_SCHEMAS:
         blockers.append(f"unsupported evidence schema: {schema or 'missing'}")
     if not verification:
@@ -151,6 +188,8 @@ def evaluate(
         "final_phase": payload.get("final_phase"),
         "verification_ok": verification_ok,
         "failed_runs_retained": True,
+        "dataset_id": dataset_id,
+        "dataset_version": dataset_version,
         "source_path": evidence.path,
     }
 
@@ -167,6 +206,9 @@ def evaluate(
         limitations=tuple(limitations),
         evaluator_version=EVALUATOR_VERSION,
         evidence_schema_version=schema or SCHEMA_VERSION,
+        dataset_id=dataset_id,
+        dataset_version=dataset_version,
+        contract_id=contract_id,
         evidence_digest=evidence.digest,
         evaluated_at=timestamp,
         facts=facts,

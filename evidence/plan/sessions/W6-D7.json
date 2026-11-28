@@ -1,0 +1,36 @@
+{
+  "acceptance": [
+    {
+      "command": "pytest -q tests/plan/test_w6_d7.py -k 'not negative'",
+      "exit_code": 0,
+      "id": "W6-D7-AC1",
+      "output_digest": "20d8414be3892e06914d4d45d067ac7c",
+      "output_tail": "...                                                                      [100%]\n3 passed, 3 deselected in 0.03s\n",
+      "passed": true,
+      "statement": "Pre-registered memory A/B experiment + fault injection + report: positive behaviour tests pass"
+    },
+    {
+      "command": "pytest -q tests/plan/test_w6_d7.py -k negative",
+      "exit_code": 0,
+      "id": "W6-D7-AC2",
+      "output_digest": "327ea30db9f23f624a6df2a3c8ab467b",
+      "output_tail": "...                                                                      [100%]\n3 passed, 3 deselected in 0.02s\n",
+      "passed": true,
+      "statement": "negative/adversarial case is rejected or fail-closed"
+    },
+    {
+      "command": "ruff check src tests",
+      "exit_code": 0,
+      "id": "W6-D7-AC3",
+      "output_digest": "82b3e6a6c090a57601d22943bd23fca9",
+      "output_tail": "All checks passed!\n",
+      "passed": true,
+      "statement": "static/lint gate passes for changed code"
+    }
+  ],
+  "completed_at": "2026-11-28T03:44:55.306348+00:00",
+  "reason": "",
+  "session_id": "W6-D7",
+  "started_at": "2026-11-28T03:44:54.802953+00:00",
+  "status": "PASS"
+}

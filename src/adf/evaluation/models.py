@@ -79,6 +79,9 @@ class EvaluationResult:
     limitations: tuple[str, ...] = ()
     evaluator_version: str = EVALUATOR_VERSION
     evidence_schema_version: str = SCHEMA_VERSION
+    dataset_id: str = ""
+    dataset_version: str = ""
+    contract_id: str = ""
     evidence_digest: str = ""
     evaluated_at: str = ""
     facts: dict[str, Any] = field(default_factory=dict)
@@ -118,6 +121,9 @@ class EvaluationResult:
             "limitations": list(self.limitations),
             "evaluator_version": self.evaluator_version,
             "evidence_schema_version": self.evidence_schema_version,
+            "dataset_id": self.dataset_id,
+            "dataset_version": self.dataset_version,
+            "contract_id": self.contract_id,
             "evidence_digest": self.evidence_digest,
             "evaluated_at": self.evaluated_at,
             "facts": self.facts,

@@ -1,0 +1,36 @@
+{
+  "acceptance": [
+    {
+      "command": "pytest -q tests/plan/test_w6_d6.py -k 'not negative'",
+      "exit_code": 0,
+      "id": "W6-D6-AC1",
+      "output_digest": "a70108be6572a481ec024ef115490186",
+      "output_tail": ".                                                                        [100%]\n1 passed, 5 deselected in 0.02s\n",
+      "passed": true,
+      "statement": "Regression gate + authorization gate closed: positive behaviour tests pass"
+    },
+    {
+      "command": "pytest -q tests/plan/test_w6_d6.py -k negative",
+      "exit_code": 0,
+      "id": "W6-D6-AC2",
+      "output_digest": "8c1628901b02f07cae4a2a673ce50410",
+      "output_tail": ".....                                                                    [100%]\n5 passed, 1 deselected in 0.02s\n",
+      "passed": true,
+      "statement": "negative/adversarial case is rejected or fail-closed"
+    },
+    {
+      "command": "ruff check src tests",
+      "exit_code": 0,
+      "id": "W6-D6-AC3",
+      "output_digest": "82b3e6a6c090a57601d22943bd23fca9",
+      "output_tail": "All checks passed!\n",
+      "passed": true,
+      "statement": "static/lint gate passes for changed code"
+    }
+  ],
+  "completed_at": "2026-11-28T03:44:54.802766+00:00",
+  "reason": "",
+  "session_id": "W6-D6",
+  "started_at": "2026-11-28T03:44:54.374891+00:00",
+  "status": "PASS"
+}
