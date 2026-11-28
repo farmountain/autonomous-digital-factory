@@ -1,17 +1,11 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-11-28T03:44:55.308187+00:00
-PASS 7 / FAIL 0 / NOT_IMPLEMENTED 54 / NOT_RUN 0
+Generated: 2026-11-28T03:48:18.432491+00:00
+PASS 9 / FAIL 0 / NOT_IMPLEMENTED 52 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
 stay open until then; they do not stop later sessions from running.
 
-- [ ] W7-D1 — Tenant & project domain model — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d1.py
-      gates: G1, G2
-- [ ] W7-D2 — Tenant isolation — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d2.py
-      gates: G3, G4, G5
 - [ ] W7-D3 — Workspace engineering — NOT_IMPLEMENTED
       reason: session test file missing: tests/plan/test_w7_d3.py
       gates: G6

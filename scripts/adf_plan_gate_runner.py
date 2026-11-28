@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from datetime import UTC, datetime
@@ -55,6 +56,15 @@ def run_command(
     return completed.returncode, output
 
 
+def resolve_command(command: str) -> str:
+    """Run tools with the same interpreter as this runner (project venv)."""
+    if command.startswith("pytest "):
+        return f'"{sys.executable}" -m pytest ' + command[len("pytest ") :]
+    if command.startswith("ruff "):
+        return f'"{sys.executable}" -m ruff ' + command[len("ruff ") :]
+    return command
+
+
 def run_session(session: dict, *, cwd: Path = REPO) -> dict:
     test_file = cwd / session["test_file"]
     started = datetime.now(UTC).isoformat()
@@ -69,16 +79,21 @@ def run_session(session: dict, *, cwd: Path = REPO) -> dict:
 
     results = []
     for ac in session["acceptance"]:
-        rc, output = run_command(ac["verify"], cwd=cwd)
+        executed = resolve_command(ac["verify"])
+        rc, output = run_command(executed, cwd=cwd)
+        match = re.search(r"(\d+) skipped", output)
+        skipped = int(match.group(1)) if match else 0
         results.append(
             {
                 "id": ac["id"],
                 "statement": ac["statement"],
                 "command": ac["verify"],
+                "executed": executed,
                 "exit_code": rc,
+                "skipped": skipped,
                 "output_digest": _digest(output),
                 "output_tail": output[-2000:],
-                "passed": rc == 0,
+                "passed": rc == 0 and skipped == 0,
             }
         )
 
@@ -87,7 +102,10 @@ def run_session(session: dict, *, cwd: Path = REPO) -> dict:
         "session_id": session["id"],
         "status": "FAIL" if failed else "PASS",
         "reason": (
-            "; ".join(f"{r['id']} exit={r['exit_code']}" for r in failed)
+            "; ".join(
+                f"{r['id']} exit={r['exit_code']} skipped={r['skipped']}"
+                for r in failed
+            )
             if failed
             else ""
         ),

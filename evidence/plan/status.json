@@ -1,11 +1,11 @@
 {
   "counts": {
     "FAIL": 0,
-    "NOT_IMPLEMENTED": 54,
+    "NOT_IMPLEMENTED": 52,
     "NOT_RUN": 0,
-    "PASS": 7
+    "PASS": 9
   },
-  "generated_at": "2026-11-28T03:44:55.308187+00:00",
+  "generated_at": "2026-11-28T03:48:18.432491+00:00",
   "sessions": [
     {
       "gates": [
@@ -90,8 +90,8 @@
         "G2"
       ],
       "id": "W7-D1",
-      "reason": "session test file missing: tests/plan/test_w7_d1.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Tenant & project domain model",
       "week": "W7"
     },
@@ -102,8 +102,8 @@
         "G5"
       ],
       "id": "W7-D2",
-      "reason": "session test file missing: tests/plan/test_w7_d2.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Tenant isolation",
       "week": "W7"
     },
