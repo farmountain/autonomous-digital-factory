@@ -1,11 +1,11 @@
 {
   "counts": {
     "FAIL": 0,
-    "NOT_IMPLEMENTED": 52,
+    "NOT_IMPLEMENTED": 47,
     "NOT_RUN": 0,
-    "PASS": 9
+    "PASS": 14
   },
-  "generated_at": "2026-11-28T03:48:18.432491+00:00",
+  "generated_at": "2026-11-28T03:51:20.011900+00:00",
   "sessions": [
     {
       "gates": [
@@ -112,8 +112,8 @@
         "G6"
       ],
       "id": "W7-D3",
-      "reason": "session test file missing: tests/plan/test_w7_d3.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Workspace engineering",
       "week": "W7"
     },
@@ -124,8 +124,8 @@
         "G9"
       ],
       "id": "W7-D4",
-      "reason": "session test file missing: tests/plan/test_w7_d4.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Multi-workflow scheduler",
       "week": "W7"
     },
@@ -135,8 +135,8 @@
         "G14"
       ],
       "id": "W7-D5",
-      "reason": "session test file missing: tests/plan/test_w7_d5.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Concurrency & conflict",
       "week": "W7"
     },
@@ -147,8 +147,8 @@
         "G13"
       ],
       "id": "W7-D6",
-      "reason": "session test file missing: tests/plan/test_w7_d6.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Assets & observability",
       "week": "W7"
     },
@@ -170,8 +170,8 @@
         "G14"
       ],
       "id": "W7-D7",
-      "reason": "session test file missing: tests/plan/test_w7_d7.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Multi-tenant capstone",
       "week": "W7"
     },

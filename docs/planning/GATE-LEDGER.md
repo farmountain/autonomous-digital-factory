@@ -1,0 +1,49 @@
+# ADF gate ledger — syllabus gate IDs
+
+Session PASS is not the same as syllabus gate PASS. The runner proves a
+session's acceptance commands; this ledger records the syllabus gate status and
+every gate that is still open. Update it when a gate closes.
+
+## W6 — Evaluation & Learning
+
+| Gate | Status | Note |
+|---|---|---|
+| G1 Evaluation Contract | PASS | contract_id binds dataset+evaluator versions |
+| G2 Benchmark | PASS (corpus) | 50 tasks defined; live results NOT MEASURED |
+| G3 Scoring | PASS | hard gate overrides composite score |
+| G4 Statistical Reporting | PASS | n + Wilson interval |
+| G5 Episodic | PASS | evidence refs required |
+| G6 Semantic | PASS | source + scope required |
+| G7 Procedural | PASS | preconditions + verification required |
+| G8 Promotion | PASS | verified evidence in scope only |
+| G9 HipCortex Adapter | PARTIAL — OPEN | local contract only; real HipCortex NOT TESTED |
+| G10 Strategy Learning | PASS (offline) | qualified outcomes only; live performance NOT MEASURED |
+| G11 Regression Gate | PASS | silent capability loss blocked |
+| G12 Controlled Improvement | PASS | provenance-bound approval; deployment false |
+
+## W7 — Multi-Project & Multi-Tenant Factory
+
+| Gate | Status | Note |
+|---|---|---|
+| G1 Tenant Registry | PASS | |
+| G2 Identity | PASS | |
+| G3 RLS | PASS | live PostgreSQL |
+| G4 Memory Isolation | PASS (store) — service NOT TESTED | |
+| G5 Evidence Isolation | PASS (artifacts) — evidence store NOT TESTED | |
+| G6 Workspace | PASS | |
+| G7 Scheduler | PASS | in-process |
+| G8 Quota | PASS | |
+| G9 Fairness | PASS | in-process |
+| G10 Concurrency | PASS (model) | not a distributed lock service |
+| G11 Failure Isolation | PASS | |
+| G12 Cost Attribution | PASS (estimated) — billing NOT TESTED | |
+| G13 Cross-Project Dependency | OPEN — NOT TESTED | deferred to W8 asset graph |
+| G14 Recovery | OPEN — NOT TESTED | factory worker-crash recovery missing |
+
+## Standing open items
+
+- W6-G9 real HipCortex process.
+- W7-G4/G5 memory/evidence isolation at a shared service boundary.
+- W7-G13 cross-project dependency graph.
+- W7-G14 worker-crash recovery.
+- Every later week (W8-W13) remains NOT STARTED.

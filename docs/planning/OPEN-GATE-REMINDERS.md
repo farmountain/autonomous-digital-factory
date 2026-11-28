@@ -1,26 +1,11 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-11-28T03:48:18.432491+00:00
-PASS 9 / FAIL 0 / NOT_IMPLEMENTED 52 / NOT_RUN 0
+Generated: 2026-11-28T03:51:20.011900+00:00
+PASS 14 / FAIL 0 / NOT_IMPLEMENTED 47 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
 stay open until then; they do not stop later sessions from running.
 
-- [ ] W7-D3 — Workspace engineering — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d3.py
-      gates: G6
-- [ ] W7-D4 — Multi-workflow scheduler — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d4.py
-      gates: G7, G8, G9
-- [ ] W7-D5 — Concurrency & conflict — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d5.py
-      gates: G10, G14
-- [ ] W7-D6 — Assets & observability — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d6.py
-      gates: G11, G12, G13
-- [ ] W7-D7 — Multi-tenant capstone — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w7_d7.py
-      gates: G1, G2, G3, G4, G5, G6, G7, G8, G9, G10, G11, G12, G13, G14
 - [ ] W8-D1 — Digital asset ontology — NOT_IMPLEMENTED
       reason: session test file missing: tests/plan/test_w8_d1.py
       gates: G1
