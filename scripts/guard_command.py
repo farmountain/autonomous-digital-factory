@@ -15,6 +15,7 @@ import hashlib
 import json
 import shlex
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 POLICY_VERSION = "2.0.0"
@@ -171,6 +172,25 @@ def decide(command: str, root: Path) -> tuple[bool, str]:
     return True, "approved"
 
 
+def record_denial(payload: dict, command: str, reason: str) -> None:
+    """Append a denial record so a blocked attempt is auditable evidence."""
+    try:
+        record = {
+            "timestamp": datetime.now(UTC).isoformat(),
+            "session": payload.get("session_id"),
+            "tool": payload.get("tool_name"),
+            "command": command[:300],
+            "reason": reason,
+            "cwd": str(Path.cwd()),
+        }
+        path = Path("evidence/hook_denials.jsonl")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8") as handle:
+            handle.write(json.dumps(record) + "\n")
+    except OSError:
+        pass
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
 
@@ -198,6 +218,7 @@ def main(argv: list[str] | None = None) -> int:
     if allowed:
         return 0
 
+    record_denial(payload, command, reason)
     print(f"ADF POLICY DENIED: {reason}", file=sys.stderr)
     return 2
 
