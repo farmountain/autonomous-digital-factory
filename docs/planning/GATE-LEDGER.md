@@ -80,6 +80,12 @@ every gate that is still open. Update it when a gate closes.
 | G5 Verification | PASS | |
 | G6 Settlement | PASS | in-process only |
 
+## W12 — Autonomous Economy Optimization
+
+| Gate | Status | Note |
+|---|---|---|
+| G1-G12 | PASS (model) | see W12-COMPLETION.md; greedy optimizer, synthetic twin |
+
 ## Standing open items
 
 - W6-G9 real HipCortex process.
