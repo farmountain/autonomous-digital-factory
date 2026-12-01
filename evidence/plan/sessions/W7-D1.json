@@ -16,8 +16,8 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w7_d1.py -k negative",
       "exit_code": 0,
       "id": "W7-D1-AC2",
-      "output_digest": "c4091ed818643cea817b1656cfcfd823",
-      "output_tail": "......                                                                   [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n6 passed, 2 deselected, 13 warnings in 0.01s\n",
+      "output_digest": "31846542156afb67aa078cb103bfa7b5",
+      "output_tail": "......                                                                   [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n6 passed, 2 deselected, 13 warnings in 0.02s\n",
       "passed": true,
       "skipped": 0,
       "statement": "negative/adversarial case is rejected or fail-closed"
@@ -34,9 +34,9 @@
       "statement": "static/lint gate passes for changed code"
     }
   ],
-  "completed_at": "2026-12-01T03:23:41.083775+00:00",
+  "completed_at": "2026-12-01T03:26:37.601921+00:00",
   "reason": "",
   "session_id": "W7-D1",
-  "started_at": "2026-12-01T03:23:40.138066+00:00",
+  "started_at": "2026-12-01T03:26:36.613544+00:00",
   "status": "PASS"
 }

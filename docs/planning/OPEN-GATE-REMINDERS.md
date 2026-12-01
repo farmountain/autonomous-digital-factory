@@ -1,32 +1,11 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-12-01T03:24:07.578569+00:00
-PASS 35 / FAIL 0 / NOT_IMPLEMENTED 26 / NOT_RUN 0
+Generated: 2026-12-01T03:27:11.488849+00:00
+PASS 42 / FAIL 0 / NOT_IMPLEMENTED 19 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
 stay open until then; they do not stop later sessions from running.
 
-- [ ] W11-D1 — Agentic economy fundamentals — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d1.py
-      gates: G1
-- [ ] W11-D2 — A2A MCP capability graph — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d2.py
-      gates: G1
-- [ ] W11-D3 — Identity trust delegation — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d3.py
-      gates: G2, G3
-- [ ] W11-D4 — Contract negotiation — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d4.py
-      gates: G4
-- [ ] W11-D5 — Agent commerce — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d5.py
-      gates: G4, G5
-- [ ] W11-D6 — Reputation dispute settlement — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d6.py
-      gates: G2, G6
-- [ ] W11-D7 — Verified logistics capstone — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w11_d7.py
-      gates: G1, G2, G3, G4, G5, G6
 - [ ] W12-D1 — Network state model — NOT_IMPLEMENTED
       reason: session test file missing: tests/plan/test_w12_d1.py
       gates: G1

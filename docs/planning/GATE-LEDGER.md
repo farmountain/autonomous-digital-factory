@@ -69,6 +69,17 @@ every gate that is still open. Update it when a gate closes.
 | G1-G15 | PASS | see W10-COMPLETION.md |
 | G16 Business evidence graph | OPEN — PARTIAL | refs returned; no graph assembly |
 
+## W11 — Verified Business Network
+
+| Gate | Status | Note |
+|---|---|---|
+| G1 Discovery | PASS | |
+| G2 Identity & trust | PASS | |
+| G3 Authorization | PASS | |
+| G4 Commerce | PASS | |
+| G5 Verification | PASS | |
+| G6 Settlement | PASS | in-process only |
+
 ## Standing open items
 
 - W6-G9 real HipCortex process.

@@ -1,11 +1,11 @@
 {
   "counts": {
     "FAIL": 0,
-    "NOT_IMPLEMENTED": 26,
+    "NOT_IMPLEMENTED": 19,
     "NOT_RUN": 0,
-    "PASS": 35
+    "PASS": 42
   },
-  "generated_at": "2026-12-01T03:24:07.578569+00:00",
+  "generated_at": "2026-12-01T03:27:11.488849+00:00",
   "sessions": [
     {
       "gates": [
@@ -409,8 +409,8 @@
         "G1"
       ],
       "id": "W11-D1",
-      "reason": "session test file missing: tests/plan/test_w11_d1.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Agentic economy fundamentals",
       "week": "W11"
     },
@@ -419,8 +419,8 @@
         "G1"
       ],
       "id": "W11-D2",
-      "reason": "session test file missing: tests/plan/test_w11_d2.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "A2A MCP capability graph",
       "week": "W11"
     },
@@ -430,8 +430,8 @@
         "G3"
       ],
       "id": "W11-D3",
-      "reason": "session test file missing: tests/plan/test_w11_d3.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Identity trust delegation",
       "week": "W11"
     },
@@ -440,8 +440,8 @@
         "G4"
       ],
       "id": "W11-D4",
-      "reason": "session test file missing: tests/plan/test_w11_d4.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Contract negotiation",
       "week": "W11"
     },
@@ -451,8 +451,8 @@
         "G5"
       ],
       "id": "W11-D5",
-      "reason": "session test file missing: tests/plan/test_w11_d5.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Agent commerce",
       "week": "W11"
     },
@@ -462,8 +462,8 @@
         "G6"
       ],
       "id": "W11-D6",
-      "reason": "session test file missing: tests/plan/test_w11_d6.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Reputation dispute settlement",
       "week": "W11"
     },
@@ -477,8 +477,8 @@
         "G6"
       ],
       "id": "W11-D7",
-      "reason": "session test file missing: tests/plan/test_w11_d7.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Verified logistics capstone",
       "week": "W11"
     },
