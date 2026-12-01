@@ -1,11 +1,11 @@
 {
   "counts": {
     "FAIL": 0,
-    "NOT_IMPLEMENTED": 33,
+    "NOT_IMPLEMENTED": 26,
     "NOT_RUN": 0,
-    "PASS": 28
+    "PASS": 35
   },
-  "generated_at": "2026-12-01T03:20:50.136178+00:00",
+  "generated_at": "2026-12-01T03:24:07.578569+00:00",
   "sessions": [
     {
       "gates": [
@@ -330,8 +330,8 @@
         "G1"
       ],
       "id": "W10-D1",
-      "reason": "session test file missing: tests/plan/test_w10_d1.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Business process ontology",
       "week": "W10"
     },
@@ -342,8 +342,8 @@
         "G4"
       ],
       "id": "W10-D2",
-      "reason": "session test file missing: tests/plan/test_w10_d2.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Business API & MCP registry",
       "week": "W10"
     },
@@ -354,8 +354,8 @@
         "G8"
       ],
       "id": "W10-D3",
-      "reason": "session test file missing: tests/plan/test_w10_d3.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Three-way matching",
       "week": "W10"
     },
@@ -364,8 +364,8 @@
         "G9"
       ],
       "id": "W10-D4",
-      "reason": "session test file missing: tests/plan/test_w10_d4.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Transaction state machine",
       "week": "W10"
     },
@@ -375,8 +375,8 @@
         "G11"
       ],
       "id": "W10-D5",
-      "reason": "session test file missing: tests/plan/test_w10_d5.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Human-agent authorization",
       "week": "W10"
     },
@@ -387,8 +387,8 @@
         "G14"
       ],
       "id": "W10-D6",
-      "reason": "session test file missing: tests/plan/test_w10_d6.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Saga & reconciliation",
       "week": "W10"
     },
@@ -399,8 +399,8 @@
         "G16"
       ],
       "id": "W10-D7",
-      "reason": "session test file missing: tests/plan/test_w10_d7.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Invoice-to-pay capstone",
       "week": "W10"
     },

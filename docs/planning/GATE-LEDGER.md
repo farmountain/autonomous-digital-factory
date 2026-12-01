@@ -62,6 +62,13 @@ every gate that is still open. Update it when a gate closes.
 | G5 Attribution | PASS | conditional causal claims |
 | G6 Financial reconciliation | PASS | synthetic pilot data |
 
+## W10 — Autonomous Business Operations
+
+| Gate | Status | Note |
+|---|---|---|
+| G1-G15 | PASS | see W10-COMPLETION.md |
+| G16 Business evidence graph | OPEN — PARTIAL | refs returned; no graph assembly |
+
 ## Standing open items
 
 - W6-G9 real HipCortex process.

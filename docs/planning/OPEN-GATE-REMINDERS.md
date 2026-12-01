@@ -1,32 +1,11 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-12-01T03:20:50.136178+00:00
-PASS 28 / FAIL 0 / NOT_IMPLEMENTED 33 / NOT_RUN 0
+Generated: 2026-12-01T03:24:07.578569+00:00
+PASS 35 / FAIL 0 / NOT_IMPLEMENTED 26 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
 stay open until then; they do not stop later sessions from running.
 
-- [ ] W10-D1 — Business process ontology — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d1.py
-      gates: G1
-- [ ] W10-D2 — Business API & MCP registry — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d2.py
-      gates: G2, G3, G4
-- [ ] W10-D3 — Three-way matching — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d3.py
-      gates: G6, G7, G8
-- [ ] W10-D4 — Transaction state machine — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d4.py
-      gates: G9
-- [ ] W10-D5 — Human-agent authorization — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d5.py
-      gates: G10, G11
-- [ ] W10-D6 — Saga & reconciliation — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d6.py
-      gates: G12, G13, G14
-- [ ] W10-D7 — Invoice-to-pay capstone — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w10_d7.py
-      gates: G1, G15, G16
 - [ ] W11-D1 — Agentic economy fundamentals — NOT_IMPLEMENTED
       reason: session test file missing: tests/plan/test_w11_d1.py
       gates: G1
