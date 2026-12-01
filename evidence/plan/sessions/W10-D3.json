@@ -16,8 +16,8 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w10_d3.py -k negative",
       "exit_code": 0,
       "id": "W10-D3-AC2",
-      "output_digest": "1b2a4ff13972b19dd852b9bf62a60c20",
-      "output_tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 5 deselected, 13 warnings in 0.01s\n",
+      "output_digest": "7a435b32c965c22c61f29e75fc9fe2a1",
+      "output_tail": ".                                                                        [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1 passed, 5 deselected, 13 warnings in 0.02s\n",
       "passed": true,
       "skipped": 0,
       "statement": "negative/adversarial case is rejected or fail-closed"
@@ -34,9 +34,9 @@
       "statement": "static/lint gate passes for changed code"
     }
   ],
-  "completed_at": "2026-12-01T03:30:06.894725+00:00",
+  "completed_at": "2026-12-01T11:41:47.037617+00:00",
   "reason": "",
   "session_id": "W10-D3",
-  "started_at": "2026-12-01T03:30:05.910620+00:00",
+  "started_at": "2026-12-01T11:41:45.977107+00:00",
   "status": "PASS"
 }

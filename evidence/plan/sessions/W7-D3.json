@@ -5,8 +5,8 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w7_d3.py -k 'not negative'",
       "exit_code": 0,
       "id": "W7-D3-AC1",
-      "output_digest": "51d569b7ebf3b29326b69c1f1eb0496b",
-      "output_tail": "....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 4 deselected, 13 warnings in 0.12s\n",
+      "output_digest": "ccbb576f1db60a83c02c3fdd3c0435dd",
+      "output_tail": "....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 4 deselected, 13 warnings in 0.29s\n",
       "passed": true,
       "skipped": 0,
       "statement": "Workspace manager, git worktree, lifecycle, sandbox: positive behaviour tests pass"
@@ -34,9 +34,9 @@
       "statement": "static/lint gate passes for changed code"
     }
   ],
-  "completed_at": "2026-12-01T03:29:46.399857+00:00",
+  "completed_at": "2026-12-01T11:41:24.764000+00:00",
   "reason": "",
   "session_id": "W7-D3",
-  "started_at": "2026-12-01T03:29:45.297192+00:00",
+  "started_at": "2026-12-01T11:41:23.370101+00:00",
   "status": "PASS"
 }

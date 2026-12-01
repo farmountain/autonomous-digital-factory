@@ -86,10 +86,20 @@ every gate that is still open. Update it when a gate closes.
 |---|---|---|
 | G1-G12 | PASS (model) | see W12-COMPLETION.md; greedy optimizer, synthetic twin |
 
+## W13 — Bonus CEC
+
+| Gate | Status | Note |
+|---|---|---|
+| G0-G8 | PASS | see W13-COMPLETION.md; static/in-process |
+
 ## Standing open items
 
 - W6-G9 real HipCortex process.
 - W7-G4/G5 memory/evidence isolation at a shared service boundary.
 - W7-G13 cross-project dependency graph.
 - W7-G14 worker-crash recovery.
-- Every later week (W8-W13) remains NOT STARTED.
+- W10-G16 business evidence graph.
+- Production certification: identity, real deployment, canary/rollback
+  execution, SLOs under load, notarisation, multi-model reliability.
+- CF-01..CF-05 and the parked B-EXT-1..5 trust track.
+

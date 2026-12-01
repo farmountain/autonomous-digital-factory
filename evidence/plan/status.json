@@ -1,11 +1,11 @@
 {
   "counts": {
     "FAIL": 0,
-    "NOT_IMPLEMENTED": 12,
+    "NOT_IMPLEMENTED": 0,
     "NOT_RUN": 0,
-    "PASS": 49
+    "PASS": 61
   },
-  "generated_at": "2026-12-01T03:30:24.693858+00:00",
+  "generated_at": "2026-12-01T11:42:18.563201+00:00",
   "sessions": [
     {
       "gates": [
@@ -572,8 +572,8 @@
         "G0"
       ],
       "id": "W13-L1",
-      "reason": "session test file missing: tests/plan/test_w13_l1.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "CEC constitution",
       "week": "W13"
     },
@@ -582,8 +582,8 @@
         "G0"
       ],
       "id": "W13-L2",
-      "reason": "session test file missing: tests/plan/test_w13_l2.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Failure ontology",
       "week": "W13"
     },
@@ -593,8 +593,8 @@
         "G7"
       ],
       "id": "W13-L3",
-      "reason": "session test file missing: tests/plan/test_w13_l3.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "AST + dependency analyzer",
       "week": "W13"
     },
@@ -604,8 +604,8 @@
         "G6"
       ],
       "id": "W13-L4",
-      "reason": "session test file missing: tests/plan/test_w13_l4.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Verified capability engine",
       "week": "W13"
     },
@@ -614,8 +614,8 @@
         "G5"
       ],
       "id": "W13-L5",
-      "reason": "session test file missing: tests/plan/test_w13_l5.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Claude Code hooks",
       "week": "W13"
     },
@@ -625,8 +625,8 @@
         "G2"
       ],
       "id": "W13-L6",
-      "reason": "session test file missing: tests/plan/test_w13_l6.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "OpenSpec/Superpowers/GitNexus",
       "week": "W13"
     },
@@ -636,8 +636,8 @@
         "G8"
       ],
       "id": "W13-L7",
-      "reason": "session test file missing: tests/plan/test_w13_l7.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "CEC controller",
       "week": "W13"
     },
@@ -646,8 +646,8 @@
         "G3"
       ],
       "id": "W13-L8",
-      "reason": "session test file missing: tests/plan/test_w13_l8.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "ReAct recovery",
       "week": "W13"
     },
@@ -656,8 +656,8 @@
         "G8"
       ],
       "id": "W13-L9",
-      "reason": "session test file missing: tests/plan/test_w13_l9.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "LangGraph integration",
       "week": "W13"
     },
@@ -666,8 +666,8 @@
         "G6"
       ],
       "id": "W13-L10",
-      "reason": "session test file missing: tests/plan/test_w13_l10.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Security adversarial",
       "week": "W13"
     },
@@ -676,8 +676,8 @@
         "G7"
       ],
       "id": "W13-L11",
-      "reason": "session test file missing: tests/plan/test_w13_l11.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Token optimization",
       "week": "W13"
     },
@@ -688,8 +688,8 @@
         "G8"
       ],
       "id": "W13-L12",
-      "reason": "session test file missing: tests/plan/test_w13_l12.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Benchmark productionization",
       "week": "W13"
     }

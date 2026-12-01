@@ -47,9 +47,7 @@ def execute_saga(steps: list[SagaStep]) -> SagaResult:
                 except Exception as compensation_error:  # noqa: BLE001
                     failures.append(f"{done.name}: {compensation_error}")
             status = (
-                SagaStatus.COMPENSATION_REQUIRED
-                if failures
-                else SagaStatus.COMPENSATED
+                SagaStatus.COMPENSATION_REQUIRED if failures else SagaStatus.COMPENSATED
             )
             return SagaResult(
                 status,
