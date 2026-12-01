@@ -42,9 +42,18 @@ Verification environment: PostgreSQL 17 (docker, local), HipCortex 3.18.2
 | Production deployment | rootless docker cannot create cgroups; no orchestrator or staging cluster |
 | Production SLO | no production environment or traffic |
 | External notarisation | same as CF-05 |
-| Multi-model reliability | no provider credentials or budget for repeated live runs |
-| ADF-50 live run | no live agent harness/budget; corpus exists but has never been executed by a live agent |
+| Multi-model reliability | Anthropic sonnet-4-5 proved on 3 ADF-50 tasks; no repeated live runs across providers |
 | B-EXT-1..5 | parked by instruction; Bootstrap Apply NOT AUTHORIZED |
+
+## Live agent execution (2026-12-01)
+
+ADF-50 has now been executed through live Claude Code sessions, closing the
+"never executed by a live agent" gap. First pass: 46/50 accepted, 4 CLI transport
+exits; bounded retry of the 4: 4/4 accepted. Effective 50/50. Cost $2.99.
+Anthropic claude-sonnet-4-5 was exercised separately (probe + 3/3 tasks).
+Details and session ids: `docs/planning/CLAUDE-CODE-PROOF.md`.
+Production certification remains blocked on the external items above.
+
 
 ## Reproduce
 

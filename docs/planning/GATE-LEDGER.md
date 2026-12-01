@@ -104,7 +104,10 @@ Still open:
 - Production identity (no IdP/OIDC/JWKS).
 - Production deployment, production SLO measurement, external notarisation,
   multi-model reliability.
-- ADF-50 live execution (no live harness/budget).
 - B-EXT-1..5 parked; Bootstrap Apply NOT AUTHORIZED.
+
+Live agent execution is proven separately: see CLAUDE-CODE-PROOF.md (ADF-50
+46/50 first pass, 4/50 retried to 4/4; Anthropic sonnet-4-5 probe + 3/3 tasks).
+
 
 
