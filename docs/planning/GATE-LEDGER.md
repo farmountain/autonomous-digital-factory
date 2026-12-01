@@ -40,6 +40,17 @@ every gate that is still open. Update it when a gate closes.
 | G13 Cross-Project Dependency | OPEN — NOT TESTED | deferred to W8 asset graph |
 | G14 Recovery | OPEN — NOT TESTED | factory worker-crash recovery missing |
 
+## W8 — Universal Digital Asset Factory
+
+| Gate | Status | Note |
+|---|---|---|
+| G1 Ontology | PASS | |
+| G2 Contract | PASS | JSON Schema + compatibility |
+| G3 Registry | PASS | |
+| G4 Operations | PASS | |
+| G5 Graph / Composition | PASS | in-process |
+| G6 Verification / Provenance | PASS | generator != verifier |
+
 ## Standing open items
 
 - W6-G9 real HipCortex process.

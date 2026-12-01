@@ -1,32 +1,11 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-11-28T03:51:20.011900+00:00
-PASS 14 / FAIL 0 / NOT_IMPLEMENTED 47 / NOT_RUN 0
+Generated: 2026-12-01T03:18:04.955839+00:00
+PASS 21 / FAIL 0 / NOT_IMPLEMENTED 40 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
 stay open until then; they do not stop later sessions from running.
 
-- [ ] W8-D1 — Digital asset ontology — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d1.py
-      gates: G1
-- [ ] W8-D2 — Universal asset contract — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d2.py
-      gates: G2
-- [ ] W8-D3 — Asset type registry — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d3.py
-      gates: G3
-- [ ] W8-D4 — Universal operations — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d4.py
-      gates: G4
-- [ ] W8-D5 — Asset graph & composition — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d5.py
-      gates: G5
-- [ ] W8-D6 — Verification & provenance — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d6.py
-      gates: G6
-- [ ] W8-D7 — Multi-asset capstone — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w8_d7.py
-      gates: G1, G2, G3, G4, G5, G6
 - [ ] W9-D1 — Outcome vs output — NOT_IMPLEMENTED
       reason: session test file missing: tests/plan/test_w9_d1.py
       gates: G1
