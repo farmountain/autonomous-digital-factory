@@ -94,12 +94,17 @@ every gate that is still open. Update it when a gate closes.
 
 ## Standing open items
 
-- W6-G9 real HipCortex process.
-- W7-G4/G5 memory/evidence isolation at a shared service boundary.
-- W7-G13 cross-project dependency graph.
-- W7-G14 worker-crash recovery.
-- W10-G16 business evidence graph.
-- Production certification: identity, real deployment, canary/rollback
-  execution, SLOs under load, notarisation, multi-model reliability.
-- CF-01..CF-05 and the parked B-EXT-1..5 trust track.
+Closed 2026-12-01 with live evidence (see GAP-CLOSURE.md): W6-G9, W7-G4, W7-G5,
+W7-G13, W7-G14, W10-G16, CF-01, CF-02 (process level), CF-03, CF-04.
+
+Still open:
+- CF-02 container/orchestrator deployment (rootless docker cgroup denied).
+- CF-04 billing-source reconciliation.
+- CF-05 external anchor (no external notary/witness).
+- Production identity (no IdP/OIDC/JWKS).
+- Production deployment, production SLO measurement, external notarisation,
+  multi-model reliability.
+- ADF-50 live execution (no live harness/budget).
+- B-EXT-1..5 parked; Bootstrap Apply NOT AUTHORIZED.
+
 

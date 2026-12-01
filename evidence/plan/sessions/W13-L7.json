@@ -5,8 +5,8 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w13_l7.py -k 'not negative'",
       "exit_code": 0,
       "id": "W13-L7-AC1",
-      "output_digest": "e582b59d3f66a09ed50e66e985c618a7",
-      "output_tail": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 2 deselected, 13 warnings in 0.02s\n",
+      "output_digest": "055514085cf447d06eaedfd4f7bda838",
+      "output_tail": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 2 deselected, 13 warnings in 0.01s\n",
       "passed": true,
       "skipped": 0,
       "statement": "State machine + policy engine + decision: positive behaviour tests pass"
@@ -16,8 +16,8 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w13_l7.py -k negative",
       "exit_code": 0,
       "id": "W13-L7-AC2",
-      "output_digest": "055514085cf447d06eaedfd4f7bda838",
-      "output_tail": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 2 deselected, 13 warnings in 0.01s\n",
+      "output_digest": "e582b59d3f66a09ed50e66e985c618a7",
+      "output_tail": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 2 deselected, 13 warnings in 0.02s\n",
       "passed": true,
       "skipped": 0,
       "statement": "negative/adversarial case is rejected or fail-closed"
@@ -34,9 +34,9 @@
       "statement": "static/lint gate passes for changed code"
     }
   ],
-  "completed_at": "2026-12-01T11:42:13.376859+00:00",
+  "completed_at": "2026-12-01T11:56:14.256508+00:00",
   "reason": "",
   "session_id": "W13-L7",
-  "started_at": "2026-12-01T11:42:12.364953+00:00",
+  "started_at": "2026-12-01T11:56:13.184710+00:00",
   "status": "PASS"
 }
