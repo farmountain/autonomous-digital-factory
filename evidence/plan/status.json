@@ -1,11 +1,11 @@
 {
   "counts": {
     "FAIL": 0,
-    "NOT_IMPLEMENTED": 40,
+    "NOT_IMPLEMENTED": 33,
     "NOT_RUN": 0,
-    "PASS": 21
+    "PASS": 28
   },
-  "generated_at": "2026-12-01T03:18:04.955839+00:00",
+  "generated_at": "2026-12-01T03:20:50.136178+00:00",
   "sessions": [
     {
       "gates": [
@@ -255,8 +255,8 @@
         "G1"
       ],
       "id": "W9-D1",
-      "reason": "session test file missing: tests/plan/test_w9_d1.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Outcome vs output",
       "week": "W9"
     },
@@ -265,8 +265,8 @@
         "G2"
       ],
       "id": "W9-D2",
-      "reason": "session test file missing: tests/plan/test_w9_d2.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Outcome contract & KPI ontology",
       "week": "W9"
     },
@@ -275,8 +275,8 @@
         "G3"
       ],
       "id": "W9-D3",
-      "reason": "session test file missing: tests/plan/test_w9_d3.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Measurement engine",
       "week": "W9"
     },
@@ -285,8 +285,8 @@
         "G4"
       ],
       "id": "W9-D4",
-      "reason": "session test file missing: tests/plan/test_w9_d4.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Business event ledger",
       "week": "W9"
     },
@@ -295,8 +295,8 @@
         "G5"
       ],
       "id": "W9-D5",
-      "reason": "session test file missing: tests/plan/test_w9_d5.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Outcome attribution",
       "week": "W9"
     },
@@ -305,8 +305,8 @@
         "G6"
       ],
       "id": "W9-D6",
-      "reason": "session test file missing: tests/plan/test_w9_d6.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Financial reconciliation",
       "week": "W9"
     },
@@ -320,8 +320,8 @@
         "G6"
       ],
       "id": "W9-D7",
-      "reason": "session test file missing: tests/plan/test_w9_d7.py",
-      "status": "NOT_IMPLEMENTED",
+      "reason": "",
+      "status": "PASS",
       "title": "Outcome capstone",
       "week": "W9"
     },

@@ -1,32 +1,11 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-12-01T03:18:04.955839+00:00
-PASS 21 / FAIL 0 / NOT_IMPLEMENTED 40 / NOT_RUN 0
+Generated: 2026-12-01T03:20:50.136178+00:00
+PASS 28 / FAIL 0 / NOT_IMPLEMENTED 33 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
 stay open until then; they do not stop later sessions from running.
 
-- [ ] W9-D1 — Outcome vs output — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d1.py
-      gates: G1
-- [ ] W9-D2 — Outcome contract & KPI ontology — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d2.py
-      gates: G2
-- [ ] W9-D3 — Measurement engine — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d3.py
-      gates: G3
-- [ ] W9-D4 — Business event ledger — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d4.py
-      gates: G4
-- [ ] W9-D5 — Outcome attribution — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d5.py
-      gates: G5
-- [ ] W9-D6 — Financial reconciliation — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d6.py
-      gates: G6
-- [ ] W9-D7 — Outcome capstone — NOT_IMPLEMENTED
-      reason: session test file missing: tests/plan/test_w9_d7.py
-      gates: G1, G2, G3, G4, G5, G6
 - [ ] W10-D1 — Business process ontology — NOT_IMPLEMENTED
       reason: session test file missing: tests/plan/test_w10_d1.py
       gates: G1

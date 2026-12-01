@@ -51,6 +51,17 @@ every gate that is still open. Update it when a gate closes.
 | G5 Graph / Composition | PASS | in-process |
 | G6 Verification / Provenance | PASS | generator != verifier |
 
+## W9 — Business Outcome Engineering
+
+| Gate | Status | Note |
+|---|---|---|
+| G1 Outcome chain | PASS | |
+| G2 KPI ontology | PASS | |
+| G3 Measurement | PASS | |
+| G4 Event ledger | PASS | |
+| G5 Attribution | PASS | conditional causal claims |
+| G6 Financial reconciliation | PASS | synthetic pilot data |
+
 ## Standing open items
 
 - W6-G9 real HipCortex process.
