@@ -1,6 +1,6 @@
 # ADF 12-week plan — open gate reminders
 
-Generated: 2026-12-01T11:56:20.466760+00:00
+Generated: 2026-12-01T12:31:50.840332+00:00
 PASS 61 / FAIL 0 / NOT_IMPLEMENTED 0 / NOT_RUN 0
 
 A session is PASS only when every acceptance command exits 0. These gates
