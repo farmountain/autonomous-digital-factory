@@ -41,6 +41,57 @@ RLS_DDL: tuple[str, ...] = (
         USING (tenant_id = current_setting('adf.tenant_id', true))
         WITH CHECK (tenant_id = current_setting('adf.tenant_id', true))
     """,
+    """
+    CREATE TABLE IF NOT EXISTS tenant_evidence (
+        evidence_id TEXT PRIMARY KEY,
+        tenant_id   TEXT NOT NULL,
+        kind        TEXT NOT NULL,
+        digest      TEXT NOT NULL
+    )
+    """,
+    "GRANT SELECT, INSERT ON tenant_evidence TO adf_app",
+    "ALTER TABLE tenant_evidence ENABLE ROW LEVEL SECURITY",
+    "ALTER TABLE tenant_evidence FORCE ROW LEVEL SECURITY",
+    "DROP POLICY IF EXISTS tenant_evidence_isolation ON tenant_evidence",
+    """
+    CREATE POLICY tenant_evidence_isolation ON tenant_evidence
+        USING (tenant_id = current_setting('adf.tenant_id', true))
+        WITH CHECK (tenant_id = current_setting('adf.tenant_id', true))
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS tenant_checkpoints (
+        checkpoint_id TEXT PRIMARY KEY,
+        tenant_id     TEXT NOT NULL,
+        workflow_id   TEXT NOT NULL,
+        state         JSONB NOT NULL DEFAULT '{}'::jsonb
+    )
+    """,
+    "GRANT SELECT, INSERT, UPDATE ON tenant_checkpoints TO adf_app",
+    "ALTER TABLE tenant_checkpoints ENABLE ROW LEVEL SECURITY",
+    "ALTER TABLE tenant_checkpoints FORCE ROW LEVEL SECURITY",
+    "DROP POLICY IF EXISTS tenant_checkpoint_isolation ON tenant_checkpoints",
+    """
+    CREATE POLICY tenant_checkpoint_isolation ON tenant_checkpoints
+        USING (tenant_id = current_setting('adf.tenant_id', true))
+        WITH CHECK (tenant_id = current_setting('adf.tenant_id', true))
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS tenant_usage (
+        event_id  TEXT PRIMARY KEY,
+        tenant_id TEXT NOT NULL,
+        amount_usd NUMERIC(14, 6) NOT NULL CHECK (amount_usd >= 0),
+        reconciled BOOLEAN NOT NULL DEFAULT FALSE
+    )
+    """,
+    "GRANT SELECT, INSERT, UPDATE ON tenant_usage TO adf_app",
+    "ALTER TABLE tenant_usage ENABLE ROW LEVEL SECURITY",
+    "ALTER TABLE tenant_usage FORCE ROW LEVEL SECURITY",
+    "DROP POLICY IF EXISTS tenant_usage_isolation ON tenant_usage",
+    """
+    CREATE POLICY tenant_usage_isolation ON tenant_usage
+        USING (tenant_id = current_setting('adf.tenant_id', true))
+        WITH CHECK (tenant_id = current_setting('adf.tenant_id', true))
+    """,
 )
 
 APP_ROLE = "adf_app"
