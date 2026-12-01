@@ -1,0 +1,62 @@
+{
+  "recorded_at": "2026-12-01T12:29:46.543696+00:00",
+  "dataset": "adf-50",
+  "version": "1.0.0",
+  "digest": "c9a326819ae3938293e6badb41487dd45395c648a868307f07c7e6ec04cb773d",
+  "tasks": 3,
+  "scorecard": {
+    "dataset_id": "adf-50",
+    "dataset_version": "1.0.0",
+    "dataset_digest": "c9a326819ae3938293e6badb41487dd45395c648a868307f07c7e6ec04cb773d",
+    "baseline": "no_plan",
+    "arms": [
+      {
+        "arm": "dag_plan",
+        "n": 3,
+        "accepted": 3,
+        "acceptance_rate": 1.0,
+        "wilson_95": [
+          0.43849391955098227,
+          1.0
+        ],
+        "hard_gate_failures": 0,
+        "categories_seen": 1,
+        "cost_total": 0.21774300000000002,
+        "cost_measured": true
+      }
+    ],
+    "deltas": {}
+  },
+  "records": [
+    {
+      "task_id": "ADF50-01-a",
+      "accepted": true,
+      "reason": "accepted",
+      "session_id": "c3a3d931-07c2-4953-93df-dce765c3c5ee",
+      "model": "claude-sonnet-4-5-20250929",
+      "cost_usd": 0.066711,
+      "response_chars": 1203,
+      "attempts": 1
+    },
+    {
+      "task_id": "ADF50-01-b",
+      "accepted": true,
+      "reason": "accepted",
+      "session_id": "d1496eec-e584-432e-9648-a4c993a87065",
+      "model": "claude-sonnet-4-5-20250929",
+      "cost_usd": 0.071781,
+      "response_chars": 1448,
+      "attempts": 1
+    },
+    {
+      "task_id": "ADF50-01-c",
+      "accepted": true,
+      "reason": "accepted",
+      "session_id": "57b36c5b-7fbe-43c9-bb5d-41efd62b9f70",
+      "model": "claude-sonnet-4-5-20250929",
+      "cost_usd": 0.079251,
+      "response_chars": 1237,
+      "attempts": 1
+    }
+  ]
+}

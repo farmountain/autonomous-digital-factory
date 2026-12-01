@@ -1,0 +1,66 @@
+{
+  "task_id": "CLAUDE-EXEC-1",
+  "cwd": "/home/user/adf-cec-live",
+  "session": {
+    "session_id": "1260d6cd-b0f9-46bc-8607-7497e3ed2a78",
+    "num_turns": 23,
+    "cost_usd": 0.25595759999999995,
+    "model": "deepseek-flash",
+    "text": "CLAUDE-EXEC-1 complete. All three acceptance commands exit 0.\n\n## Evidence\n\n**Task ID:** CLAUDE-EXEC-1 (requirement R-RETRY-1)\n\n**Changed files** (only the permitted paths):\n- `src/adf/ops/retry.py` \u2014 new `bounded_retry` helper\n- `tests/plan/test_retry.py` \u2014 new deterministic tests\n\n**Implementation notes**\n- Returns the first successful result; calls `operation` at most `attempts` times.\n- Sleeps `min(base_delay * 2**n, max_delay)` between attempts (`n` = zero-based index of the failed attempt) via the injected `sleeper`.\n- Re-raises the final exception unchanged on exhaustion (not wrapped); catches `Exception` only, so `KeyboardInterrupt`/`SystemExit` propagate immediately.\n- `attempts < 1` raises `ValueError` before any call.\n- No logging, no global state, no network. Generic signature uses PEP 695 (`def bounded_retry[T](...) -> T`) because Ruff's `UP047` requires it at `target-version = py312`.\n\n**Commands executed** (from `/home/user/adf-cec-live`):\n\n| Command | Exit | Result |\n|---|---|---|\n| `python -m pytest -q tests/plan/test_retry.py` | 0 | `9 passed` in 0.02s (13 unrelated langsmith deprecation warnings) |\n| `ruff check src/adf/ops/retry.py tests/plan/test_retry.py` | 0 | `All checks passed!` |\n| `ruff format --check src/adf/ops/retry.py tests/plan/test_retry.py` | 0 | `2 files already formatted` |\n\n**Test coverage of required behaviours:** first-call success, retry-then-success with recorded delays `[0.01, 0.02]`, exhaustion re-raises the final exception by identity, `attempts=0` rejected (operation not called), plus negative attempts, `attempts=1`, `max_delay` capping, and non-`Exception` propagation.\n\n**Static analysis / security:** Ruff clean; no network, no secrets, no shell usage; `tests/plan/test_retry.py` is deterministic (recording sleeper, no real sleeps).\n\n**Limitations:** `attempts` was validated only as `< 1`; non-integer input is not coerced. No commit, push, or checkout was performed, per instructions."
+  },
+  "gates": [
+    {
+      "command": "python -m pytest -q tests/plan/test_retry.py",
+      "passed": true,
+      "detail": "9 passed, 13 warnings in 0.02s"
+    },
+    {
+      "command": "ruff check src/adf/ops/retry.py tests/plan/test_retry.py",
+      "passed": true,
+      "detail": "All checks passed!"
+    },
+    {
+      "command": "ruff format --check src/adf/ops/retry.py tests/plan/test_retry.py",
+      "passed": true,
+      "detail": "2 files already formatted"
+    }
+  ],
+  "decision": "ACCEPT",
+  "route": "commit",
+  "workflow_state": "VERIFIED",
+  "events": [
+    {
+      "event": "TRANSITION",
+      "to": "SPECIFIED"
+    },
+    {
+      "event": "TRANSITION",
+      "to": "IMPACT_ANALYZED"
+    },
+    {
+      "event": "TRANSITION",
+      "to": "PLANNED"
+    },
+    {
+      "event": "TRANSITION",
+      "to": "TEST_DEFINED"
+    },
+    {
+      "event": "TRANSITION",
+      "to": "IMPLEMENTING"
+    },
+    {
+      "event": "TRANSITION",
+      "to": "TESTING"
+    },
+    {
+      "event": "DECISION",
+      "decision": "ACCEPT",
+      "reasons": []
+    },
+    {
+      "event": "TRANSITION",
+      "to": "VERIFIED"
+    }
+  ]
+}

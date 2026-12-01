@@ -1,0 +1,50 @@
+{
+  "recorded_at": "2026-12-01T12:22:14.977261+00:00",
+  "dataset": "adf-50",
+  "version": "1.0.0",
+  "digest": "531fee7df9287d43b27ddafe77025bd8e680d71b4e212c32853fa6ddf65b1fc7",
+  "tasks": 2,
+  "scorecard": {
+    "dataset_id": "adf-50",
+    "dataset_version": "1.0.0",
+    "dataset_digest": "531fee7df9287d43b27ddafe77025bd8e680d71b4e212c32853fa6ddf65b1fc7",
+    "baseline": "no_plan",
+    "arms": [
+      {
+        "arm": "dag_plan",
+        "n": 2,
+        "accepted": 2,
+        "acceptance_rate": 1.0,
+        "wilson_95": [
+          0.34237195288961925,
+          1.0
+        ],
+        "hard_gate_failures": 0,
+        "categories_seen": 1,
+        "cost_total": 0.138104,
+        "cost_measured": true
+      }
+    ],
+    "deltas": {}
+  },
+  "records": [
+    {
+      "task_id": "ADF50-01-a",
+      "accepted": true,
+      "reason": "accepted",
+      "session_id": "75e61911-7c92-4d49-971c-2903ae82ca7d",
+      "model": "deepseek-flash",
+      "cost_usd": 0.061532,
+      "response_chars": 1588
+    },
+    {
+      "task_id": "ADF50-01-b",
+      "accepted": true,
+      "reason": "accepted",
+      "session_id": "83d95319-6061-4043-ab8c-dea2a05f1504",
+      "model": "deepseek-flash",
+      "cost_usd": 0.076572,
+      "response_chars": 1759
+    }
+  ]
+}
