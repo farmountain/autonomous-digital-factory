@@ -1,0 +1,54 @@
+{
+  "recorded_at": "2026-12-02T11:03:42.763026+00:00",
+  "passed": true,
+  "stages": [
+    {
+      "name": "approval",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "invoice_flow",
+      "passed": true,
+      "detail": "COMPLETED ERP:INV-1001"
+    },
+    {
+      "name": "posting_idempotent",
+      "passed": true,
+      "detail": "erp records=1"
+    },
+    {
+      "name": "evidence_graph",
+      "passed": true,
+      "detail": "092bc8484d490a87"
+    },
+    {
+      "name": "audit_chain",
+      "passed": true,
+      "detail": "records=4"
+    },
+    {
+      "name": "outcome",
+      "passed": true,
+      "detail": "ACCEPTED"
+    },
+    {
+      "name": "release_gate",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "cec_verdict",
+      "passed": true,
+      "detail": "ACCEPT/commit"
+    }
+  ],
+  "artifacts": {
+    "erp_reference": "ERP:INV-1001",
+    "transaction_id": "tx:INV-1001",
+    "approval_id": "AP-1",
+    "audit_head": "e1fe1d4507a9da4821fdf3f76a04a1343ab3b9a9da14f9ce83856240ea5ad299",
+    "artifact_digest": "7f3853159a47caed6918098682b8f552bf4e51698065259e17551d0e99679744",
+    "audit_records": 4
+  }
+}

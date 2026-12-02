@@ -173,7 +173,13 @@ def decide(command: str, root: Path) -> tuple[bool, str]:
 
 
 def record_denial(payload: dict, command: str, reason: str) -> None:
-    """Append a denial record so a blocked attempt is auditable evidence."""
+    """Append a denial record so a real session's blocked attempt is auditable.
+
+    Only sessions with an id are recorded: calling the guard directly (tests,
+    probes) must not mutate the repository evidence store.
+    """
+    if not payload.get("session_id"):
+        return
     try:
         record = {
             "timestamp": datetime.now(UTC).isoformat(),

@@ -36,3 +36,7 @@ jobs:
       - name: Test
         run: |
           pytest --cov=adf --cov-branch --cov-report=term-missing
+
+      - name: End-to-end scenario
+        run: |
+          python scripts/adf_e2e.py --evidence evidence/e2e/ci.json

@@ -12,7 +12,12 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from decimal import Decimal
 
-from adf.business.approval import ApprovalContract, approval_binding, verify_approval
+from adf.business.approval import (
+    ApprovalContract,
+    approval_binding,
+    consume,
+    verify_approval,
+)
 from adf.business.matching import (
     GoodsReceiptLine,
     InvoiceLine,
@@ -57,6 +62,8 @@ class FlowResult:
     status: str
     reasons: tuple[str, ...] = ()
     erp_reference: str = ""
+    transaction_id: str = ""
+    approval_id: str = ""
 
     @property
     def accepted(self) -> bool:
@@ -148,4 +155,11 @@ def process(
         return FlowResult(
             "MANUAL_REVIEW", ("ERP read-back does not match the posted amount",)
         )
-    return FlowResult("COMPLETED", (), record.reference)
+    consume(approval)
+    return FlowResult(
+        "COMPLETED",
+        (),
+        record.reference,
+        transaction_id=tx.transaction_id,
+        approval_id=approval.approval_id,
+    )

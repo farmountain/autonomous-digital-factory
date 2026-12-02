@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-12-02T11:03:42.542445+00:00",
+  "passed": true,
+  "stages": [
+    {
+      "name": "pipeline",
+      "status": "PASS",
+      "detail": "failing=[]"
+    },
+    {
+      "name": "verifier_cli",
+      "status": "PASS",
+      "detail": "rc=0 ok=True "
+    },
+    {
+      "name": "mcp_stdio",
+      "status": "PASS",
+      "detail": "adf_get_artifact,adf_get_evidence,adf_get_execution_status,adf_get_plan,adf_get_task"
+    },
+    {
+      "name": "plan_gate_runner",
+      "status": "PASS",
+      "detail": "rc=0 W13-L1: PASS\n{\"FAIL\": 0, \"NOT_IMPLEMENTED\": 0, \"NOT_RUN\": 60, \"PASS\": 1}"
+    },
+    {
+      "name": "postgres_rls",
+      "status": "PASS",
+      "detail": "visible=7 other=0 idem=True/False"
+    },
+    {
+      "name": "otel_span",
+      "status": "PASS",
+      "detail": "adf-e2e-77bf68b7"
+    },
+    {
+      "name": "canary_slo",
+      "status": "PASS",
+      "detail": "promote=PROMOTED rollback=ROLLED_BACK p95=5ms ()"
+    },
+    {
+      "name": "cec_verdict",
+      "status": "PASS",
+      "detail": "ACCEPT/commit"
+    }
+  ]
+}
