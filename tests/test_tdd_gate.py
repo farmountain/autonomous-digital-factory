@@ -65,3 +65,11 @@ def test_negative_events_from_another_session_do_not_count():
 def test_non_source_paths_are_not_gated():
     assert gate.decide("/w/tests/test_x.py", SESSION, []) == (True, "")
     assert gate.decide("/w/docs/x.md", SESSION, []) == (True, "")
+
+
+def test_tracked_existing_source_is_not_gated():
+    assert gate.decide("/w/src/x.py", SESSION, [], tracked=True) == (True, "")
+
+
+def test_new_source_is_gated_even_with_no_events():
+    assert gate.decide("/w/src/new.py", SESSION, [], tracked=False)[0] is False

@@ -1,0 +1,11 @@
+{
+  "approver": "Han (user instruction, 2026-12-03)",
+  "decision": "APPROVED",
+  "scope": "promote PILOT-003 artifact (clock.py + tests) to main",
+  "artifact_commit": "8d38b5fa555d4f9a4e5159c86f284e0b2e5273d1",
+  "base_commit": "35c640c151c4709e4a69ab9a6053bcf785c2bb79",
+  "evidence_sha256": "a629a8d6fa84f7c3e46afb2c7563953b2c33839d0f1ce1436e63bd6bb2901398",
+  "verify_evidence": "all checks true",
+  "merge_target": "main",
+  "conditions": "full test suite and CI at the merge commit"
+}

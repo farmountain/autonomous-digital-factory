@@ -131,5 +131,36 @@ def test_policy_is_versioned_and_digestible():
 
     payload = json.loads(result.stdout)
 
-    assert payload["version"] == "2.0.0"
+    assert payload["version"] == "2.1.0"
     assert len(payload["digest"]) == 64
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        "grep -n class src/adf/ops/clock.py",
+        "head -20 README.md",
+        "tail -20 evidence/tool_events.jsonl",
+        "wc -l README.md",
+    ],
+)
+def test_read_only_inspection_commands_are_allowed(command):
+    assert run_hook(command).returncode == 0
+
+
+@pytest.mark.parametrize(
+    ("command", "code", "advice_fragment"),
+    [
+        ("sudo apt-get install jq", "USER_ACTION_REQUIRED", "Ask the human"),
+        ("gh auth login", "USER_ACTION_REQUIRED", "Ask the human"),
+        ("dir", "WRONG_PLATFORM", "POSIX"),
+        ("powershell Get-ChildItem", "WRONG_PLATFORM", "POSIX"),
+        ("pytest -q; echo done", "SHELL_SYNTAX", "one command"),
+        ("tail -f evidence/log.txt", "POLICY", "approved"),
+    ],
+)
+def test_denials_carry_an_actionable_code(command, code, advice_fragment):
+    result = run_hook(command)
+    assert result.returncode == 2
+    assert f"[{code}]" in result.stderr
+    assert advice_fragment in result.stderr

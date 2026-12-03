@@ -1,0 +1,9 @@
+{
+  "branch": "pilot/PILOT-002",
+  "commit": "681d7e6",
+  "tag": "abandoned/PILOT-002",
+  "reason": "Failed the TDD gate (test write, source write, pytest only afterwards); pilot_passed=false. Superseded by PILOT-003 (8d38b5f), which passed TDD, review and all gates with the same task.",
+  "unique_value": "none: the artifact is an earlier, weaker clock implementation with fewer tests; the negative-control evidence is preserved in evidence/pilot/PILOT-002.json",
+  "evidence_sha256": "eede246f8438855f3856c19fa014540f663353827341d0f086a2fe2bbab02367",
+  "action": "branch deleted, worktree removed, commit retained under tag abandoned/PILOT-002"
+}

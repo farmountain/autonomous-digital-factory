@@ -9,7 +9,7 @@ prompt request into a mechanical gate, using the hook event log as evidence.
 from __future__ import annotations
 
 import json
-import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -27,12 +27,15 @@ def load_events() -> list[dict]:
     return events
 
 
-def decide(path: str, session: str, events: list[dict]) -> tuple[bool, str]:
-    if (
-        not path
-        or "/src/" not in path.replace("\\", "/")
-        and not path.startswith("src/")
+def decide(
+    path: str, session: str, events: list[dict], *, tracked: bool = False
+) -> tuple[bool, str]:
+    normalised = path.replace("\\", "/")
+    if not normalised or (
+        "/src/" not in normalised and not normalised.startswith("src/")
     ):
+        return True, ""
+    if tracked:
         return True, ""
     mine = [item for item in events if item.get("session") == session]
     test_writes = [
@@ -56,9 +59,22 @@ def decide(path: str, session: str, events: list[dict]) -> tuple[bool, str]:
     return True, ""
 
 
+def is_tracked(path: str) -> bool:
+    target = Path(path)
+    try:
+        relative = target.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return False
+    completed = subprocess.run(
+        ["git", "ls-files", "--error-unmatch", relative],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    return completed.returncode == 0
+
+
 def main() -> int:
-    if os.environ.get("ADF_TDD_ENFORCE") != "1":
-        return 0
     try:
         payload = json.load(sys.stdin)
     except json.JSONDecodeError:
@@ -68,7 +84,10 @@ def main() -> int:
         return 0
     target = str((payload.get("tool_input") or {}).get("file_path") or "")
     allowed, reason = decide(
-        target, str(payload.get("session_id") or ""), load_events()
+        target,
+        str(payload.get("session_id") or ""),
+        load_events(),
+        tracked=is_tracked(target),
     )
     if allowed:
         return 0

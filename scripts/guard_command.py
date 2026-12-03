@@ -19,7 +19,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-POLICY_VERSION = "2.0.0"
+POLICY_VERSION = "2.1.0"
 
 SHELL_OPERATORS = ";&|<>()$`\\\n"
 MAX_COMMAND_LENGTH = 4096
@@ -36,7 +36,29 @@ DENIED_FLAGS = {
     "ruff": frozenset({"--config"}),
     "git": frozenset({"-o", "--output", "--upload-pack", "--receive-pack"}),
     "python": frozenset(),
+    "grep": frozenset({"-f", "--file", "--exclude-from"}),
+    "tail": frozenset({"-f", "--follow"}),
 }
+
+READ_ONLY = frozenset({"ls", "cat", "grep", "head", "tail", "wc"})
+AUTH_COMMANDS = frozenset({"sudo", "ssh", "scp", "passwd", "login"})
+WINDOWS_COMMANDS = frozenset(
+    {
+        "dir",
+        "copy",
+        "del",
+        "move",
+        "ren",
+        "cls",
+        "type",
+        "where",
+        "findstr",
+        "powershell",
+        "cmd",
+        "ver",
+    }
+)
+AUTH_KEYWORDS = ("login", "signin", "sign-in", "password", "passwd", "credential")
 
 SECRET_PATH_PARTS = frozenset({".env", ".ssh", "secrets", "id_rsa", "id_ed25519"})
 
@@ -48,7 +70,7 @@ def policy_definition() -> dict:
         "ruff": sorted(RUFF_SUBCOMMANDS),
         "python_modules": sorted(PYTHON_MODULES),
         "denied_flags": {key: sorted(value) for key, value in DENIED_FLAGS.items()},
-        "path_scoped": ["pytest", "ruff", "ls", "cat"],
+        "path_scoped": sorted(READ_ONLY | {"pytest", "ruff"}),
         "secret_path_parts": sorted(SECRET_PATH_PARTS),
     }
 
@@ -133,7 +155,7 @@ def check_executable(tokens: list[str], root: Path) -> None:
         check_arguments("ruff", arguments[1:], root)
         return
 
-    if executable in {"ls", "cat"}:
+    if executable in READ_ONLY:
         check_arguments(executable, arguments, root)
         return
 
@@ -165,6 +187,36 @@ def check_policy(command: str, root: Path) -> None:
     check_executable(tokens, root)
 
 
+def classify(command: str) -> str:
+    lowered = command.lower()
+    first = lowered.split()[0] if lowered.split() else ""
+    if first in WINDOWS_COMMANDS:
+        return "WRONG_PLATFORM"
+    if first in {"gh", "docker"} and any(word in lowered for word in AUTH_KEYWORDS):
+        return "USER_ACTION_REQUIRED"
+    if first in AUTH_COMMANDS or any(word in lowered for word in AUTH_KEYWORDS):
+        return "USER_ACTION_REQUIRED"
+    if any(character in command for character in ";|&<>`$\n"):
+        return "SHELL_SYNTAX"
+    return "POLICY"
+
+
+def advice(code: str) -> str:
+    if code == "USER_ACTION_REQUIRED":
+        return (
+            "Do not retry automatically. Ask the human to complete "
+            "authentication, then rerun only after they confirm."
+        )
+    if code == "WRONG_PLATFORM":
+        return "Do not retry. This is not a POSIX command; use the Linux equivalent."
+    if code == "SHELL_SYNTAX":
+        return (
+            "Use one command per call with no pipes, operators or substitution; "
+            "retry as separate calls."
+        )
+    return "Do not retry the same command; use an approved read/search tool."
+
+
 def decide(command: str, root: Path) -> tuple[bool, str]:
     try:
         check_policy(command, root)
@@ -173,7 +225,9 @@ def decide(command: str, root: Path) -> tuple[bool, str]:
     return True, "approved"
 
 
-def record_denial(payload: dict, command: str, reason: str) -> None:
+def record_denial(
+    payload: dict, command: str, reason: str, code: str = "POLICY"
+) -> None:
     """Append a denial record so a real session's blocked attempt is auditable.
 
     Only real Claude Code sessions (UUID session ids) are recorded: tests and
@@ -191,6 +245,7 @@ def record_denial(payload: dict, command: str, reason: str) -> None:
             "tool": payload.get("tool_name"),
             "command": command[:300],
             "reason": reason,
+            "code": code,
             "cwd": str(Path.cwd()),
         }
         path = Path("evidence/hook_denials.jsonl")
@@ -228,8 +283,10 @@ def main(argv: list[str] | None = None) -> int:
     if allowed:
         return 0
 
-    record_denial(payload, command, reason)
-    print(f"ADF POLICY DENIED: {reason}", file=sys.stderr)
+    code = classify(command)
+    record_denial(payload, command, reason, code)
+    print(f"ADF POLICY DENIED [{code}]: {reason}", file=sys.stderr)
+    print(f"ADF GUARD: {advice(code)}", file=sys.stderr)
     return 2
 
 
