@@ -297,6 +297,19 @@ def main(argv: list[str] | None = None) -> int:
 
     code = classify(command)
     record_denial(payload, command, reason, code)
+    if code == "USER_ACTION_REQUIRED":
+        print(
+            json.dumps(
+                {
+                    "hookSpecificOutput": {
+                        "hookEventName": "PreToolUse",
+                        "permissionDecision": "ask",
+                        "permissionDecisionReason": f"{reason}. {advice(code)}",
+                    }
+                }
+            )
+        )
+        return 0
     print(f"ADF POLICY DENIED [{code}]: {reason}", file=sys.stderr)
     print(f"ADF GUARD: {advice(code)}", file=sys.stderr)
     return 2

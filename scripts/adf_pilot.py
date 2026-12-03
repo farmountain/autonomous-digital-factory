@@ -119,6 +119,7 @@ def analyze_tdd(
     test_write = first_write(test_path)
     source_write = first_write(source_path)
     red_run = None
+    red_exit_code = None
     if test_write and source_write:
         for item in events:
             if item.get("tool") != "Bash" or not item.get("timestamp"):
@@ -128,12 +129,16 @@ def analyze_tdd(
                 continue
             if test_write < item["timestamp"] < source_write:
                 red_run = item["timestamp"]
+                red_exit_code = item.get("exit_code")
                 break
     return {
         "test_write": test_write,
         "source_write": source_write,
         "red_pytest_run": red_run,
-        "red_observed": bool(test_write and source_write and red_run),
+        "red_exit_code": red_exit_code,
+        "red_observed": bool(
+            test_write and source_write and red_run and red_exit_code not in (None, 0)
+        ),
         "events": len(events),
     }
 
@@ -205,8 +210,20 @@ def verify_evidence(path: Path) -> int:
                 return False
         return True
 
+    approval_path = path.with_name(f"{path.stem}-approval.json")
+    approval_ok = True
+    if approval_path.is_file():
+        approval = json.loads(approval_path.read_text(encoding="utf-8"))
+        approval_ok = (
+            approval.get("decision") == "APPROVED"
+            and approval.get("evidence_sha256")
+            == hashlib.sha256(path.read_bytes()).hexdigest()
+            and approval.get("artifact_commit") == evidence.get("artifact_commit")
+        )
+
     checks = {
         "decision_accept": evidence["result"]["decision"] == "ACCEPT",
+        "approval_binding": approval_ok,
         "artifact_hashes": artifact_hashes_ok(),
         "scope_ok": bool(evidence.get("scope_ok")),
         "cost_ok": bool(evidence.get("cost_ok")),

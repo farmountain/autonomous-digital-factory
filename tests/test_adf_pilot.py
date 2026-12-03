@@ -20,13 +20,16 @@ def write_events(worktree: Path, events: list[dict]) -> None:
     path.write_text("\n".join(json.dumps(item) for item in events) + "\n")
 
 
-def event(tool: str, stamp: str, *, file: str = "", command: str = "") -> dict:
+def event(
+    tool: str, stamp: str, *, file: str = "", command: str = "", exit_code=None
+) -> dict:
     return {
         "timestamp": stamp,
         "session": SESSION,
         "tool": tool,
         "file": file,
         "command": command,
+        "exit_code": exit_code,
     }
 
 
@@ -39,6 +42,7 @@ def test_tdd_red_observed_when_test_then_pytest_then_source(tmp_path: Path):
                 "Bash",
                 "2026-01-01T10:01:00+00:00",
                 command="python -m pytest -q tests/test_x.py",
+                exit_code=1,
             ),
             event("Write", "2026-01-01T10:02:00+00:00", file="src/x.py"),
         ],

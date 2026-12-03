@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: enforce test-first order when ADF_TDD_ENFORCE=1.
+"""PreToolUse hook: enforce test-first order in every session.
 
 A write to src/ is denied until the session has written a test and then run a
-pytest command after that test write. This turns "write the test first" from a
-prompt request into a mechanical gate, using the hook event log as evidence.
+pytest command that failed (exit code recorded from the Bash tool response).
+The gate applies to new and existing source files; the test result is evidence,
+not the agent's claim.
 """
 
 from __future__ import annotations
 
 import json
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,15 +27,11 @@ def load_events() -> list[dict]:
     return events
 
 
-def decide(
-    path: str, session: str, events: list[dict], *, tracked: bool = False
-) -> tuple[bool, str]:
+def decide(path: str, session: str, events: list[dict]) -> tuple[bool, str]:
     normalised = path.replace("\\", "/")
     if not normalised or (
         "/src/" not in normalised and not normalised.startswith("src/")
     ):
-        return True, ""
-    if tracked:
         return True, ""
     mine = [item for item in events if item.get("session") == session]
     test_writes = [
@@ -50,31 +46,18 @@ def decide(
     if not test_writes:
         return False, "write the test before the source file"
     last_test = max(test_writes)
-    red_runs = [
-        item["timestamp"]
+    runs = [
+        item
         for item in mine
         if item.get("tool") == "Bash"
         and "pytest" in str(item.get("command") or "")
         and item.get("timestamp", "") > last_test
     ]
-    if not red_runs:
+    if not runs:
         return False, "run pytest after writing the test and before the source file"
+    if not any(item.get("exit_code") not in (None, 0) for item in runs):
+        return False, "the red pytest run did not fail (exit code missing or zero)"
     return True, ""
-
-
-def is_tracked(path: str) -> bool:
-    target = Path(path)
-    try:
-        relative = target.resolve().relative_to(Path.cwd().resolve()).as_posix()
-    except ValueError:
-        return False
-    completed = subprocess.run(
-        ["git", "ls-files", "--error-unmatch", relative],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    return completed.returncode == 0
 
 
 def main() -> int:
@@ -87,10 +70,7 @@ def main() -> int:
         return 0
     target = str((payload.get("tool_input") or {}).get("file_path") or "")
     allowed, reason = decide(
-        target,
-        str(payload.get("session_id") or ""),
-        load_events(),
-        tracked=is_tracked(target),
+        target, str(payload.get("session_id") or ""), load_events()
     )
     if allowed:
         return 0

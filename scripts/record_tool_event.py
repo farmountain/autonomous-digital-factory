@@ -7,6 +7,7 @@ agent's files: formatters here would change the diff under audit.
 
 import importlib.util
 import json
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -34,8 +35,12 @@ def main() -> int:
         return 0
 
     tool_input = payload.get("tool_input", {}) or {}
+    response = payload.get("tool_response") or {}
+    output = f"{response.get('stdout') or ''}\n{response.get('stderr') or ''}"
+    codes = re.findall(r"EXIT_CODE=(\d+)", output)
     policy = load_policy()
     event = {
+        "exit_code": int(codes[-1]) if codes else None,
         "timestamp": datetime.now(UTC).isoformat(),
         "tool": payload.get("tool_name", "unknown"),
         "file": tool_input.get("file_path") or tool_input.get("path"),

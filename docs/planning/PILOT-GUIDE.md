@@ -107,10 +107,10 @@ Verify an existing record without mutating it:
 - `scope_ok`: agent-changed paths are a subset of `allowed_paths`. Harness files
   (`evidence/hook_denials.jsonl`, `evidence/tool_events.jsonl`) are recorded
   separately, not counted as agent edits.
-- `tdd.red_observed`: test write, then a pytest run, then the source write, read
-  from hook events. For a new source file, a source write before the red run is
-  denied by the TDD hook in every session (no opt-in). Edits to an already
-  tracked source file are allowed, because the regression tests exist.
+- `tdd.red_observed`: test write, then a pytest run that failed (nonzero exit
+  recorded by the Bash PostToolUse hook), then the source write. The gate applies
+  to every source file, new or existing, in every session; a passing pytest or a
+  missing exit code does not count as red.
 - Independent review ACCEPT from a different model family, with no S1/S2 issues.
 - `artifact_commit`: the artifact is committed on the pilot branch only after all
   of the above; the evidence records the base and artifact commits.
@@ -125,13 +125,15 @@ Verify an existing record without mutating it:
 
 - Worktree isolation; the main tree is untouched.
 - Bash guard denies unapproved commands with an actionable code:
-  `USER_ACTION_REQUIRED` (ask the human, rerun only after they confirm),
+  `USER_ACTION_REQUIRED` (returned as a native permission `ask`, so the human
+  can approve and rerun; headless runs deny with the reason),
   `WRONG_PLATFORM` (do not retry; use the POSIX command), `SHELL_SYNTAX` (retry
   one command per call), `POLICY` (use an approved read/search tool). Read-only
   `ls/cat/grep/head/tail/wc` are allowed with path checks.
 - Protected-path hook denies edits to `.claude`, the gate runner, guard/protect
   hooks, plan manifest, evidence and CI.
-- TDD hook is always on for new source files; test write → pytest → source write.
+- TDD hook is always on for all source files; test write → failing pytest →
+  source write. The Bash exit code is recorded from Claude's tool response.
 - Tool allowlist and `acceptEdits`; no network or package installs by rule.
 - ADF runs acceptance itself; verdict text in the session is ignored.
 - Denials are logged with the session id; they are not scope violations.
@@ -172,9 +174,15 @@ hash; only then is the branch merged with `--no-ff` and CI run at the merge
 commit.
 
 PILOT-003 was signed off and merged into `main` at `e3ba2d3`; the merge/CI
-record is `evidence/pilot/PILOT-003-promotion.json`. PILOT-002 failed
+record is `evidence/pilot/PILOT-003-promotion.json`, and `--verify-evidence`
+checks the approval's hash against the evidence file. Future promotions must
+wait for CI at the merge SHA; this one used descendant CI because no dispatch
+exists for an older SHA. PILOT-002 failed
 the TDD gate, had no unique value, and is retained only under the annotated tag
-`abandoned/PILOT-002`; its evidence stays as a negative control.
+`abandoned/PILOT-002`; its evidence stays as a negative control. PILOT-001 and
+PILOT-001b were superseded and are retained as `abandoned/PILOT-001` and
+`abandoned/PILOT-001b`; the passed PILOT-003 commit is tagged
+`pilot/PILOT-003-passed`.
 
 ## 9. Pilot types
 

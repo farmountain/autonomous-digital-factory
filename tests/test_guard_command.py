@@ -163,6 +163,14 @@ def test_read_only_inspection_commands_are_allowed(command):
 )
 def test_denials_carry_an_actionable_code(command, code, advice_fragment):
     result = run_hook(command)
-    assert result.returncode == 2
-    assert f"[{code}]" in result.stderr
-    assert advice_fragment in result.stderr
+    if code == "USER_ACTION_REQUIRED":
+        assert result.returncode == 0
+        payload = json.loads(result.stdout)
+        assert payload["hookSpecificOutput"]["permissionDecision"] == "ask"
+        assert (
+            advice_fragment in payload["hookSpecificOutput"]["permissionDecisionReason"]
+        )
+    else:
+        assert result.returncode == 2
+        assert f"[{code}]" in result.stderr
+        assert advice_fragment in result.stderr
