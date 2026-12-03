@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-12-03T06:32:23.626541+00:00",
+  "recorded_at": "2026-12-03T08:06:35.716021+00:00",
   "passed": true,
   "stages": [
     {
@@ -25,17 +25,17 @@
     {
       "name": "postgres_rls",
       "status": "PASS",
-      "detail": "visible=26 other=0 idem=True/False"
+      "detail": "visible=29 other=0 idem=True/False"
     },
     {
       "name": "otel_span",
       "status": "PASS",
-      "detail": "adf-e2e-e3107e03"
+      "detail": "adf-e2e-2940b928"
     },
     {
       "name": "canary_slo",
       "status": "PASS",
-      "detail": "promote=PROMOTED rollback=ROLLED_BACK p95=9ms ()"
+      "detail": "promote=PROMOTED rollback=ROLLED_BACK p95=11ms ()"
     },
     {
       "name": "cec_verdict",
