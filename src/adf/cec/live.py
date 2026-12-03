@@ -44,9 +44,10 @@ def provenance(cwd: Path, client: ClaudeCodeClient) -> dict:
         ).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         version = "unknown"
+    repo_root = Path(__file__).resolve().parents[3]
     return {
-        "commit": _git(cwd, "rev-parse", "HEAD"),
-        "dirty": bool(_git(cwd, "status", "--porcelain")),
+        "commit": _git(repo_root, "rev-parse", "HEAD"),
+        "dirty": bool(_git(repo_root, "status", "--porcelain")),
         "claude_code": version,
         "endpoint_host": host,
         "configured_model": os.environ.get("ANTHROPIC_MODEL", ""),

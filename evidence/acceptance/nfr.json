@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-12-03T04:44:13.088567+00:00",
+  "perf": [
+    {
+      "tasks": 10,
+      "runs": 5,
+      "p50_ms": 463.5,
+      "p95_ms": 491.4
+    },
+    {
+      "tasks": 100,
+      "runs": 5,
+      "p50_ms": 431.8,
+      "p95_ms": 486.2
+    },
+    {
+      "tasks": 1000,
+      "runs": 5,
+      "p50_ms": 410.2,
+      "p95_ms": 443.8
+    }
+  ],
+  "chaos": [
+    {
+      "case": "verifier garbage",
+      "fails_closed": true,
+      "detail": "{\"ok\": false, \"error\": \"Invalid request: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\"}"
+    },
+    {
+      "case": "collector down",
+      "fails_closed": true,
+      "detail": "False"
+    },
+    {
+      "case": "database unavailable",
+      "fails_closed": true,
+      "detail": "connection refused"
+    }
+  ],
+  "soak": {
+    "duration_s": 60.1,
+    "rss_start_kb": 26356,
+    "rss_end_kb": 26484,
+    "rss_growth_kb": 128
+  },
+  "limits": [
+    "soak is 60s, not the 8h target",
+    "database and collector were probed at a dead port, not killed"
+  ],
+  "passed": true
+}

@@ -1,0 +1,475 @@
+{
+  "total": 35,
+  "status": "PRE_GATE",
+  "sessions": [
+    {
+      "session_id": "W1-D1",
+      "week": "W1",
+      "day": "D1",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W1-D2",
+      "week": "W1",
+      "day": "D2",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W1-D3",
+      "week": "W1",
+      "day": "D3",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W1-D4",
+      "week": "W1",
+      "day": "D4",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W1-D5",
+      "week": "W1",
+      "day": "D5",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W1-D6",
+      "week": "W1",
+      "day": "D6",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W1-D7",
+      "week": "W1",
+      "day": "D7",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/WEEK1-ACCEPTANCE.md",
+        "docs/evidence/12-final-verification.txt"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D1",
+      "week": "W2",
+      "day": "D1",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D2",
+      "week": "W2",
+      "day": "D2",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D3",
+      "week": "W2",
+      "day": "D3",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D4",
+      "week": "W2",
+      "day": "D4",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D5",
+      "week": "W2",
+      "day": "D5",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D6",
+      "week": "W2",
+      "day": "D6",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W2-D7",
+      "week": "W2",
+      "day": "D7",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/39-week2-acceptance.md",
+        "docs/evidence/40-week2-capstone.txt",
+        "docs/evidence/45-week2-audit.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D1",
+      "week": "W3",
+      "day": "D1",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D2",
+      "week": "W3",
+      "day": "D2",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D3",
+      "week": "W3",
+      "day": "D3",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D4",
+      "week": "W3",
+      "day": "D4",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D5",
+      "week": "W3",
+      "day": "D5",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D6",
+      "week": "W3",
+      "day": "D6",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W3-D7",
+      "week": "W3",
+      "day": "D7",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/41-week3-gates.md",
+        "docs/evidence/42-week3-readiness.md",
+        "docs/evidence/43-week3-closure.md"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D1",
+      "week": "W4",
+      "day": "D1",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D2",
+      "week": "W4",
+      "day": "D2",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D3",
+      "week": "W4",
+      "day": "D3",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D4",
+      "week": "W4",
+      "day": "D4",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D5",
+      "week": "W4",
+      "day": "D5",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D6",
+      "week": "W4",
+      "day": "D6",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W4-D7",
+      "week": "W4",
+      "day": "D7",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/50-week4-control-plane.md",
+        "docs/evidence/51-week4-v1-independent-verifier.md",
+        "docs/evidence/57-week4-v6-evidence-completion.md",
+        "evidence/week4/capstone.json"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D1",
+      "week": "W5",
+      "day": "D1",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D2",
+      "week": "W5",
+      "day": "D2",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D3",
+      "week": "W5",
+      "day": "D3",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D4",
+      "week": "W5",
+      "day": "D4",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D5",
+      "week": "W5",
+      "day": "D5",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D6",
+      "week": "W5",
+      "day": "D6",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    },
+    {
+      "session_id": "W5-D7",
+      "week": "W5",
+      "day": "D7",
+      "status": "PRE_GATE",
+      "evidence_class": "DOC",
+      "evidence_refs": [
+        "docs/evidence/59-week5-day1-sre.md",
+        "docs/evidence/63-week5-day5-deployment.md",
+        "docs/evidence/64-week5-day6-audit-incident.md",
+        "docs/production-readiness/W5-CLOSURE-RECORD.md",
+        "evidence/week5/capstone"
+      ],
+      "note": "accepted before the gate runner existed; week-level evidence only, no session-level command record"
+    }
+  ]
+}

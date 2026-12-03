@@ -1,0 +1,32 @@
+{
+  "dataset": "adf-50",
+  "n": 50,
+  "model": "deepseek-flash",
+  "commit": "",
+  "effective_accepted": 50,
+  "effective_rate": 1.0,
+  "first_pass_accepted": 44,
+  "first_pass_rate": 0.88,
+  "first_pass_wilson_95": [
+    0.7619,
+    0.9438
+  ],
+  "effective_wilson_95": [
+    0.9286,
+    1
+  ],
+  "retries": 6,
+  "cost_usd": 2.99928,
+  "prereg": {
+    "dataset": "adf-50",
+    "version": "1.0.0",
+    "n": 50,
+    "model": "deepseek-flash",
+    "endpoint_host": "api.deepseek.com",
+    "first_pass_threshold": 0.8,
+    "wilson_lower_bound_floor": 0.7,
+    "retry_policy": "max 2 transport retries; retries counted and reported separately",
+    "decision": "PASS if first-pass >= 0.80 and Wilson 95% lower bound >= 0.70; otherwise NOT MET (no promotion claim)"
+  },
+  "decision": "PASS"
+}

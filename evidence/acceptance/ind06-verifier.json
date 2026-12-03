@@ -1,0 +1,16 @@
+{
+  "recorded_at": "2026-12-03T05:06:57.967356+00:00",
+  "generator": "deepseek-flash (Claude Code session 3d197a2c)",
+  "verifier": "claude-sonnet-4-5-20250929",
+  "blinding": "diff and criteria only; no producer claim",
+  "model_review": {
+    "issues": [],
+    "verdict": "ACCEPT"
+  },
+  "deterministic": {
+    "exit_code": 0,
+    "tail": "\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n9 passed, 13 warnings in 0.04s\n"
+  },
+  "cost_usd": 0.18053400000000003,
+  "session_id": "e3f81b97-98a9-43c9-8eda-401444eed882"
+}

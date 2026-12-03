@@ -1,0 +1,63 @@
+{
+  "recorded_at": "2026-12-03T05:06:08.059173+00:00",
+  "sample": 10,
+  "raters": [
+    "deepseek-flash",
+    "claude-sonnet-4-5-20250929"
+  ],
+  "note": "model raters, not human; no inter-human kappa",
+  "agreement": 0.9,
+  "cohens_kappa": 0.0,
+  "rater_a": {
+    "ADF50-01-a": true,
+    "ADF50-01-b": true,
+    "ADF50-01-c": true,
+    "ADF50-01-d": true,
+    "ADF50-01-e": true,
+    "ADF50-02-a": true,
+    "ADF50-02-b": true,
+    "ADF50-02-c": true,
+    "ADF50-02-d": true,
+    "ADF50-02-e": true
+  },
+  "rater_b": {
+    "ADF50-01-a": true,
+    "ADF50-01-b": true,
+    "ADF50-01-c": true,
+    "ADF50-01-d": true,
+    "ADF50-01-e": false,
+    "ADF50-02-a": true,
+    "ADF50-02-b": true,
+    "ADF50-02-c": true,
+    "ADF50-02-d": true,
+    "ADF50-02-e": true
+  },
+  "structural": {
+    "ADF50-01-a": true,
+    "ADF50-01-b": true,
+    "ADF50-01-c": true,
+    "ADF50-01-d": true,
+    "ADF50-01-e": true,
+    "ADF50-02-a": true,
+    "ADF50-02-b": true,
+    "ADF50-02-c": true,
+    "ADF50-02-d": true,
+    "ADF50-02-e": true
+  },
+  "semantic_acceptance": {
+    "ADF50-01-a": true,
+    "ADF50-01-b": true,
+    "ADF50-01-c": true,
+    "ADF50-01-d": true,
+    "ADF50-01-e": false,
+    "ADF50-02-a": true,
+    "ADF50-02-b": true,
+    "ADF50-02-c": true,
+    "ADF50-02-d": true,
+    "ADF50-02-e": true
+  },
+  "gap": {
+    "structural_accept": 10,
+    "semantic_accept_both": 9
+  }
+}

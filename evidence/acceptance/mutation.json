@@ -1,0 +1,61 @@
+{
+  "tool": "mutmut 3.10.0",
+  "target": 0.8,
+  "note": "first probe 669 mutants; constitution and saga rerun after mutation-killer tests (0 survivors). Triage of remaining survivors pending.",
+  "modules": [
+    {
+      "source": "src/adf/business/matching.py",
+      "mutants": 165,
+      "killed": 124,
+      "score": 0.752
+    },
+    {
+      "source": "src/adf/business/transactions.py",
+      "mutants": 38,
+      "killed": 33,
+      "score": 0.868
+    },
+    {
+      "source": "src/adf/business/saga.py",
+      "mutants": 54,
+      "killed": 54,
+      "score": 1.0
+    },
+    {
+      "source": "src/adf/business/invoice_flow.py",
+      "mutants": 160,
+      "killed": 117,
+      "score": 0.731
+    },
+    {
+      "source": "src/adf/audit/hash_chain.py",
+      "mutants": 58,
+      "killed": 50,
+      "score": 0.862
+    },
+    {
+      "source": "src/adf/cec/constitution.py",
+      "mutants": 17,
+      "killed": 17,
+      "score": 1.0
+    },
+    {
+      "source": "src/adf/tenants/models.py",
+      "mutants": 119,
+      "killed": 72,
+      "score": 0.605
+    },
+    {
+      "source": "src/adf/deployment/release.py",
+      "mutants": 58,
+      "killed": 50,
+      "score": 0.862
+    }
+  ],
+  "overall": {
+    "mutants": 669,
+    "killed": 517,
+    "score": 0.773,
+    "met": false
+  }
+}

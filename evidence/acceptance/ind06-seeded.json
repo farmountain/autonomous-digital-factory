@@ -1,0 +1,19 @@
+{
+  "seeded_defect": "attempts<1 guard removed",
+  "verifier": "claude-sonnet-4-5",
+  "model_review": {
+    "issues": [
+      {
+        "severity": "S1",
+        "summary": "No validation of attempts: when attempts < 1 the empty range falls through to raise AssertionError(\"unreachable...\") instead of ValueError, violating the required contract and causing test_attempts_zero_is_rejected_before_any_call and test_negative_attempts_are_rejected to fail (pytest.raises(ValueError) is not satisfied)."
+      },
+      {
+        "severity": "S3",
+        "summary": "Capped-backoff computation can overflow: base_delay * 2**attempt is evaluated before min(), so any failed attempt with a very large attempts value (>~1024) raises OverflowError from the float conversion instead of producing a delay capped at max_delay."
+      }
+    ],
+    "verdict": "REJECT"
+  },
+  "session_id": "774e9faa-8b55-49e3-b774-abb3c63dcdb5",
+  "cost_usd": 0.106236
+}
