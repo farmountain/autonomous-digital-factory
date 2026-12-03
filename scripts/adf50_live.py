@@ -53,6 +53,7 @@ def main() -> int:
         "digest": dataset.digest(),
         "tasks": len(dataset.tasks),
         "scorecard": scorecard.as_dict(),
+        "provenance": runner.provenance,
         "records": runner.records,
     }
     Path(args.evidence).parent.mkdir(parents=True, exist_ok=True)

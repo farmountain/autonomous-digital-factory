@@ -12,7 +12,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from adf.cec.live import ClaudeCodeClient, SessionError
+from adf.cec.live import ClaudeCodeClient, SessionError, provenance
 from adf.evaluation.benchmark import Arm, BenchmarkTask, TaskOutcome
 
 
@@ -99,6 +99,11 @@ class LivePlanRunner:
     cwd: Path
     max_session_retries: int = 2
     records: list[dict] = field(default_factory=list)
+    provenance: dict = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not self.provenance:
+            self.provenance = provenance(self.cwd, self.client)
 
     def _prompt(self, task: BenchmarkTask) -> str:
         criteria = "\n".join(
@@ -148,6 +153,7 @@ class LivePlanRunner:
                 "model": session.model,
                 "cost_usd": session.cost_usd,
                 "response_chars": len(session.text),
+                "response": session.text,
                 "attempts": attempts,
             }
         )

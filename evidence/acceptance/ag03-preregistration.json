@@ -1,0 +1,38 @@
+{
+  "campaign": "ADF acceptance remainder (approved 2026-12-03)",
+  "cost_cap_usd": 15.0,
+  "cost_note": "Hard cap for all live model calls in this campaign; a run that exceeds it stops.",
+  "ag03": {
+    "dataset": "adf-50",
+    "version": "1.0.0",
+    "n": 50,
+    "model": "deepseek-flash",
+    "endpoint_host": "api.deepseek.com",
+    "first_pass_threshold": 0.8,
+    "wilson_lower_bound_floor": 0.7,
+    "retry_policy": "max 2 transport retries; retries counted and reported separately",
+    "decision": "PASS if first-pass >= 0.80 and Wilson 95% lower bound >= 0.70; otherwise NOT MET (no promotion claim)"
+  },
+  "ag04": {
+    "tasks": 20,
+    "repeats": 5,
+    "metrics": ["pass@1", "pass@5", "spread"],
+    "model": "deepseek-flash"
+  },
+  "ag25": {
+    "sample": 20,
+    "raters": "two blind model raters (DeepSeek and Anthropic sonnet); not human",
+    "metric": "Cohen's kappa plus structural-vs-semantic gap"
+  },
+  "ind06": {
+    "generator": "deepseek-flash",
+    "verifier": "claude-sonnet-4-5-20250929",
+    "blinding": "verifier sees the diff and criteria only, never the producer's claim"
+  },
+  "nfr": {
+    "perf_sizes": [10, 100, 1000],
+    "soak_target_hours": 8,
+    "soak_this_run": "short probe only; full soak NOT RUN",
+    "chaos": ["postgres down", "collector down", "verifier garbage", "mcp crash"]
+  }
+}

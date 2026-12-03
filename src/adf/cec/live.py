@@ -37,9 +37,10 @@ def provenance(cwd: Path, client: ClaudeCodeClient) -> dict:
     """Runtime identity for an evidence record (AG-01)."""
     endpoint = os.environ.get("ANTHROPIC_BASE_URL", "")
     host = urllib.parse.urlparse(endpoint).hostname if endpoint else ""
+    executable = getattr(client, "executable", "claude")
     try:
         version = subprocess.run(
-            [client.executable, "--version"], capture_output=True, text=True, timeout=10
+            [executable, "--version"], capture_output=True, text=True, timeout=10
         ).stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         version = "unknown"
