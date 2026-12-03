@@ -22,6 +22,8 @@ OUT_FILE = Path(os.environ.get("ADF_OTEL_FILE", "/tmp/adf-otel-out.json"))
 
 @pytest.fixture(scope="module")
 def exporter() -> OtlpHttpExporter:
+    if not os.environ.get("ADF_OTEL_FILE"):
+        pytest.skip("ADF_OTEL_FILE not configured")
     candidate = OtlpHttpExporter(endpoint=ENDPOINT)
     if not candidate.emit("probe"):
         pytest.skip("no OTLP collector listening")
