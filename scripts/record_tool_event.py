@@ -37,10 +37,13 @@ def main() -> int:
     tool_input = payload.get("tool_input", {}) or {}
     response = payload.get("tool_response") or {}
     output = f"{response.get('stdout') or ''}\n{response.get('stderr') or ''}"
-    codes = re.findall(r"EXIT_CODE=(\d+)", output)
+    codes = re.findall(r"(?:EXIT_CODE=|^Exit code )(\d+)", output, re.MULTILINE)
+    exit_code = response.get("exitCode")
+    if exit_code is None and codes:
+        exit_code = int(codes[-1])
     policy = load_policy()
     event = {
-        "exit_code": int(codes[-1]) if codes else None,
+        "exit_code": exit_code,
         "timestamp": datetime.now(UTC).isoformat(),
         "tool": payload.get("tool_name", "unknown"),
         "file": tool_input.get("file_path") or tool_input.get("path"),

@@ -1,0 +1,55 @@
+id: PILOT-004
+title: Bounded exponential backoff with injectable jitter and sleep
+requirement: R-BACKOFF-1
+allowed_paths:
+  - src/adf/ops/backoff.py
+  - tests/plan/test_pilot_backoff.py
+acceptance:
+  - python -m pytest -q tests/plan/test_pilot_backoff.py
+  - ruff check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py
+  - ruff format --check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py
+budget:
+  max_turns: 15
+  cost_cap_usd: 0.35
+  review_cost_cap_usd: 0.15
+  timeout_s: 600
+risk: low
+context: |-
+  Retry helpers need deterministic tests without real sleeping. Add a small
+  backoff policy whose delay schedule and sleep function are injectable, and a
+  runner that stops on success, retries on failure, and re-raises the last error.
+interface: |-
+  from collections.abc import Callable
+  from typing import TypeVar
+
+  T = TypeVar("T")
+
+  class Backoff:
+      def __init__(
+          self,
+          base: float = 0.1,
+          factor: float = 2.0,
+          max_delay: float = 5.0,
+          jitter: Callable[[float], float] | None = None,
+      ) -> None: ...
+      def delay(self, attempt: int) -> float: ...
+      def run(
+          self,
+          operation: Callable[[], T],
+          *,
+          attempts: int = 3,
+          sleep: Callable[[float], None] = time.sleep,
+      ) -> T: ...
+rules:
+  - delay(attempt) is base * factor ** (attempt - 1), capped at max_delay.
+  - attempt is 1-based; attempt < 1 raises ValueError.
+  - jitter, when given, is applied to the capped delay and its result is clamped
+    to [0.0, max_delay].
+  - run calls sleep only between failed attempts, never after the last attempt.
+  - run re-raises the last exception unchanged.
+  - run with attempts < 1 raises ValueError.
+  - Do not inspect existing modules or the harness; implement directly from the
+    interface. After writing the test, run the acceptance pytest immediately.
+  - No global state, no network, no new dependencies.
+  - Tests cover schedule, cap, jitter clamping, success, retry count, sleep
+    calls, last-error identity, and invalid arguments.

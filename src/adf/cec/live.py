@@ -131,9 +131,21 @@ class ClaudeCodeClient:
             if line.startswith("{")
         ]
         if completed.returncode != 0 or not lines:
-            raise SessionError(
-                f"claude exited {completed.returncode}: {completed.stderr[-300:]}"
-            )
+            detail = completed.stderr[-300:]
+            if lines:
+                try:
+                    error = json.loads(lines[-1])
+                except json.JSONDecodeError:
+                    error = {}
+                detail = (
+                    f"subtype={error.get('subtype')} "
+                    f"errors={error.get('errors')} "
+                    f"cost={error.get('total_cost_usd')} "
+                    f"turns={error.get('num_turns')} "
+                    f"result={str(error.get('result'))[:200]} "
+                    f"stderr={completed.stderr[-200:]}"
+                )
+            raise SessionError(f"claude exited {completed.returncode}: {detail}")
         payload = json.loads(lines[-1])
         usage = payload.get("modelUsage") or {}
         return SessionResult(
