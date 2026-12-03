@@ -5,8 +5,9 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w7_d7.py -k 'not negative'",
       "exit_code": 0,
       "id": "W7-D7-AC1",
-      "output_digest": "37f91d4a08b728bcd57253d87a6df933",
-      "output_tail": "....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 2 deselected, 13 warnings in 0.02s\n",
+      "output": "....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 2 deselected, 13 warnings in 0.04s\n",
+      "output_digest": "c7fa3ad2f8ce35e261aa31727ff83006",
+      "output_tail": "....                                                                     [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n4 passed, 2 deselected, 13 warnings in 0.04s\n",
       "passed": true,
       "skipped": 0,
       "statement": "3 tenants concurrent + fault injection + 3 security tests: positive behaviour tests pass"
@@ -16,8 +17,9 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m pytest -q tests/plan/test_w7_d7.py -k negative",
       "exit_code": 0,
       "id": "W7-D7-AC2",
-      "output_digest": "d58a3e3607c4b30afc8dab3eb871b5a6",
-      "output_tail": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 4 deselected, 13 warnings in 0.02s\n",
+      "output": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 4 deselected, 13 warnings in 0.05s\n",
+      "output_digest": "7efdd5f5623da7d27010d47ddb7e32ee",
+      "output_tail": "..                                                                       [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n2 passed, 4 deselected, 13 warnings in 0.05s\n",
       "passed": true,
       "skipped": 0,
       "statement": "negative/adversarial case is rejected or fail-closed"
@@ -27,6 +29,7 @@
       "executed": "\"/home/user/autonomous-digital-factory/.venv/bin/python\" -m ruff check src tests",
       "exit_code": 0,
       "id": "W7-D7-AC3",
+      "output": "All checks passed!\n",
       "output_digest": "82b3e6a6c090a57601d22943bd23fca9",
       "output_tail": "All checks passed!\n",
       "passed": true,
@@ -34,9 +37,13 @@
       "statement": "static/lint gate passes for changed code"
     }
   ],
-  "completed_at": "2026-12-02T11:04:06.478234+00:00",
+  "commit": "09e11c57ad18ced2c092be37e4554d41f45d1962",
+  "completed_at": "2026-12-03T03:50:08.719591+00:00",
+  "dirty": true,
+  "python": "3.14.7",
   "reason": "",
+  "runner_version": "2.0.0",
   "session_id": "W7-D7",
-  "started_at": "2026-12-02T11:04:05.493501+00:00",
+  "started_at": "2026-12-03T03:50:06.208327+00:00",
   "status": "PASS"
 }

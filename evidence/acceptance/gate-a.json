@@ -1,0 +1,99 @@
+{
+  "gate": "A",
+  "passed": true,
+  "commit": "09e11c57ad18ced2c092be37e4554d41f45d1962",
+  "dirty_at_start": false,
+  "recorded_at": "2026-12-03T03:52:20.750688+00:00",
+  "environment": {
+    "captured_at": "2026-12-03T03:48:55.173894+00:00",
+    "commit": "09e11c57ad18ced2c092be37e4554d41f45d1962",
+    "dirty_at_start": false,
+    "python": "3.14.7",
+    "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.42",
+    "database_url_configured": true,
+    "services": {
+      "postgres": true,
+      "otlp": true,
+      "hipcortex": true
+    },
+    "claude_code": "2.1.319 (Claude Code)"
+  },
+  "steps": [
+    {
+      "step": "manifest",
+      "command": "bash -c git ls-files | grep -v '^docs/evidence/' | xargs sha256sum | diff -q - docs/evidence/11-manifest.sha256",
+      "exit_code": 0,
+      "duration_s": 0.04,
+      "output_digest": "e3b0c44298fc1c149afbf4c8996fb924",
+      "output_tail": "",
+      "optional": false
+    },
+    {
+      "step": "ruff-check",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python -m ruff check .",
+      "exit_code": 0,
+      "duration_s": 0.08,
+      "output_digest": "82b3e6a6c090a57601d22943bd23fca9",
+      "output_tail": "All checks passed!\n",
+      "optional": false
+    },
+    {
+      "step": "ruff-format-check",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python -m ruff format --check .",
+      "exit_code": 0,
+      "duration_s": 0.15,
+      "output_digest": "72b8355055d3e9ce16c24726a208da4d",
+      "output_tail": "569 files already formatted\n",
+      "optional": false
+    },
+    {
+      "step": "test-suite",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python -m pytest -q",
+      "exit_code": 0,
+      "duration_s": 34.92,
+      "output_digest": "1fb0e9db945c5752f870cee0158839e0",
+      "output_tail": "............................ [ 48%]\n........................................................................ [ 53%]\n........................................................................ [ 57%]\n........................................................................ [ 62%]\n........................................................................ [ 67%]\n........................................................................ [ 72%]\n........................................................................ [ 77%]\n........................................................................ [ 81%]\n........................................................................ [ 86%]\n........................................................................ [ 91%]\n........................................................................ [ 96%]\n.....................................................                    [100%]\n=============================== warnings summary ===============================\n.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: 13 warnings\n  /home/user/autonomous-digital-factory/.venv/lib/python3.14/site-packages/langsmith/_internal/_beta_decorator.py:92: DeprecationWarning: 'asyncio.iscoroutinefunction' is deprecated and slated for removal in Python 3.16; use inspect.iscoroutinefunction() instead\n    if asyncio.iscoroutinefunction(func):\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n1493 passed, 13 warnings in 32.74s\n",
+      "optional": false
+    },
+    {
+      "step": "session-gates",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python scripts/adf_plan_gate_runner.py --all",
+      "exit_code": 0,
+      "duration_s": 165.71,
+      "output_digest": "70146de7f40bc89f29df1c57048421d3",
+      "output_tail": "W6-D1: PASS\nW6-D2: PASS\nW6-D3: PASS\nW6-D4: PASS\nW6-D5: PASS\nW6-D6: PASS\nW6-D7: PASS\nW7-D1: PASS\nW7-D2: PASS\nW7-D3: PASS\nW7-D4: PASS\nW7-D5: PASS\nW7-D6: PASS\nW7-D7: PASS\nW8-D1: PASS\nW8-D2: PASS\nW8-D3: PASS\nW8-D4: PASS\nW8-D5: PASS\nW8-D6: PASS\nW8-D7: PASS\nW9-D1: PASS\nW9-D2: PASS\nW9-D3: PASS\nW9-D4: PASS\nW9-D5: PASS\nW9-D6: PASS\nW9-D7: PASS\nW10-D1: PASS\nW10-D2: PASS\nW10-D3: PASS\nW10-D4: PASS\nW10-D5: PASS\nW10-D6: PASS\nW10-D7: PASS\nW11-D1: PASS\nW11-D2: PASS\nW11-D3: PASS\nW11-D4: PASS\nW11-D5: PASS\nW11-D6: PASS\nW11-D7: PASS\nW12-D1: PASS\nW12-D2: PASS\nW12-D3: PASS\nW12-D4: PASS\nW12-D5: PASS\nW12-D6: PASS\nW12-D7: PASS\nW13-L1: PASS\nW13-L2: PASS\nW13-L3: PASS\nW13-L4: PASS\nW13-L5: PASS\nW13-L6: PASS\nW13-L7: PASS\nW13-L8: PASS\nW13-L9: PASS\nW13-L10: PASS\nW13-L11: PASS\nW13-L12: PASS\n{\"FAIL\": 0, \"NOT_IMPLEMENTED\": 0, \"NOT_RUN\": 0, \"PASS\": 61}\n",
+      "optional": false
+    },
+    {
+      "step": "session-evidence-verify",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python scripts/adf_plan_gate_runner.py --verify-all",
+      "exit_code": 0,
+      "duration_s": 0.13,
+      "output_digest": "decb3b9e8682feec910e4b06a30adf56",
+      "output_tail": "11c57ad18\nOK W11-D5 commit=09e11c57ad18\nOK W11-D6 commit=09e11c57ad18\nOK W11-D7 commit=09e11c57ad18\nOK W12-D1 commit=09e11c57ad18\nOK W12-D2 commit=09e11c57ad18\nOK W12-D3 commit=09e11c57ad18\nOK W12-D4 commit=09e11c57ad18\nOK W12-D5 commit=09e11c57ad18\nOK W12-D6 commit=09e11c57ad18\nOK W12-D7 commit=09e11c57ad18\nOK W13-L1 commit=09e11c57ad18\nOK W13-L10 commit=09e11c57ad18\nOK W13-L11 commit=09e11c57ad18\nOK W13-L12 commit=09e11c57ad18\nOK W13-L2 commit=09e11c57ad18\nOK W13-L3 commit=09e11c57ad18\nOK W13-L4 commit=09e11c57ad18\nOK W13-L5 commit=09e11c57ad18\nOK W13-L6 commit=09e11c57ad18\nOK W13-L7 commit=09e11c57ad18\nOK W13-L8 commit=09e11c57ad18\nOK W13-L9 commit=09e11c57ad18\nOK W6-D1 commit=09e11c57ad18\nOK W6-D2 commit=09e11c57ad18\nOK W6-D3 commit=09e11c57ad18\nOK W6-D4 commit=09e11c57ad18\nOK W6-D5 commit=09e11c57ad18\nOK W6-D6 commit=09e11c57ad18\nOK W6-D7 commit=09e11c57ad18\nOK W7-D1 commit=09e11c57ad18\nOK W7-D2 commit=09e11c57ad18\nOK W7-D3 commit=09e11c57ad18\nOK W7-D4 commit=09e11c57ad18\nOK W7-D5 commit=09e11c57ad18\nOK W7-D6 commit=09e11c57ad18\nOK W7-D7 commit=09e11c57ad18\nOK W8-D1 commit=09e11c57ad18\nOK W8-D2 commit=09e11c57ad18\nOK W8-D3 commit=09e11c57ad18\nOK W8-D4 commit=09e11c57ad18\nOK W8-D5 commit=09e11c57ad18\nOK W8-D6 commit=09e11c57ad18\nOK W8-D7 commit=09e11c57ad18\nOK W9-D1 commit=09e11c57ad18\nOK W9-D2 commit=09e11c57ad18\nOK W9-D3 commit=09e11c57ad18\nOK W9-D4 commit=09e11c57ad18\nOK W9-D5 commit=09e11c57ad18\nOK W9-D6 commit=09e11c57ad18\nOK W9-D7 commit=09e11c57ad18\nVERIFIED 61/61\n",
+      "optional": false
+    },
+    {
+      "step": "e2e-deterministic",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python scripts/adf_e2e.py --evidence evidence/e2e/local.json",
+      "exit_code": 0,
+      "duration_s": 0.14,
+      "output_digest": "1d8000badf82bfbfbe7dba2fcdd81da6",
+      "output_tail": "PASS approval | \nPASS invoice_flow | COMPLETED ERP:INV-1001\nPASS posting_idempotent | erp records=1\nPASS evidence_graph | 092bc8484d490a87\nPASS audit_chain | records=4\nPASS outcome | ACCEPTED\nPASS release_gate | \nPASS cec_verdict | ACCEPT/commit\nE2E PASS\n",
+      "optional": false
+    },
+    {
+      "step": "e2e-live",
+      "command": "/home/user/autonomous-digital-factory/.venv/bin/python scripts/adf_live_e2e.py",
+      "exit_code": 0,
+      "duration_s": 4.36,
+      "output_digest": "d01bf54d464c23ff04c9d43a69e25578",
+      "output_tail": "PASS pipeline | failing=[]\nPASS verifier_cli | rc=0 ok=True \nPASS mcp_stdio | adf_get_artifact,adf_get_evidence,adf_get_execution_status,adf_get_plan,adf_get_task\nPASS plan_gate_runner | rc=0 W13-L1: PASS\n{\"FAIL\": 0, \"NOT_IMPLEMENTED\": 0, \"NOT_RUN\": 0, \"PASS\": 61}\nPASS postgres_rls | visible=11 other=0 idem=True/False\nPASS otel_span | adf-e2e-0ba074ac\nPASS canary_slo | promote=PROMOTED rollback=ROLLED_BACK p95=11ms ()\nPASS cec_verdict | ACCEPT/commit\nE2E PASS -> /home/user/autonomous-digital-factory/evidence/e2e/live-e2e.json\n",
+      "optional": false
+    }
+  ],
+  "summary": {
+    "total": 8,
+    "failed": []
+  }
+}

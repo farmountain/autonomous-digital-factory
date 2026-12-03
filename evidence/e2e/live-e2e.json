@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-12-02T11:03:42.542445+00:00",
+  "recorded_at": "2026-12-03T03:52:20.648307+00:00",
   "passed": true,
   "stages": [
     {
@@ -20,22 +20,22 @@
     {
       "name": "plan_gate_runner",
       "status": "PASS",
-      "detail": "rc=0 W13-L1: PASS\n{\"FAIL\": 0, \"NOT_IMPLEMENTED\": 0, \"NOT_RUN\": 60, \"PASS\": 1}"
+      "detail": "rc=0 W13-L1: PASS\n{\"FAIL\": 0, \"NOT_IMPLEMENTED\": 0, \"NOT_RUN\": 0, \"PASS\": 61}"
     },
     {
       "name": "postgres_rls",
       "status": "PASS",
-      "detail": "visible=7 other=0 idem=True/False"
+      "detail": "visible=11 other=0 idem=True/False"
     },
     {
       "name": "otel_span",
       "status": "PASS",
-      "detail": "adf-e2e-77bf68b7"
+      "detail": "adf-e2e-0ba074ac"
     },
     {
       "name": "canary_slo",
       "status": "PASS",
-      "detail": "promote=PROMOTED rollback=ROLLED_BACK p95=5ms ()"
+      "detail": "promote=PROMOTED rollback=ROLLED_BACK p95=11ms ()"
     },
     {
       "name": "cec_verdict",
