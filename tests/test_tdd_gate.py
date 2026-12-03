@@ -1,0 +1,67 @@
+"""Tests for the TDD enforcement hook (mechanical test-first gate)."""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+MODULE_PATH = Path(__file__).resolve().parents[1] / "scripts" / "tdd_gate.py"
+spec = importlib.util.spec_from_file_location("tdd_gate", MODULE_PATH)
+gate = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gate)
+
+SESSION = "s1"
+
+
+def event(tool: str, stamp: str, *, file: str = "", command: str = "") -> dict:
+    return {
+        "timestamp": stamp,
+        "session": SESSION,
+        "tool": tool,
+        "file": file,
+        "command": command,
+    }
+
+
+def test_source_write_before_any_test_is_denied():
+    allowed, reason = gate.decide("/w/src/x.py", SESSION, [])
+    assert allowed is False
+    assert "write the test" in reason
+
+
+def test_source_write_before_red_run_is_denied():
+    events = [event("Write", "2026-01-01T10:00:00+00:00", file="/w/tests/test_x.py")]
+    allowed, reason = gate.decide("/w/src/x.py", SESSION, events)
+    assert allowed is False
+    assert "run pytest" in reason
+
+
+def test_source_write_after_red_run_is_allowed():
+    events = [
+        event("Write", "2026-01-01T10:00:00+00:00", file="/w/tests/test_x.py"),
+        event("Bash", "2026-01-01T10:01:00+00:00", command="python -m pytest -q"),
+    ]
+    assert gate.decide("/w/src/x.py", SESSION, events) == (True, "")
+
+
+def test_negative_events_from_another_session_do_not_count():
+    events = [
+        {
+            "timestamp": "2026-01-01T10:00:00+00:00",
+            "session": "other",
+            "tool": "Write",
+            "file": "/w/tests/test_x.py",
+        },
+        {
+            "timestamp": "2026-01-01T10:01:00+00:00",
+            "session": "other",
+            "tool": "Bash",
+            "command": "pytest",
+        },
+    ]
+    assert gate.decide("/w/src/x.py", SESSION, events)[0] is False
+
+
+def test_non_source_paths_are_not_gated():
+    assert gate.decide("/w/tests/test_x.py", SESSION, []) == (True, "")
+    assert gate.decide("/w/docs/x.md", SESSION, []) == (True, "")

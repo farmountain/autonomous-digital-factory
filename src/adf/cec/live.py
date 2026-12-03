@@ -81,6 +81,7 @@ class ClaudeCodeClient:
     anthropic: bool = False
     model: str | None = None
     max_budget_usd: float | None = None
+    extra_env: dict[str, str] = field(default_factory=dict)
 
     def _environment(self) -> dict[str, str]:
         environment = dict(os.environ)
@@ -94,6 +95,7 @@ class ClaudeCodeClient:
                 environment.pop(key, None)
         if self.model:
             environment["ANTHROPIC_MODEL"] = self.model
+        environment.update(self.extra_env)
         return environment
 
     def run(self, prompt: str, cwd: Path, *, max_turns: int = 40) -> SessionResult:

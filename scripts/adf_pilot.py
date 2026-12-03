@@ -266,6 +266,7 @@ def main() -> int:
         permission_mode="acceptEdits",
         timeout=float(budget.get("timeout_s", 600)),
         max_budget_usd=cost_cap,
+        extra_env={"ADF_TDD_ENFORCE": "1"},
     )
     execution = LiveExecution(spec=task, cwd=worktree, client=client)
     started = time.monotonic()

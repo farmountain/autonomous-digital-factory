@@ -45,6 +45,11 @@
             "type": "command",
             "command": "python scripts/protect_paths.py",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "python scripts/tdd_gate.py",
+            "timeout": 10
           }
         ]
       }
