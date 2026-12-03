@@ -14,7 +14,14 @@
     "deny": [
       "Read(./.env)",
       "Read(./secrets/**)",
+      "Edit(./.claude/**)",
       "Edit(./.github/workflows/**)",
+      "Edit(./scripts/adf_plan_gate_runner.py)",
+      "Edit(./scripts/guard_command.py)",
+      "Edit(./scripts/protect_paths.py)",
+      "Edit(./docs/planning/adf-12-week-plan.yaml)",
+      "Edit(./evidence/plan/**)",
+      "Edit(./docs/evidence/**)",
       "Edit(./infra/production/**)",
       "Edit(./deployment/production/**)"
     ]
@@ -27,6 +34,16 @@
           {
             "type": "command",
             "command": "python scripts/guard_command.py",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/protect_paths.py",
             "timeout": 10
           }
         ]

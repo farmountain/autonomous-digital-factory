@@ -20,8 +20,11 @@ import subprocess
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any
 
 import yaml
+
+RUNNER_VERSION = "2.0.0"
 
 REPO = Path(__file__).resolve().parents[1]
 MANIFEST = REPO / "docs" / "planning" / "adf-12-week-plan.yaml"
@@ -41,17 +44,48 @@ def _digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:32]
 
 
+def git_state(cwd: Path = REPO) -> dict[str, Any]:
+    try:
+        head = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=cwd, capture_output=True, text=True
+        ).stdout.strip()
+        dirty = bool(
+            subprocess.run(
+                ["git", "status", "--porcelain"],
+                cwd=cwd,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+        )
+        return {"commit": head, "dirty": dirty}
+    except OSError:
+        return {"commit": "", "dirty": True}
+
+
 def run_command(
     command: str, *, cwd: Path = REPO, timeout: int = 600
 ) -> tuple[int, str]:
-    completed = subprocess.run(
-        command,
-        shell=True,
-        cwd=cwd,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-    )
+    try:
+        completed = subprocess.run(
+            command,
+            shell=True,
+            cwd=cwd,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+        )
+    except subprocess.TimeoutExpired as error:
+        partial = (
+            (error.stdout or b"")
+            if isinstance(error.stdout, bytes)
+            else (error.stdout or "")
+        )
+        text = (
+            partial.decode("utf-8", "replace")
+            if isinstance(partial, bytes)
+            else partial
+        )
+        return 124, f"TIMEOUT after {timeout}s\n{text}"
     output = (completed.stdout or "") + (completed.stderr or "")
     return completed.returncode, output
 
@@ -68,12 +102,20 @@ def resolve_command(command: str) -> str:
 def run_session(session: dict, *, cwd: Path = REPO) -> dict:
     test_file = cwd / session["test_file"]
     started = datetime.now(UTC).isoformat()
+    state = git_state(cwd)
+    base = {
+        "session_id": session["id"],
+        "runner_version": RUNNER_VERSION,
+        "python": sys.version.split()[0],
+        "commit": state["commit"],
+        "dirty": state["dirty"],
+        "started_at": started,
+    }
     if not test_file.is_file():
         return {
-            "session_id": session["id"],
+            **base,
             "status": "NOT_IMPLEMENTED",
             "reason": f"session test file missing: {session['test_file']}",
-            "started_at": started,
             "acceptance": [],
         }
 
@@ -91,6 +133,7 @@ def run_session(session: dict, *, cwd: Path = REPO) -> dict:
                 "executed": executed,
                 "exit_code": rc,
                 "skipped": skipped,
+                "output": output,
                 "output_digest": _digest(output),
                 "output_tail": output[-2000:],
                 "passed": rc == 0 and skipped == 0,
@@ -99,7 +142,7 @@ def run_session(session: dict, *, cwd: Path = REPO) -> dict:
 
     failed = [r for r in results if not r["passed"]]
     return {
-        "session_id": session["id"],
+        **base,
         "status": "FAIL" if failed else "PASS",
         "reason": (
             "; ".join(
@@ -109,7 +152,6 @@ def run_session(session: dict, *, cwd: Path = REPO) -> dict:
             if failed
             else ""
         ),
-        "started_at": started,
         "completed_at": datetime.now(UTC).isoformat(),
         "acceptance": results,
     }
@@ -132,17 +174,39 @@ def summarise(
     reminders: Path = REMINDERS,
 ) -> dict:
     by_id = {r["session_id"]: r for r in records}
+    previous: dict[str, dict] = {}
+    if status_file.is_file():
+        try:
+            previous = {
+                row["id"]: row
+                for row in json.loads(status_file.read_text(encoding="utf-8")).get(
+                    "sessions", []
+                )
+            }
+        except (json.JSONDecodeError, KeyError):
+            previous = {}
+
     rows = []
     for session in manifest["sessions"]:
         record = by_id.get(session["id"])
+        prior = previous.get(session["id"])
+        if record:
+            status_value = record["status"]
+            reason = record.get("reason", "")
+        elif prior and prior.get("status") != "NOT_RUN":
+            status_value = prior["status"]
+            reason = prior.get("reason", "")
+        else:
+            status_value = "NOT_RUN"
+            reason = ""
         rows.append(
             {
                 "id": session["id"],
                 "week": session["week"],
                 "title": session["title"],
                 "gates": session["gates"],
-                "status": record["status"] if record else "NOT_RUN",
-                "reason": record.get("reason", "") if record else "",
+                "status": status_value,
+                "reason": reason,
             }
         )
 
@@ -152,6 +216,8 @@ def summarise(
 
     status = {
         "generated_at": datetime.now(UTC).isoformat(),
+        "runner_version": RUNNER_VERSION,
+        "commit": git_state().get("commit", ""),
         "counts": counts,
         "sessions": rows,
     }
@@ -186,7 +252,14 @@ def summarise(
     return status
 
 
-def check_evidence(session_id: str, *, evidence_dir: Path = EVIDENCE_DIR) -> int:
+def check_evidence(
+    session_id: str,
+    *,
+    evidence_dir: Path = EVIDENCE_DIR,
+    allow_stale_commit: bool = False,
+    current_commit: str | None = None,
+    strict_commit: bool = False,
+) -> int:
     path = evidence_dir / f"{session_id}.json"
     if not path.is_file():
         print(f"MISSING {path}")
@@ -195,13 +268,58 @@ def check_evidence(session_id: str, *, evidence_dir: Path = EVIDENCE_DIR) -> int
     if record.get("status") != "PASS":
         print(f"NOT PASS {session_id}: {record.get('status')}")
         return 1
-    if not record.get("acceptance") or not all(
-        ac.get("passed") for ac in record["acceptance"]
-    ):
-        print(f"ACCEPTANCE NOT GREEN {session_id}")
+    if not record.get("acceptance"):
+        print(f"NO ACCEPTANCE RECORD {session_id}")
         return 1
-    print(f"OK {session_id}")
+    for ac in record["acceptance"]:
+        if not ac.get("passed"):
+            print(f"ACCEPTANCE NOT GREEN {session_id}: {ac.get('id')}")
+            return 1
+        if ac.get("skipped", 0) != 0:
+            print(f"SKIPPED TESTS {session_id}: {ac.get('id')}")
+            return 1
+        stored = ac.get("output")
+        if stored is not None and _digest(stored) != ac.get("output_digest"):
+            print(f"DIGEST MISMATCH {session_id}: {ac.get('id')}")
+            return 1
+    head = (
+        current_commit if current_commit is not None else git_state().get("commit", "")
+    )
+    if (
+        head
+        and record.get("commit")
+        and record["commit"] != head
+        and not allow_stale_commit
+    ):
+        print(f"STALE COMMIT {session_id}: {record['commit'][:12]} != {head[:12]}")
+        return 1 if strict_commit else 0
+    print(f"OK {session_id} commit={(record.get('commit') or 'unknown')[:12]}")
     return 0
+
+
+def verify_all(
+    *,
+    evidence_dir: Path = EVIDENCE_DIR,
+    allow_stale_commit: bool = False,
+    strict_commit: bool = False,
+) -> int:
+    head = git_state().get("commit", "")
+    failures = 0
+    paths = sorted(evidence_dir.glob("*.json"))
+    if not paths:
+        print(f"NO EVIDENCE in {evidence_dir}")
+        return 1
+    for path in paths:
+        if check_evidence(
+            path.stem,
+            evidence_dir=evidence_dir,
+            allow_stale_commit=allow_stale_commit,
+            current_commit=head,
+            strict_commit=strict_commit,
+        ):
+            failures += 1
+    print(f"VERIFIED {len(paths) - failures}/{len(paths)}")
+    return 0 if failures == 0 else 1
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -210,15 +328,37 @@ def main(argv: list[str] | None = None) -> int:
     target.add_argument("--session", help="run one session id, e.g. W6-D1")
     target.add_argument("--all", action="store_true", help="run every session")
     target.add_argument("--check-evidence", metavar="ID", help="verify a record")
+    target.add_argument(
+        "--verify-all", action="store_true", help="verify every evidence record"
+    )
     parser.add_argument(
         "--fail-on-fail",
         action="store_true",
         help="exit non-zero when a session FAILs (default: report only)",
     )
+    parser.add_argument(
+        "--allow-stale-commit",
+        action="store_true",
+        help="accept evidence recorded at an older commit without flagging",
+    )
+    parser.add_argument(
+        "--strict-commit",
+        action="store_true",
+        help="treat evidence recorded at another commit as a failure",
+    )
     args = parser.parse_args(argv)
 
     if args.check_evidence:
-        return check_evidence(args.check_evidence)
+        return check_evidence(
+            args.check_evidence,
+            allow_stale_commit=args.allow_stale_commit,
+            strict_commit=args.strict_commit,
+        )
+    if args.verify_all:
+        return verify_all(
+            allow_stale_commit=args.allow_stale_commit,
+            strict_commit=args.strict_commit,
+        )
 
     manifest = load_manifest()
     by_id = {session["id"]: session for session in manifest["sessions"]}
