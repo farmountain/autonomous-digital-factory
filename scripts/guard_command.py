@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shlex
 import sys
 from datetime import UTC, datetime
@@ -175,10 +176,13 @@ def decide(command: str, root: Path) -> tuple[bool, str]:
 def record_denial(payload: dict, command: str, reason: str) -> None:
     """Append a denial record so a real session's blocked attempt is auditable.
 
-    Only sessions with an id are recorded: calling the guard directly (tests,
-    probes) must not mutate the repository evidence store.
+    Only real Claude Code sessions (UUID session ids) are recorded: tests and
+    manual probes must not mutate the repository evidence store.
     """
-    if not payload.get("session_id"):
+    session_id = str(payload.get("session_id") or "")
+    if not re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", session_id
+    ):
         return
     try:
         record = {

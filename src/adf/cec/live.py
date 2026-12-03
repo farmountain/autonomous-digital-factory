@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import urllib.parse
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -21,6 +22,35 @@ from adf.cec.workflow import WorkflowState
 
 class SessionError(RuntimeError):
     pass
+
+
+def _git(cwd: Path, *args: str) -> str:
+    try:
+        return subprocess.run(
+            ["git", *args], cwd=cwd, capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def provenance(cwd: Path, client: ClaudeCodeClient) -> dict:
+    """Runtime identity for an evidence record (AG-01)."""
+    endpoint = os.environ.get("ANTHROPIC_BASE_URL", "")
+    host = urllib.parse.urlparse(endpoint).hostname if endpoint else ""
+    try:
+        version = subprocess.run(
+            [client.executable, "--version"], capture_output=True, text=True, timeout=10
+        ).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        version = "unknown"
+    return {
+        "commit": _git(cwd, "rev-parse", "HEAD"),
+        "dirty": bool(_git(cwd, "status", "--porcelain")),
+        "claude_code": version,
+        "endpoint_host": host,
+        "configured_model": os.environ.get("ANTHROPIC_MODEL", ""),
+        "python": os.sys.version.split()[0],
+    }
 
 
 @dataclass(frozen=True)
@@ -168,6 +198,7 @@ class LiveExecution:
         return {
             "task_id": self.spec.task_id,
             "cwd": str(self.cwd),
+            "provenance": provenance(self.cwd, self.client),
             "session": {
                 "session_id": self.session.session_id,
                 "num_turns": self.session.num_turns,

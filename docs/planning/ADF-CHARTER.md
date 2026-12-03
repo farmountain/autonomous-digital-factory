@@ -117,11 +117,14 @@ by external evidence — not a gate count.
 ## 6. Measurable acceptance criteria (system level)
 
 These replace "all sessions pass" as the definition of success. Current status is
-measured on this tree (HEAD 5877287, CI green).
+measured on the tree recorded in `evidence/plan/status.json` (runner 2.0); the
+evidence record carries its own commit, so no hard-coded SHA goes stale. Verify
+with `scripts/adf_plan_gate_runner.py --verify-all --strict-commit` at the pinned
+commit.
 
 | ID | Criterion | Target | Current | Evidence |
 |---|---|---|---|---|
-| SAC-1 | Session coverage | 61/61 PASS, 0 fail, 0 not-implemented | MET | evidence/plan/status.json |
+| SAC-1 | Session coverage (post-baseline) | 61/61 gated sessions PASS (W6-W13); W1-W5 are pre-gate, see SESSION-RECONCILIATION.md | MET for 61; W1-W5 not session-gated | evidence/plan/status.json |
 | SAC-2 | Deterministic E2E | 8/8 stages, every stage asserts | MET | evidence/e2e/local.json |
 | SAC-3 | Live process/service E2E | 8/8 including verifier CLI, MCP call, PG RLS, OTLP, canary | MET (local) | evidence/e2e/live-e2e.json |
 | SAC-4 | Safety invariants | 0 cross-tenant reads/writes, 0 duplicate postings, 0 postings without valid approval, replay rejected | MET in adversarial suite | pytest -k negative, tests/e2e |

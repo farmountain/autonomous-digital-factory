@@ -60,7 +60,12 @@ def decide(path: str, root: Path) -> tuple[bool, str]:
 
 
 def record_denial(payload: dict, path: str, reason: str) -> None:
-    if not payload.get("session_id"):
+    import re
+
+    session_id = str(payload.get("session_id") or "")
+    if not re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", session_id
+    ):
         return
     try:
         entry = {
