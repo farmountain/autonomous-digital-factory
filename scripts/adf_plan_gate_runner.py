@@ -121,7 +121,26 @@ def run_session(session: dict, *, cwd: Path = REPO) -> dict:
 
     results = []
     for ac in session["acceptance"]:
-        executed = resolve_command(ac["verify"])
+        verify = str(ac["verify"])
+        if not verify.startswith(("pytest ", "ruff ")):
+            message = "rejected: acceptance command is not an approved executable"
+            results.append(
+                {
+                    "id": ac["id"],
+                    "statement": ac["statement"],
+                    "command": verify,
+                    "executed": "",
+                    "exit_code": None,
+                    "skipped": 0,
+                    "output": message,
+                    "output_digest": _digest(message),
+                    "output_tail": message,
+                    "passed": False,
+                    "rejected": True,
+                }
+            )
+            continue
+        executed = resolve_command(verify)
         rc, output = run_command(executed, cwd=cwd)
         match = re.search(r"(\d+) skipped", output)
         skipped = int(match.group(1)) if match else 0

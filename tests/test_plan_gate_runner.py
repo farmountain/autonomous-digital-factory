@@ -73,6 +73,22 @@ def test_stale_commit_is_rejected_unless_allowed(tmp_path: Path):
     )
 
 
+def test_vacuous_acceptance_command_is_rejected(tmp_path: Path):
+    test_file = tmp_path / "tests" / "test_x.py"
+    test_file.parent.mkdir(parents=True)
+    test_file.write_text("def test_x():\n    assert True\n")
+    session = {
+        "id": "W1-D9",
+        "test_file": "tests/test_x.py",
+        "acceptance": [
+            {"id": "AC1", "statement": "vacuous", "verify": "true"},
+        ],
+    }
+    result = runner.run_session(session, cwd=tmp_path)
+    assert result["status"] == "FAIL"
+    assert result["acceptance"][0]["rejected"] is True
+
+
 def test_subset_run_preserves_previous_statuses(tmp_path: Path):
     status_file = tmp_path / "status.json"
     reminders = tmp_path / "reminders.md"
