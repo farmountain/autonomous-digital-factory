@@ -171,7 +171,8 @@ Promotion is separate from pilot-passed. The user signs off an approval record
 hash; only then is the branch merged with `--no-ff` and CI run at the merge
 commit.
 
-PILOT-003 was signed off and merged into `main` at `e3ba2d3`. PILOT-002 failed
+PILOT-003 was signed off and merged into `main` at `e3ba2d3`; the merge/CI
+record is `evidence/pilot/PILOT-003-promotion.json`. PILOT-002 failed
 the TDD gate, had no unique value, and is retained only under the annotated tag
 `abandoned/PILOT-002`; its evidence stays as a negative control.
 

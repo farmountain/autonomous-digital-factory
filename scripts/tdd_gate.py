@@ -42,7 +42,10 @@ def decide(
         item["timestamp"]
         for item in mine
         if item.get("tool") in {"Write", "Edit", "MultiEdit"}
-        and "/tests/" in str(item.get("file", "")).replace("\\", "/")
+        and (
+            "/tests/" in str(item.get("file", "")).replace("\\", "/")
+            or str(item.get("file", "")).replace("\\", "/").startswith("tests/")
+        )
     ]
     if not test_writes:
         return False, "write the test before the source file"

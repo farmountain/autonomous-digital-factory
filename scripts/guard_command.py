@@ -36,7 +36,19 @@ DENIED_FLAGS = {
     "ruff": frozenset({"--config"}),
     "git": frozenset({"-o", "--output", "--upload-pack", "--receive-pack"}),
     "python": frozenset(),
-    "grep": frozenset({"-f", "--file", "--exclude-from"}),
+    "grep": frozenset(
+        {
+            "-f",
+            "--file",
+            "--exclude-from",
+            "-r",
+            "-R",
+            "--recursive",
+            "--include",
+            "--exclude",
+            "--exclude-dir",
+        }
+    ),
     "tail": frozenset({"-f", "--follow"}),
 }
 
@@ -194,7 +206,7 @@ def classify(command: str) -> str:
         return "WRONG_PLATFORM"
     if first in {"gh", "docker"} and any(word in lowered for word in AUTH_KEYWORDS):
         return "USER_ACTION_REQUIRED"
-    if first in AUTH_COMMANDS or any(word in lowered for word in AUTH_KEYWORDS):
+    if first in AUTH_COMMANDS:
         return "USER_ACTION_REQUIRED"
     if any(character in command for character in ";|&<>`$\n"):
         return "SHELL_SYNTAX"

@@ -1,0 +1,18 @@
+{
+  "task": "PILOT-003",
+  "artifact_commit": "8d38b5fa555d",
+  "merge_commit": "e3ba2d3",
+  "merged_into": "main",
+  "approval": "evidence/pilot/PILOT-003-approval.json",
+  "verification": {
+    "gate_a": "f6e6af8 (clean tree, 1555 tests, 61/61 gates, both E2E PASS)",
+    "ci_run": "47051025245 at d59bb4a (success)",
+    "note": "CI ran at a descendant of the merge commit; the merge is included in that tree. No workflow dispatch exists to run CI on an older SHA."
+  },
+  "post_merge_checks": [
+    "src/adf/ops/clock.py present in main",
+    "tests/plan/test_pilot_clock.py present in main",
+    "full suite passes at f6e6af8"
+  ],
+  "recorded_at": "2026-12-03"
+}

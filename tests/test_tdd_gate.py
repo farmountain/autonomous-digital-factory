@@ -73,3 +73,13 @@ def test_tracked_existing_source_is_not_gated():
 
 def test_new_source_is_gated_even_with_no_events():
     assert gate.decide("/w/src/new.py", SESSION, [], tracked=False)[0] is False
+
+
+def test_relative_test_path_is_recognised():
+    events = [
+        event("Write", "2026-01-01T10:00:00+00:00", file="tests/test_x.py"),
+        event("Bash", "2026-01-01T10:01:00+00:00", command="pytest -q tests/test_x.py"),
+        event("Write", "2026-01-01T10:02:00+00:00", file="src/x.py"),
+    ]
+    # decide() operates on absolute source paths; relative test writes must still count
+    assert gate.decide("/w/src/x.py", SESSION, events) == (True, "")

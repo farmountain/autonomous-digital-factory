@@ -157,6 +157,8 @@ def test_read_only_inspection_commands_are_allowed(command):
         ("powershell Get-ChildItem", "WRONG_PLATFORM", "POSIX"),
         ("pytest -q; echo done", "SHELL_SYNTAX", "one command"),
         ("tail -f evidence/log.txt", "POLICY", "approved"),
+        ("grep -r password .", "POLICY", "approved"),
+        ("grep -R token .", "POLICY", "approved"),
     ],
 )
 def test_denials_carry_an_actionable_code(command, code, advice_fragment):

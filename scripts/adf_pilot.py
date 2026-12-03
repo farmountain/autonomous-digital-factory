@@ -186,8 +186,28 @@ DIFF:
 
 def verify_evidence(path: Path) -> int:
     evidence = json.loads(path.read_text(encoding="utf-8"))
+
+    def artifact_hashes_ok() -> bool:
+        commit = evidence.get("artifact_commit", "")
+        hashes = evidence.get("artifact_hashes", {})
+        if not commit:
+            return False
+        if not hashes:
+            return True
+        for path, expected in hashes.items():
+            completed = subprocess.run(
+                ["git", "show", f"{commit}:{path}"],
+                cwd=ROOT,
+                capture_output=True,
+                check=False,
+            )
+            if hashlib.sha256(completed.stdout).hexdigest() != expected:
+                return False
+        return True
+
     checks = {
         "decision_accept": evidence["result"]["decision"] == "ACCEPT",
+        "artifact_hashes": artifact_hashes_ok(),
         "scope_ok": bool(evidence.get("scope_ok")),
         "cost_ok": bool(evidence.get("cost_ok")),
         "tdd_red_observed": bool(evidence.get("tdd", {}).get("red_observed")),
@@ -203,7 +223,8 @@ def verify_evidence(path: Path) -> int:
                 evidence.get("review", {}).get("ok"),
                 bool(evidence.get("artifact_commit")),
             ]
-        ),
+        )
+        and artifact_hashes_ok(),
     }
     print(json.dumps(checks))
     return 0 if all(checks.values()) else 1
