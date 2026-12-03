@@ -36,7 +36,10 @@ def main() -> int:
 
     tool_input = payload.get("tool_input", {}) or {}
     response = payload.get("tool_response") or {}
-    output = f"{response.get('stdout') or ''}\n{response.get('stderr') or ''}"
+    output = (
+        f"{response.get('stdout') or ''}\n{response.get('stderr') or ''}"
+        f"\n{payload.get('error') or ''}"
+    )
     codes = re.findall(r"(?:EXIT_CODE=|^Exit code )(\d+)", output, re.MULTILINE)
     exit_code = response.get("exitCode")
     if exit_code is None and codes:

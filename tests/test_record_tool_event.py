@@ -68,3 +68,17 @@ def test_exit_code_from_structured_field(tmp_path: Path):
         tmp_path,
     )
     assert event["exit_code"] == 3
+
+
+def test_exit_code_from_failure_hook_error(tmp_path: Path):
+    event = run(
+        {
+            "hook_event_name": "PostToolUseFailure",
+            "tool_name": "Bash",
+            "tool_input": {"command": "pytest -q"},
+            "error": "Exit code 2",
+            "session_id": "s",
+        },
+        tmp_path,
+    )
+    assert event["exit_code"] == 2

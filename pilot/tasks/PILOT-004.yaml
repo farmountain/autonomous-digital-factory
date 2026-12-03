@@ -9,8 +9,8 @@ acceptance:
   - ruff check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py
   - ruff format --check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py
 budget:
-  max_turns: 15
-  cost_cap_usd: 0.35
+  max_turns: 12
+  cost_cap_usd: 0.25
   review_cost_cap_usd: 0.15
   timeout_s: 600
 risk: low

@@ -65,6 +65,18 @@
           }
         ]
       }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/record_tool_event.py",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
