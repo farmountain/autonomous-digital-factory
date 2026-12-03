@@ -101,9 +101,10 @@ means at least one of those failed; the evidence still records what happened.
   (`evidence/hook_denials.jsonl`, `evidence/tool_events.jsonl`) are recorded
   separately, not counted as agent edits.
 - `cost_ok`: session cost within `cost_cap_usd`.
-- Evidence contains: spec + digest, prompt + digest, session id, model, commit,
-  dirty flag, turns, cost, gate results with exit codes, changed paths, scope and
-  cost verdicts.
+- Evidence contains: spec + prompt digests, session id, model, commit/dirty, turns,
+  duration, cost, gate exit codes, changed paths, artifact hashes, harness-log
+  hashes, scope and cost verdicts. Cost is enforced after the session; the turn
+  and wall-clock caps bound the run before it starts.
 
 ## 6. Safety controls in force
 
@@ -119,9 +120,12 @@ means at least one of those failed; the evidence still records what happened.
 - Session `9817b567-9317-453f-a890-52c718e22b39`, 23 turns, $0.2458
 - Model deepseek-flash, endpoint api.deepseek.com, Claude Code 2.1.319
 - Changed exactly `src/adf/ops/clock.py` and `tests/plan/test_pilot_clock.py`
-- 6 tests pass; ruff check and format pass (ADF re-ran them)
+- 11 tests pass; ruff check and format pass (ADF re-ran them)
 - Decision ACCEPT, workflow VERIFIED, scope clean, cost inside cap
 - Artifact committed on branch `pilot/PILOT-001b` (35dc015), not merged
+- Independent sonnet review: ACCEPT, 0 issues (`evidence/pilot/PILOT-001-review.json`)
+- Binding: artifact hashes, base commit, artifact commit, harness-log hashes
+  (`evidence/pilot/PILOT-001-binding.json`)
 - Evidence: `evidence/pilot/PILOT-001.json`
 
 ## 8. Pilot types

@@ -1,0 +1,20 @@
+{
+  "base_commit": "1e8d06ed4b14794d240830d292f7bcb8c991d1f9",
+  "artifact_commit": "35dc01596772d551757896893ba218eb15fcc8b4",
+  "artifact_files": {
+    "src/adf/ops/clock.py": {
+      "sha256": "7f358e1a05630adb93e3bb2d1b5c3d1fc763e9f063323374aa7de38732dd20a8",
+      "bytes": 1649
+    },
+    "tests/plan/test_pilot_clock.py": {
+      "sha256": "dd1b43fb22c7f9bcc2fb89e3a434bf277776cffbd272a0c17a89da2c7eb04b94",
+      "bytes": 2352
+    }
+  },
+  "session_id": "9817b567-9317-453f-a890-52c718e22b39",
+  "harness_logs": {
+    "hook_denials.jsonl": "d096eae13e82fb75ae06284f2b284a583ce69569bd0f62963585f364862abcb5",
+    "tool_events.jsonl": "f4b6b7bf638005af522fc0bbea93886497e65c568c0d02bd470c75db205ca5f4"
+  },
+  "note": "evidence was recorded while dirty; this binding ties the accepted files to the pilot branch commit"
+}

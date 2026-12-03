@@ -13,8 +13,10 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import shutil
 import subprocess
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -162,7 +164,9 @@ def main() -> int:
         timeout=float(budget.get("timeout_s", 600)),
     )
     execution = LiveExecution(spec=task, cwd=worktree, client=client)
+    started = time.monotonic()
     result = execution.run(max_turns=int(budget.get("max_turns", 30)))
+    duration_s = round(time.monotonic() - started, 2)
 
     allowed = {str(path) for path in spec["allowed_paths"]}
     changed = changed_paths(worktree)
@@ -173,6 +177,20 @@ def main() -> int:
     cost_ok = cost <= float(budget.get("cost_cap_usd", 1.0))
     passed = result["decision"] == "ACCEPT" and scope_ok and cost_ok
 
+    artifact_hashes = {
+        path: hashlib.sha256((worktree / path).read_bytes()).hexdigest()
+        for path in agent_changed
+        if (worktree / path).is_file()
+    }
+    archive = Path(args.evidence).parent / f"{task.task_id}-worktree"
+    archive.mkdir(parents=True, exist_ok=True)
+    harness_archive: dict[str, str] = {}
+    for name in ("hook_denials.jsonl", "tool_events.jsonl"):
+        source = worktree / "evidence" / name
+        if source.is_file():
+            shutil.copy2(source, archive / name)
+            harness_archive[name] = hashlib.sha256(source.read_bytes()).hexdigest()
+
     evidence = {
         "recorded_at": datetime.now(UTC).isoformat(),
         "spec_path": str(spec_path),
@@ -182,7 +200,10 @@ def main() -> int:
         "prompt_digest": digest(prompt),
         "worktree": str(worktree),
         "changed_paths": agent_changed,
+        "artifact_hashes": artifact_hashes,
         "harness_changed": harness_changed,
+        "harness_archive_sha256": harness_archive,
+        "duration_s": duration_s,
         "scope_ok": scope_ok,
         "cost_cap_usd": budget.get("cost_cap_usd", 1.0),
         "cost_ok": cost_ok,

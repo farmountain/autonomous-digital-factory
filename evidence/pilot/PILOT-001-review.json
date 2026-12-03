@@ -1,0 +1,11 @@
+{
+  "reviewer": "claude-sonnet-4-5-20250929",
+  "generator": "deepseek-flash",
+  "session_id": "c55280f7-e16b-4cd5-9411-0f5ae80d30a8",
+  "cost_usd": 0.045545999999999996,
+  "blinding": "code and tests only; no producer claim",
+  "model_review": {
+    "issues": [],
+    "verdict": "ACCEPT"
+  }
+}
