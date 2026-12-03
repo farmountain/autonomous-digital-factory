@@ -11,7 +11,7 @@ acceptance:
 budget:
   max_turns: 12
   cost_cap_usd: 0.25
-  review_cost_cap_usd: 0.15
+  review_cost_cap_usd: 0.35
   timeout_s: 600
 risk: low
 context: |-

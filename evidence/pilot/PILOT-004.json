@@ -1,0 +1,156 @@
+{
+  "recorded_at": "2026-12-03T11:58:18.134334+00:00",
+  "spec_path": "pilot/tasks/PILOT-004.yaml",
+  "spec": {
+    "id": "PILOT-004",
+    "title": "Bounded exponential backoff with injectable jitter and sleep",
+    "requirement": "R-BACKOFF-1",
+    "allowed_paths": [
+      "src/adf/ops/backoff.py",
+      "tests/plan/test_pilot_backoff.py"
+    ],
+    "acceptance": [
+      "python -m pytest -q tests/plan/test_pilot_backoff.py",
+      "ruff check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py",
+      "ruff format --check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py"
+    ],
+    "budget": {
+      "max_turns": 12,
+      "cost_cap_usd": 0.25,
+      "review_cost_cap_usd": 0.35,
+      "timeout_s": 600
+    },
+    "risk": "low",
+    "context": "Retry helpers need deterministic tests without real sleeping. Add a small\nbackoff policy whose delay schedule and sleep function are injectable, and a\nrunner that stops on success, retries on failure, and re-raises the last error.",
+    "interface": "from collections.abc import Callable\nfrom typing import TypeVar\n\nT = TypeVar(\"T\")\n\nclass Backoff:\n    def __init__(\n        self,\n        base: float = 0.1,\n        factor: float = 2.0,\n        max_delay: float = 5.0,\n        jitter: Callable[[float], float] | None = None,\n    ) -> None: ...\n    def delay(self, attempt: int) -> float: ...\n    def run(\n        self,\n        operation: Callable[[], T],\n        *,\n        attempts: int = 3,\n        sleep: Callable[[float], None] = time.sleep,\n    ) -> T: ...",
+    "rules": [
+      "delay(attempt) is base * factor ** (attempt - 1), capped at max_delay.",
+      "attempt is 1-based; attempt < 1 raises ValueError.",
+      "jitter, when given, is applied to the capped delay and its result is clamped to [0.0, max_delay].",
+      "run calls sleep only between failed attempts, never after the last attempt.",
+      "run re-raises the last exception unchanged.",
+      "run with attempts < 1 raises ValueError.",
+      "Do not inspect existing modules or the harness; implement directly from the interface. After writing the test, run the acceptance pytest immediately.",
+      "No global state, no network, no new dependencies.",
+      "Tests cover schedule, cap, jitter clamping, success, retry count, sleep calls, last-error identity, and invalid arguments."
+    ]
+  },
+  "spec_digest": "cf576d0e3ceb338a095cf0c9ce889731",
+  "prompt": "You are the ADF implementer subagent for task PILOT-004.\n\nRequirement: R-BACKOFF-1\nTitle: Bounded exponential backoff with injectable jitter and sleep\n\nContext:\nRetry helpers need deterministic tests without real sleeping. Add a small\nbackoff policy whose delay schedule and sleep function are injectable, and a\nrunner that stops on success, retries on failure, and re-raises the last error.\n\nInterface:\nfrom collections.abc import Callable\nfrom typing import TypeVar\n\nT = TypeVar(\"T\")\n\nclass Backoff:\n    def __init__(\n        self,\n        base: float = 0.1,\n        factor: float = 2.0,\n        max_delay: float = 5.0,\n        jitter: Callable[[float], float] | None = None,\n    ) -> None: ...\n    def delay(self, attempt: int) -> float: ...\n    def run(\n        self,\n        operation: Callable[[], T],\n        *,\n        attempts: int = 3,\n        sleep: Callable[[float], None] = time.sleep,\n    ) -> T: ...\n\nAllowed paths (only these may be created or modified):\n- src/adf/ops/backoff.py\n- tests/plan/test_pilot_backoff.py\n\nAcceptance commands (ADF runs these itself; your claim is not the verdict):\n- python -m pytest -q tests/plan/test_pilot_backoff.py\n- ruff check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py\n- ruff format --check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py\n\nRules:\n- delay(attempt) is base * factor ** (attempt - 1), capped at max_delay.\n- attempt is 1-based; attempt < 1 raises ValueError.\n- jitter, when given, is applied to the capped delay and its result is clamped to [0.0, max_delay].\n- run calls sleep only between failed attempts, never after the last attempt.\n- run re-raises the last exception unchanged.\n- run with attempts < 1 raises ValueError.\n- Do not inspect existing modules or the harness; implement directly from the interface. After writing the test, run the acceptance pytest immediately.\n- No global state, no network, no new dependencies.\n- Tests cover schedule, cap, jitter clamping, success, retry count, sleep calls, last-error identity, and invalid arguments.\n- Do not edit .claude, scripts, the plan manifest, evidence, CI, or any file\n  outside the allowed paths.\n- No network access, no package installs, no git commit/push/checkout.\n- Write the test first, run the pytest command once to see it fail (red), then\n  implement, then run the acceptance commands again (green).\n- Use one Bash command per call: no ;, &&, ||, pipes, redirection or command\n  substitution. Do not use cat/head/tail/grep; use the Read and Grep tools.\n- Stop when the commands pass. Report changed files and each command's exit\n  code; do not invent results.\n",
+  "prompt_digest": "371e1a97ea9b48b9718af8d7a4ea7812",
+  "worktree": "/home/user/adf-pilot-004e",
+  "base_commit": "1843d22d6763a631ec9b2345572eb2c6390f5f3a",
+  "artifact_commit": "eea77e910216daabccd972a46f6af4d6b8a100d3",
+  "diff_digest": "9d021e94d945fb23949846476f653bfe",
+  "changed_paths": [
+    "src/adf/ops/backoff.py",
+    "tests/plan/test_pilot_backoff.py"
+  ],
+  "artifact_hashes": {
+    "src/adf/ops/backoff.py": "5f221202a01728a621d1ef45878f2dd61e1ad5b03e989b1119f230c73f4bdef4",
+    "tests/plan/test_pilot_backoff.py": "2890e1fa30e674716540d6acd3a4e38570a578e656067f0abbdd7670f3b7be8d"
+  },
+  "harness_changed": [
+    "evidence/tool_events.jsonl"
+  ],
+  "harness_archive_sha256": {
+    "hook_denials.jsonl": "95fc0526d9d0a2e376aea79b86bf50381558330007e36d24b0510e088e120837",
+    "tool_events.jsonl": "b917cb9762d4297cd9740a0926cca6198643352a679ccf8ad37b168fe35c3d0a"
+  },
+  "duration_s": 34.02,
+  "scope_ok": true,
+  "cost_cap_usd": 0.25,
+  "cost_ok": true,
+  "tdd": {
+    "test_write": "2026-12-03T11:54:18.051320+00:00",
+    "source_write": "2026-12-03T11:54:25.152413+00:00",
+    "red_pytest_run": "2026-12-03T11:54:21.899255+00:00",
+    "red_exit_code": 2,
+    "red_observed": true,
+    "events": 6
+  },
+  "review": {
+    "ok": true,
+    "verdict": "ACCEPT",
+    "issues": [],
+    "session_id": "cfcff832-26cd-41d1-8a8b-87801cdd3000",
+    "cost_usd": 0.289743,
+    "attempts": 2
+  },
+  "pilot_passed": true,
+  "promotion_required": "human review and merge of the pilot branch",
+  "result": {
+    "task_id": "PILOT-004",
+    "cwd": "/home/user/adf-pilot-004e",
+    "provenance": {
+      "commit": "1843d22d6763a631ec9b2345572eb2c6390f5f3a",
+      "dirty": true,
+      "claude_code": "2.1.319 (Claude Code)",
+      "endpoint_host": "api.deepseek.com",
+      "configured_model": "deepseek-flash",
+      "python": "3.14.7"
+    },
+    "session": {
+      "session_id": "fe6647cc-ec78-47ab-a0a1-0ce5c5a27a83",
+      "num_turns": 9,
+      "cost_usd": 0.2072752,
+      "model": "deepseek-flash",
+      "text": "Task PILOT-004 (R-BACKOFF-1) implemented.\n\n## Changed files\n- `src/adf/ops/backoff.py` \u2014 new `Backoff` with `delay()` and `run()`\n- `tests/plan/test_pilot_backoff.py` \u2014 12 tests covering schedule, cap, jitter clamping (both bounds), success, retry count, sleep placement, last-error identity, and invalid arguments\n\n## Command results (executed, not asserted)\n| Command | Exit code | Result |\n|---|---|---|\n| `python -m pytest -q tests/plan/test_pilot_backoff.py` (before implementation) | 2 | Collection error: `ModuleNotFoundError: No module named 'adf.ops.backoff'` \u2014 proven red |\n| `python -m pytest -q tests/plan/test_pilot_backoff.py` | 0 | `12 passed in 0.04s` |\n| `ruff check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py` | 0 | `All checks passed!` |\n| `ruff format --check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py` | 0 | `2 files already formatted` |\n\n## Implementation notes\n- `delay(attempt)` = `min(base * factor ** (attempt - 1), max_delay)`; `attempt < 1` raises `ValueError`.\n- Jitter receives the capped delay; its result is clamped to `[0.0, max_delay]`.\n- `run` validates `attempts >= 1`, sleeps only when `attempt < attempts`, and re-raises via bare `raise` so the final exception object is unchanged (identity asserted in tests).\n- Catching `Exception` is confined to the retry boundary and documented in the docstring; `BaseException` (e.g. interrupts) propagates.\n\n## Known limitations\n- Constructor arguments (`base`, `factor`, `max_delay`) are not validated, as the interface does not specify behavior for invalid values; only `attempt`/`attempts` validation was required.\n- The trailing `raise AssertionError(\"unreachable\")` is a static-reachability guard; the loop provably returns or raises for `attempts >= 1`.\n- ADF's own acceptance run remains the independent verdict; no git commit or push was performed."
+    },
+    "gates": [
+      {
+        "command": "python -m pytest -q tests/plan/test_pilot_backoff.py",
+        "passed": true,
+        "detail": "12 passed in 0.04s"
+      },
+      {
+        "command": "ruff check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py",
+        "passed": true,
+        "detail": "All checks passed!"
+      },
+      {
+        "command": "ruff format --check src/adf/ops/backoff.py tests/plan/test_pilot_backoff.py",
+        "passed": true,
+        "detail": "2 files already formatted"
+      }
+    ],
+    "decision": "ACCEPT",
+    "route": "commit",
+    "workflow_state": "VERIFIED",
+    "events": [
+      {
+        "event": "TRANSITION",
+        "to": "SPECIFIED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "IMPACT_ANALYZED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "PLANNED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "TEST_DEFINED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "IMPLEMENTING"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "TESTING"
+      },
+      {
+        "event": "DECISION",
+        "decision": "ACCEPT",
+        "reasons": []
+      },
+      {
+        "event": "TRANSITION",
+        "to": "VERIFIED"
+      }
+    ]
+  }
+}
