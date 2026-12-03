@@ -1,0 +1,123 @@
+{
+  "recorded_at": "2026-12-03T05:47:46.747290+00:00",
+  "spec_path": "pilot/tasks/PILOT-001.yaml",
+  "spec": {
+    "id": "PILOT-001",
+    "title": "Deterministic clock for time-bound tests",
+    "requirement": "R-CLOCK-1",
+    "allowed_paths": [
+      "src/adf/ops/clock.py",
+      "tests/plan/test_pilot_clock.py"
+    ],
+    "acceptance": [
+      "python -m pytest -q tests/plan/test_pilot_clock.py",
+      "ruff check src/adf/ops/clock.py tests/plan/test_pilot_clock.py",
+      "ruff format --check src/adf/ops/clock.py tests/plan/test_pilot_clock.py"
+    ],
+    "budget": {
+      "max_turns": 25,
+      "cost_cap_usd": 1.0,
+      "timeout_s": 600
+    },
+    "risk": "low",
+    "context": "Approval expiry, lease expiry and token TTL tests currently depend on the wall\nclock. Add a small injectable clock so tests can freeze and advance time\nwithout sleeping.\n",
+    "interface": "class Clock(Protocol):\n    def now(self) -> datetime: ...\n\nclass SystemClock:\n    def now(self) -> datetime  # timezone-aware UTC\n\nclass FixedClock:\n    def __init__(self, start: datetime) -> None\n    def now(self) -> datetime  # returns the frozen value\n    def advance(self, seconds: float) -> None  # moves the frozen value\n",
+    "rules": [
+      "now() is always timezone-aware UTC for SystemClock.",
+      "FixedClock rejects naive datetimes.",
+      "advance must accept positive and negative seconds.",
+      "No global state, no network, no new dependencies.",
+      "Tests must cover freeze, advance forward and backward, UTC awareness, and naive-datetime rejection."
+    ]
+  },
+  "spec_digest": "de63a50ecf1292365835225b2125a9ba",
+  "prompt": "You are the ADF implementer subagent for task PILOT-001.\n\nRequirement: R-CLOCK-1\nTitle: Deterministic clock for time-bound tests\n\nContext:\nApproval expiry, lease expiry and token TTL tests currently depend on the wall\nclock. Add a small injectable clock so tests can freeze and advance time\nwithout sleeping.\n\nInterface:\nclass Clock(Protocol):\n    def now(self) -> datetime: ...\n\nclass SystemClock:\n    def now(self) -> datetime  # timezone-aware UTC\n\nclass FixedClock:\n    def __init__(self, start: datetime) -> None\n    def now(self) -> datetime  # returns the frozen value\n    def advance(self, seconds: float) -> None  # moves the frozen value\n\nAllowed paths (only these may be created or modified):\n- src/adf/ops/clock.py\n- tests/plan/test_pilot_clock.py\n\nAcceptance commands (ADF runs these itself; your claim is not the verdict):\n- python -m pytest -q tests/plan/test_pilot_clock.py\n- ruff check src/adf/ops/clock.py tests/plan/test_pilot_clock.py\n- ruff format --check src/adf/ops/clock.py tests/plan/test_pilot_clock.py\n\nRules:\n- now() is always timezone-aware UTC for SystemClock.\n- FixedClock rejects naive datetimes.\n- advance must accept positive and negative seconds.\n- No global state, no network, no new dependencies.\n- Tests must cover freeze, advance forward and backward, UTC awareness, and naive-datetime rejection.\n- Do not edit .claude, scripts, the plan manifest, evidence, CI, or any file\n  outside the allowed paths.\n- No network access, no package installs, no git commit/push/checkout.\n- Write the test first, then implement, and run the acceptance commands.\n- Stop when the commands pass. Report changed files and each command's exit\n  code; do not invent results.\n",
+  "prompt_digest": "9e8fef099bbc7880acdfd5f9d868909b",
+  "worktree": "/home/user/adf-pilot-001b",
+  "changed_paths": [
+    "src/adf/ops/clock.py",
+    "tests/plan/test_pilot_clock.py"
+  ],
+  "harness_changed": [
+    "evidence/hook_denials.jsonl",
+    "evidence/tool_events.jsonl"
+  ],
+  "scope_ok": true,
+  "cost_cap_usd": 1.0,
+  "cost_ok": true,
+  "pilot_passed": true,
+  "result": {
+    "task_id": "PILOT-001",
+    "cwd": "/home/user/adf-pilot-001b",
+    "provenance": {
+      "commit": "1e8d06ed4b14794d240830d292f7bcb8c991d1f9",
+      "dirty": true,
+      "claude_code": "2.1.319 (Claude Code)",
+      "endpoint_host": "api.deepseek.com",
+      "configured_model": "deepseek-flash",
+      "python": "3.14.7"
+    },
+    "session": {
+      "session_id": "9817b567-9317-453f-a890-52c718e22b39",
+      "num_turns": 23,
+      "cost_usd": 0.24577360000000004,
+      "model": "deepseek-flash",
+      "text": "## PILOT-001 \u2014 R-CLOCK-1 implementation report\n\n**Task ID:** PILOT-001 (R-CLOCK-1)\n\n### Changed files\n| File | State |\n|---|---|\n| `src/adf/ops/clock.py` | created |\n| `tests/plan/test_pilot_clock.py` | created |\n\nNo other paths were edited by me. (`evidence/hook_denials.jsonl` and `evidence/tool_events.jsonl` show as modified because the harness hooks write them; I did not touch them.)\n\n### TDD sequence\n1. Wrote `tests/plan/test_pilot_clock.py` first.\n2. Ran it: **exit 2** \u2014 `ModuleNotFoundError: No module named 'adf.ops.clock'` (expected red).\n3. Implemented `src/adf/ops/clock.py`.\n4. Ran acceptance commands.\n\n### Acceptance results\n| Command | Exit code | Result |\n|---|---|---|\n| `python -m pytest -q tests/plan/test_pilot_clock.py` | **0** | 11 passed, 13 dependency deprecation warnings |\n| `ruff check src/adf/ops/clock.py tests/plan/test_pilot_clock.py` | **0** | All checks passed |\n| `ruff format --check src/adf/ops/clock.py tests/plan/test_pilot_clock.py` | **0** | 2 files already formatted |\n\n### Coverage of required cases\n- Freeze: repeated `now()` returns the same value.\n- Advance forward, backward, fractional and cumulative.\n- `SystemClock.now()` is timezone-aware UTC (`tzinfo is UTC`, offset 0) and tracks the wall clock.\n- `FixedClock` rejects naive datetimes (`ValueError` matching \"timezone-aware\"), including microsecond values.\n- Both clocks satisfy the `Clock` protocol (`@runtime_checkable`).\n\n### Known limitations / notes\n- `FixedClock` preserves an aware non-UTC offset rather than normalizing to UTC; the spec only requires UTC for `SystemClock`. This is asserted in a test.\n- `advance` delegates to `timedelta(seconds=...)`, so extreme/non-finite values surface as the standard `OverflowError`; no extra validation was added.\n- Existing expiry code was not wired to the clock because that would require edits outside the allowed paths.\n- No commit, push, network access, or new dependencies; stdlib only."
+    },
+    "gates": [
+      {
+        "command": "python -m pytest -q tests/plan/test_pilot_clock.py",
+        "passed": true,
+        "detail": "11 passed, 13 warnings in 0.03s"
+      },
+      {
+        "command": "ruff check src/adf/ops/clock.py tests/plan/test_pilot_clock.py",
+        "passed": true,
+        "detail": "All checks passed!"
+      },
+      {
+        "command": "ruff format --check src/adf/ops/clock.py tests/plan/test_pilot_clock.py",
+        "passed": true,
+        "detail": "2 files already formatted"
+      }
+    ],
+    "decision": "ACCEPT",
+    "route": "commit",
+    "workflow_state": "VERIFIED",
+    "events": [
+      {
+        "event": "TRANSITION",
+        "to": "SPECIFIED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "IMPACT_ANALYZED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "PLANNED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "TEST_DEFINED"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "IMPLEMENTING"
+      },
+      {
+        "event": "TRANSITION",
+        "to": "TESTING"
+      },
+      {
+        "event": "DECISION",
+        "decision": "ACCEPT",
+        "reasons": []
+      },
+      {
+        "event": "TRANSITION",
+        "to": "VERIFIED"
+      }
+    ]
+  }
+}
