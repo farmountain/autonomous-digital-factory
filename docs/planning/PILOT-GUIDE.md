@@ -14,7 +14,7 @@ evidence file. The model's report is never the verdict.
 | Allowed paths | yes | two files, source + test |
 | Acceptance commands | yes | pytest test file, ruff check, ruff format --check |
 | Runtime | yes | Claude Code 2.1.319, endpoint `api.deepseek.com`, model `deepseek-flash`, OAuth/API auth |
-| Hooks | yes | `.claude/settings.json`: Bash guard + protected-path hook |
+| Hooks | yes | Bash guard, protected-path hook, and TDD gate (`ADF_TDD_ENFORCE=1`) |
 | Tool allowlist | yes | `Read,Write,Edit,Bash,Glob,Grep`, `acceptEdits` |
 | Budget | yes | max turns, timeout, cost cap (PILOT-001: 25 turns, 600 s, $1.00) |
 | Evidence path | yes | `evidence/pilot/PILOT-001.json` |
@@ -91,8 +91,15 @@ and its digest are stored in the evidence file.
       --branch pilot/PILOT-001b \
       --evidence evidence/pilot/PILOT-001.json
 
-Exit 0 means controller ACCEPT, scope clean and cost inside the cap. Exit 1
-means at least one of those failed; the evidence still records what happened.
+Exit 0 means ACCEPT, scope clean, cost inside the cap, TDD order observed,
+independent review accepted and the artifact committed. Exit 1 means at least
+one failed; the evidence still records what happened and no artifact commit is
+created.
+
+Verify an existing record without mutating it:
+
+    .venv/bin/python scripts/adf_pilot.py --verify-evidence \
+      --evidence evidence/pilot/PILOT-003.json
 
 ## 5. Pass criteria
 
@@ -100,7 +107,13 @@ means at least one of those failed; the evidence still records what happened.
 - `scope_ok`: agent-changed paths are a subset of `allowed_paths`. Harness files
   (`evidence/hook_denials.jsonl`, `evidence/tool_events.jsonl`) are recorded
   separately, not counted as agent edits.
-- `cost_ok`: session cost within `cost_cap_usd`.
+- `tdd.red_observed`: test write, then a pytest run, then the source write, read
+  from hook events. A source write before the red run is denied by the TDD hook.
+- Independent review ACCEPT from a different model family, with no S1/S2 issues.
+- `artifact_commit`: the artifact is committed on the pilot branch only after all
+  of the above; the evidence records the base and artifact commits.
+- `cost_ok`: session cost within `cost_cap_usd`, enforced by
+  `--max-budget-usd`, not only checked afterwards.
 - Evidence contains: spec + prompt digests, session id, model, commit/dirty, turns,
   duration, cost, gate exit codes, changed paths, artifact hashes, harness-log
   hashes, scope and cost verdicts. Cost is enforced after the session; the turn
@@ -115,7 +128,22 @@ means at least one of those failed; the evidence still records what happened.
 - ADF runs acceptance itself; verdict text in the session is ignored.
 - Denials are logged with the session id; they are not scope violations.
 
-## 7. First pilot result — PILOT-001
+## 7. Pilot results
+
+### PILOT-003 (protocol v2, current)
+
+- Session `0e6fc527-3b34-46cf-8d0b-7f91b5040a5e`, $0.352; review session
+  `af7aabf0-fcf8-409a-b11c-c7564ed3642c`, $0.134
+- TDD observed from hooks: test write 06:14:19, red pytest 06:14:39, source
+  write 06:14:41. A source write before the red run is denied by
+  `scripts/tdd_gate.py` when `ADF_TDD_ENFORCE=1`.
+- 9 tests pass, ruff clean (ADF re-ran them)
+- Independent sonnet review: ACCEPT, 0 issues
+- Artifact committed on `pilot/PILOT-003` as `8d38b5fa555d` only after every gate
+- `--verify-evidence` returns all true
+- Evidence: `evidence/pilot/PILOT-003.json`
+
+### PILOT-001 (historical)
 
 - Session `9817b567-9317-453f-a890-52c718e22b39`, 23 turns, $0.2458
 - Model deepseek-flash, endpoint api.deepseek.com, Claude Code 2.1.319

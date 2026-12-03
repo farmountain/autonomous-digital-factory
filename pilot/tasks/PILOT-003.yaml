@@ -1,0 +1,39 @@
+id: PILOT-003
+title: Deterministic clock for time-bound tests
+requirement: R-CLOCK-1
+allowed_paths:
+  - src/adf/ops/clock.py
+  - tests/plan/test_pilot_clock.py
+acceptance:
+  - python -m pytest -q tests/plan/test_pilot_clock.py
+  - ruff check src/adf/ops/clock.py tests/plan/test_pilot_clock.py
+  - ruff format --check src/adf/ops/clock.py tests/plan/test_pilot_clock.py
+budget:
+  max_turns: 25
+  cost_cap_usd: 1.0
+  timeout_s: 600
+risk: low
+context: |
+  Approval expiry, lease expiry and token TTL tests currently depend on the wall
+  clock. Add a small injectable clock so tests can freeze and advance time
+  without sleeping.
+
+interface: |
+  class Clock(Protocol):
+      def now(self) -> datetime: ...
+
+  class SystemClock:
+      def now(self) -> datetime  # timezone-aware UTC
+
+  class FixedClock:
+      def __init__(self, start: datetime) -> None
+      def now(self) -> datetime  # returns the frozen value
+      def advance(self, seconds: float) -> None  # moves the frozen value
+
+rules:
+  - now() is always timezone-aware UTC for SystemClock.
+  - FixedClock rejects naive datetimes.
+  - advance must accept positive and negative seconds.
+  - No global state, no network, no new dependencies.
+  - Tests must cover freeze, advance forward and backward, UTC awareness, and
+    naive-datetime rejection.

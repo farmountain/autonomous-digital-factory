@@ -69,7 +69,7 @@ Rules:
 - Write the test first, run the pytest command once to see it fail (red), then
   implement, then run the acceptance commands again (green).
 - Use one Bash command per call: no ;, &&, ||, pipes, redirection or command
-  substitution. Use Read/Grep/Glob to inspect files.
+  substitution. Do not use cat/head/tail/grep; use the Read and Grep tools.
 - Stop when the commands pass. Report changed files and each command's exit
   code; do not invent results.
 """
