@@ -68,15 +68,27 @@ def test_runner_pass_fail_and_not_implemented(tmp_path):
         "test_file": "tests/plan/test_demo.py",
         "evidence_file": "evidence/plan/sessions/W0-D1.json",
         "acceptance": [
-            {"id": "W0-D1-AC1", "statement": "true", "verify": "true"},
-            {"id": "W0-D1-AC2", "statement": "true again", "verify": "true"},
+            {
+                "id": "W0-D1-AC1",
+                "statement": "runs the test",
+                "verify": "pytest -q tests/plan/test_demo.py",
+            },
+            {
+                "id": "W0-D1-AC2",
+                "statement": "runs the test again",
+                "verify": "pytest -q tests/plan/test_demo.py",
+            },
         ],
     }
     failing = {
         **passing,
         "id": "W0-D2",
         "acceptance": [
-            {"id": "W0-D2-AC1", "statement": "false", "verify": "false"},
+            {
+                "id": "W0-D2-AC1",
+                "statement": "no matching test",
+                "verify": "pytest -q tests/plan/test_demo.py -k does_not_exist",
+            },
         ],
     }
     missing = {**passing, "id": "W0-D3", "test_file": "tests/plan/test_absent.py"}
