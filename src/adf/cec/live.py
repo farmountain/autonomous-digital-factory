@@ -80,6 +80,7 @@ class ClaudeCodeClient:
     timeout: float = 600.0
     anthropic: bool = False
     model: str | None = None
+    max_budget_usd: float | None = None
 
     def _environment(self) -> dict[str, str]:
         environment = dict(os.environ)
@@ -111,6 +112,8 @@ class ClaudeCodeClient:
         ]
         if self.model:
             command += ["--model", self.model]
+        if self.max_budget_usd is not None:
+            command += ["--max-budget-usd", str(self.max_budget_usd)]
         completed = subprocess.run(
             command,
             cwd=cwd,
