@@ -32,7 +32,7 @@ evidence/plan/sessions/W10-D*.json.
 | G13 Unknown outcome | PASS | reconcile via re-query |
 | G14 Saga/compensation | PASS | reverse order, manual escalation |
 | G15 ERP independent read-back | PASS | forged read-back rejected |
-| G16 Business evidence graph | PARTIAL — OPEN | evidence refs are returned but no graph assembly |
+| G16 Business evidence graph | PASS (2026-12-01) | graph assembly, provenance and digest bound; tests/plan/test_gap_w10_g16.py |
 
 Limits: fake ERP only; no real SAP/Oracle connector, no currency conversion, no
 tax engine, no multi-line partial invoicing beyond the tested cases.
