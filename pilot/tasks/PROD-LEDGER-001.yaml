@@ -1,0 +1,43 @@
+id: PROD-LEDGER-001
+title: Append-only pilot budget ledger
+requirement: D10 budget policy
+allowed_paths:
+  - src/adf/pilot/__init__.py
+  - src/adf/pilot/ledger.py
+  - tests/plan/test_pilot_ledger.py
+acceptance:
+  - python -m pytest -q tests/plan/test_pilot_ledger.py
+  - ruff check src/adf/pilot tests/plan/test_pilot_ledger.py
+  - ruff format --check src/adf/pilot tests/plan/test_pilot_ledger.py
+budget:
+  max_turns: 12
+  cost_cap_usd: 0.35
+  review_cost_cap_usd: 0.35
+  cumulative_cost_cap_usd: 0.70
+  max_attempts: 3
+  timeout_s: 600
+risk: low
+graph_required: true
+context: |-
+  Implement an append-only, hash-chained pilot budget ledger. Each entry records
+  pilot_id, 1-based attempt, cost_usd and note. The hash is sha256(previous hash
+  + canonical JSON payload). Preflight rejects per-attempt, attempt-count and
+  cumulative overflows. verify() detects tampering. No network, no new deps.
+interface: |-
+  class BudgetExceeded(RuntimeError): ...
+  @dataclass(frozen=True)
+  class BudgetLimits:
+      per_attempt: float
+      cumulative: float
+      attempts: int
+  class BudgetLedger:
+      def __init__(self, path: Path) -> None: ...
+      def append(self, pilot_id: str, attempt: int, cost_usd: float, note: str = "") -> None: ...
+      def spent(self, pilot_id: str) -> float: ...
+      def attempts(self, pilot_id: str) -> int: ...
+      def verify(self) -> bool: ...
+      def preflight(self, pilot_id: str, limits: BudgetLimits, next_cap: float) -> None: ...
+rules:
+  - Test first; observe the import failure, then implement to green.
+  - Do not edit scripts/adf_pilot.py; the controller wires it.
+  - No network, no new dependency, no scope creep.

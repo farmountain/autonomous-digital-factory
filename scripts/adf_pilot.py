@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from adf.cec.live import ClaudeCodeClient, LiveExecution, SessionError, TaskSpec  # noqa: E402
+from adf.pilot.ledger import BudgetExceeded, BudgetLedger, BudgetLimits  # noqa: E402
 
 REQUIRED = ("id", "title", "requirement", "allowed_paths", "acceptance")
 HARNESS_PATHS = {"evidence/hook_denials.jsonl", "evidence/tool_events.jsonl"}
@@ -299,6 +300,16 @@ def main() -> int:
     )
     budget = spec.get("budget", {})
     cost_cap = float(budget.get("cost_cap_usd", 1.0))
+    ledger = BudgetLedger(ROOT / "evidence" / "pilot" / "ledger.jsonl")
+    limits = BudgetLimits(
+        per_attempt=cost_cap,
+        cumulative=float(budget.get("cumulative_cost_cap_usd", cost_cap * 2)),
+        attempts=int(budget.get("max_attempts", 3)),
+    )
+    try:
+        ledger.preflight(str(spec["id"]), limits, cost_cap)
+    except BudgetExceeded as error:
+        raise SystemExit(f"pilot budget refused: {error}") from error
     client = ClaudeCodeClient(
         allowed_tools="Read,Write,Edit,Bash,Glob,Grep",
         permission_mode="acceptEdits",
@@ -317,6 +328,12 @@ def main() -> int:
     scope_ok = set(agent_changed).issubset(allowed)
     cost = result["session"].get("cost_usd") or 0.0
     cost_ok = cost <= cost_cap
+    ledger.append(
+        str(spec["id"]),
+        ledger.attempts(str(spec["id"])) + 1,
+        float(cost),
+        note=str(result["session"].get("session_id", "")),
+    )
 
     source_path = (
         next((path for path in spec["allowed_paths"] if path.startswith("src/")), "")

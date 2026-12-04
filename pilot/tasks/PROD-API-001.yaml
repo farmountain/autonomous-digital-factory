@@ -1,0 +1,33 @@
+id: PROD-API-001
+title: FastAPI health and readiness probes
+requirement: ADR-DEPLOY-001
+allowed_paths:
+  - src/adf/api/__init__.py
+  - src/adf/api/app.py
+  - tests/plan/test_api_health.py
+  - pyproject.toml
+acceptance:
+  - python -m pytest -q tests/plan/test_api_health.py
+  - ruff check src/adf/api tests/plan/test_api_health.py
+  - ruff format --check src/adf/api tests/plan/test_api_health.py
+budget:
+  max_turns: 15
+  cost_cap_usd: 0.40
+  review_cost_cap_usd: 0.35
+  cumulative_cost_cap_usd: 0.75
+  max_attempts: 3
+  timeout_s: 600
+risk: low
+graph_required: true
+context: |-
+  Add the FastAPI control-plane skeleton. /healthz has no dependencies and
+  returns 200. /readyz checks the injected db_ready callable and returns 200 when
+  true, 503 when false. No database connection is opened in the health path yet;
+  the controller wires the real probe. Keep the app importable as adf.api.app:app.
+interface: |-
+  def create_app(*, db_ready: Callable[[], bool]) -> FastAPI: ...
+  app = create_app(db_ready=lambda: False)
+rules:
+  - Controller installs fastapi/uvicorn/httpx before the pilot; do not pip install.
+  - Test first; observe the import failure, then implement to green.
+  - No network, no new cloud dependency, no scope creep.

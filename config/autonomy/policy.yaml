@@ -1,0 +1,31 @@
+# ADF autonomy policy. Owner decisions are in docs/planning/DECISIONS.md.
+level: L3
+scope: code
+
+auto_merge:
+  enabled: true
+  production_auto_deploy: false
+  require:
+    - controller_accept
+    - tdd_red_exit_nonzero
+    - scope_ok
+    - cost_ok
+    - independent_review_accept
+    - evidence_verify
+    - code_graph_evidence
+    - ci_success
+  protected_paths_require_controller: true
+
+escalate_on:
+  - S1_finding
+  - budget_or_attempt_cap
+  - auth_or_credential_required
+  - destructive_or_billable_action
+  - ambiguous_spec
+  - evidence_hash_mismatch
+
+bootstrap_exceptions:
+  pilot/PILOT-004:
+    reason: "Verified before the code-graph gate existed; PR #2 CI passed; owner instructed setup."
+    evidence: evidence/pilot/PILOT-004.json
+    ci_run: 47101105140
