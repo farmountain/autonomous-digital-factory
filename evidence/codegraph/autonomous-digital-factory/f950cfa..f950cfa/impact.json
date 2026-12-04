@@ -1,0 +1,15 @@
+{
+  "target": {
+    "name": "baseline",
+    "file": null
+  },
+  "impactedCount": 0,
+  "risk": "LOW",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "changed_symbols": [],
+  "note": "baseline at current HEAD; no code change in this pack"
+}

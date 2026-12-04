@@ -1,0 +1,3412 @@
+{
+  "modules": [
+    {
+      "from": "src.adf.assets.__init__",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.assets.contract",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.contract",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.assets.contract",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.contract",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.assets.contract",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.assets.contract",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "adf.assets.graph"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "adf.assets.operations"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "adf.assets.registry"
+    },
+    {
+      "from": "src.adf.assets.factory",
+      "to": "adf.assets.verification"
+    },
+    {
+      "from": "src.adf.assets.graph",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.graph",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.assets.graph",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.graph",
+      "to": "networkx"
+    },
+    {
+      "from": "src.adf.assets.graph",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.assets.models",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.models",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.assets.models",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.models",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.assets.operations",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.operations",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.operations",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.assets.operations",
+      "to": "adf.assets.registry"
+    },
+    {
+      "from": "src.adf.assets.registry",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.registry",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.assets.registry",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.registry",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.assets.registry",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.assets.verification",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.assets.verification",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.assets.verification",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.assets.verification",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.assets.verification",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.assets.verification",
+      "to": "adf.assets.models"
+    },
+    {
+      "from": "src.adf.audit.__init__",
+      "to": "adf.audit.event_store"
+    },
+    {
+      "from": "src.adf.audit.__init__",
+      "to": "adf.audit.hash_chain"
+    },
+    {
+      "from": "src.adf.audit.__init__",
+      "to": "adf.audit.provenance"
+    },
+    {
+      "from": "src.adf.audit.event_store",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.audit.event_store",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.audit.event_store",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.audit.event_store",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.audit.event_store",
+      "to": "adf.audit.hash_chain"
+    },
+    {
+      "from": "src.adf.audit.hash_chain",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.audit.hash_chain",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.audit.hash_chain",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.audit.hash_chain",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.audit.hash_chain",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.audit.provenance",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.audit.provenance",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.__init__",
+      "to": "adf.business.ontology"
+    },
+    {
+      "from": "src.adf.business.approval",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.approval",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.business.approval",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.business.approval",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.evidence_graph",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.evidence_graph",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.business.evidence_graph",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.business.evidence_graph",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.invoice_flow",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.invoice_flow",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.invoice_flow",
+      "to": "decimal"
+    },
+    {
+      "from": "src.adf.business.invoice_flow",
+      "to": "adf.business.approval"
+    },
+    {
+      "from": "src.adf.business.invoice_flow",
+      "to": "adf.business.matching"
+    },
+    {
+      "from": "src.adf.business.invoice_flow",
+      "to": "adf.business.transactions"
+    },
+    {
+      "from": "src.adf.business.matching",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.matching",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.matching",
+      "to": "decimal"
+    },
+    {
+      "from": "src.adf.business.matching",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.business.ontology",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.ontology",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.ontology",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.business.registry",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.registry",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.registry",
+      "to": "adf.business.ontology"
+    },
+    {
+      "from": "src.adf.business.saga",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.saga",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.business.saga",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.saga",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.business.transactions",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.business.transactions",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.business.transactions",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.cec.analyzer",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.analyzer",
+      "to": "ast"
+    },
+    {
+      "from": "src.adf.cec.analyzer",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.analyzer",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.cec.benchmark",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.benchmark",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.benchmark",
+      "to": "adf.evaluation.benchmark"
+    },
+    {
+      "from": "src.adf.cec.constitution",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.constitution",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.constitution",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.cec.controller",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.controller",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.controller",
+      "to": "adf.cec.constitution"
+    },
+    {
+      "from": "src.adf.cec.controller",
+      "to": "adf.cec.workflow"
+    },
+    {
+      "from": "src.adf.cec.controller",
+      "to": "adf.cec.workflow"
+    },
+    {
+      "from": "src.adf.cec.evidence",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.evidence",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.cec.evidence",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.evidence",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.cec.hooks",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.hooks",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.langgraph_boundary",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.langgraph_boundary",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.cec.langgraph_boundary",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.langgraph_boundary",
+      "to": "adf.cec.constitution"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "subprocess"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "urllib.parse"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "adf.cec.constitution"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "adf.cec.controller"
+    },
+    {
+      "from": "src.adf.cec.live",
+      "to": "adf.cec.workflow"
+    },
+    {
+      "from": "src.adf.cec.ontology",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.ontology",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.recovery",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.recovery",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.cec.recovery",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.recovery",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.cec.security",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.security",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.cec.security",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.security",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.cec.token",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.token",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.workflow",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.cec.workflow",
+      "to": "shutil"
+    },
+    {
+      "from": "src.adf.cec.workflow",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.cec.workflow",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.cec.workflow",
+      "to": "adf.cec.constitution"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "adf.control.identity"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "adf.control.revocation"
+    },
+    {
+      "from": "src.adf.control.authorization",
+      "to": "adf.control.state"
+    },
+    {
+      "from": "src.adf.control.crash",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.crash_recovery",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.crash_recovery",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.control.crash_recovery",
+      "to": "threading"
+    },
+    {
+      "from": "src.adf.control.crash_recovery",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.control.crash_recovery",
+      "to": "adf.control.evidence_lifecycle"
+    },
+    {
+      "from": "src.adf.control.crash_recovery",
+      "to": "adf.control.evidence_lifecycle"
+    },
+    {
+      "from": "src.adf.control.effect",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.effect",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.control.effect",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.effect",
+      "to": "adf.control.ledger"
+    },
+    {
+      "from": "src.adf.control.effect",
+      "to": "adf.control.provider"
+    },
+    {
+      "from": "src.adf.control.evidence_lifecycle",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.evidence_lifecycle",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.control.evidence_lifecycle",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.control.faults",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.faults",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.control.faults",
+      "to": "adf.control.provider"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "langgraph.graph"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.authorization"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.crash"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.effect"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.identity"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.ledger"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.planner"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.planner"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.revocation"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.state"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.control.task_state"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.planning.delta"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.planning.graph"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.planning.plan"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.planning.specification"
+    },
+    {
+      "from": "src.adf.control.graph",
+      "to": "adf.verifier.adapters"
+    },
+    {
+      "from": "src.adf.control.identity",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.identity",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.control.identity",
+      "to": "hmac"
+    },
+    {
+      "from": "src.adf.control.identity",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.control.identity",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.ledger",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.ledger",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.control.ledger",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.control.ledger",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.control.ledger",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.control.ledger",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.control.live_model",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.live_model",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.control.live_model",
+      "to": "subprocess"
+    },
+    {
+      "from": "src.adf.control.live_model",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.control.live_model",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "adf.planning.plan"
+    },
+    {
+      "from": "src.adf.control.planner",
+      "to": "adf.planning.specification"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.control.provider",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.revocation",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.revocation",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.control.revocation",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.control.revocation",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.control.state",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.state",
+      "to": "operator"
+    },
+    {
+      "from": "src.adf.control.state",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.control.state",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.control.state",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.control.state",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.task_state",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.task_state",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.control.task_state",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.control.witness_service",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.control.witness_service",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.control.witness_service",
+      "to": "threading"
+    },
+    {
+      "from": "src.adf.control.witness_service",
+      "to": "http.server"
+    },
+    {
+      "from": "src.adf.control.witness_service",
+      "to": "urllib.error"
+    },
+    {
+      "from": "src.adf.control.witness_service",
+      "to": "urllib.request"
+    },
+    {
+      "from": "src.adf.core.state_machine",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.core.state_machine",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.core.state_machine",
+      "to": "adf.models.evidence"
+    },
+    {
+      "from": "src.adf.core.state_machine",
+      "to": "adf.models.task"
+    },
+    {
+      "from": "src.adf.deployment.__init__",
+      "to": "adf.deployment.artifact"
+    },
+    {
+      "from": "src.adf.deployment.__init__",
+      "to": "adf.deployment.canary"
+    },
+    {
+      "from": "src.adf.deployment.__init__",
+      "to": "adf.deployment.release"
+    },
+    {
+      "from": "src.adf.deployment.__init__",
+      "to": "adf.deployment.rollback"
+    },
+    {
+      "from": "src.adf.deployment.artifact",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.deployment.artifact",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.deployment.artifact",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.deployment.artifact",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.deployment.canary",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.deployment.canary",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.deployment.canary",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.deployment.release",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.deployment.release",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.deployment.release",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.deployment.rollback",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.deployment.rollback",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "decimal"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.audit.hash_chain"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.business.approval"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.business.evidence_graph"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.business.invoice_flow"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.cec.constitution"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.cec.controller"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.deployment.artifact"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.deployment.release"
+    },
+    {
+      "from": "src.adf.e2e.pipeline",
+      "to": "adf.outcomes.models"
+    },
+    {
+      "from": "src.adf.evaluation.__init__",
+      "to": "adf.evaluation.engine"
+    },
+    {
+      "from": "src.adf.evaluation.__init__",
+      "to": "adf.evaluation.evidence_reader"
+    },
+    {
+      "from": "src.adf.evaluation.__init__",
+      "to": "adf.evaluation.evidence_registry"
+    },
+    {
+      "from": "src.adf.evaluation.__init__",
+      "to": "adf.evaluation.models"
+    },
+    {
+      "from": "src.adf.evaluation.__init__",
+      "to": "adf.evaluation.regression"
+    },
+    {
+      "from": "src.adf.evaluation.__init__",
+      "to": "adf.evaluation.store"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "math"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.benchmark",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "random"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.capstone",
+      "to": "adf.evaluation.benchmark"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "adf.evaluation.evidence_reader"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "adf.evaluation.models"
+    },
+    {
+      "from": "src.adf.evaluation.engine",
+      "to": "adf.evaluation.evidence_reader"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_reader",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_reader",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_reader",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_reader",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_reader",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.evaluation.evidence_registry",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.hardened_store",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.hardened_store",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.hardened_store",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.hardened_store",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.evaluation.hardened_store",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.hardened_store",
+      "to": "adf.evaluation.raw_capture"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "adf.cec.live"
+    },
+    {
+      "from": "src.adf.evaluation.live_runner",
+      "to": "adf.evaluation.benchmark"
+    },
+    {
+      "from": "src.adf.evaluation.models",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.models",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.models",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.evaluation.models",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.evaluation.prereg_control",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.prereg_control",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.prereg_control",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.prereg_control",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.evaluation.prereg_control",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.prereg_control",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.evaluation.preregistration",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.preregistration",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.preregistration",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.preregistration",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.evaluation.preregistration",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.preregistration",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.raw_capture",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.evaluation.raw_store",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.raw_store",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.evaluation.raw_store",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.raw_store",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.raw_store",
+      "to": "adf.evaluation.raw_capture"
+    },
+    {
+      "from": "src.adf.evaluation.regression",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.regression",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.evaluation.store",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.evaluation.store",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.evaluation.store",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.evaluation.store",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.evaluation.store",
+      "to": "adf.evaluation.models"
+    },
+    {
+      "from": "src.adf.governance.__init__",
+      "to": "adf.governance.budget"
+    },
+    {
+      "from": "src.adf.governance.__init__",
+      "to": "adf.governance.policy"
+    },
+    {
+      "from": "src.adf.governance.__init__",
+      "to": "adf.governance.tenant"
+    },
+    {
+      "from": "src.adf.governance.benchmark_protection",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.benchmark_protection",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.benchmark_protection",
+      "to": "adf.learning.hypothesis"
+    },
+    {
+      "from": "src.adf.governance.bias_monitor",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.bias_monitor",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.budget",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.budget",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.governance.budget",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.budget",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.governance.claim_ceiling",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.claims_gate",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.claims_gate",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.claims_reporting",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.claims_reporting",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.cost_accounting",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.improvement_approval",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.improvement_approval",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.improvement_approval",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.governance.output_classification",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.policy",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.policy",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.policy",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.governance.policy",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.governance.provider_receipt",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.provider_receipt",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.governance.provider_receipt",
+      "to": "hmac"
+    },
+    {
+      "from": "src.adf.governance.provider_receipt",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.raw_vs_normalized",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.raw_vs_normalized",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.rubric",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.rubric",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.runtime_image",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.runtime_image",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.governance.runtime_image",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.governance.runtime_image",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.governance.tenant",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.tenant",
+      "to": "sqlite3"
+    },
+    {
+      "from": "src.adf.governance.tenant",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.tenant",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.governance.trust_root",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.trust_root",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.governance.trust_root",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.witness_gate",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.witness_gate",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.governance.witness_gate",
+      "to": "secrets"
+    },
+    {
+      "from": "src.adf.governance.witness_gate",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.governance.witness_server",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.governance.witness_server",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.governance.witness_server",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "subprocess"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "uuid"
+    },
+    {
+      "from": "src.adf.harness.evidence",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.harness.execution",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.harness.execution",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.harness.execution",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.harness.execution",
+      "to": "uuid"
+    },
+    {
+      "from": "src.adf.harness.execution",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.harness.execution",
+      "to": "adf.harness.evidence"
+    },
+    {
+      "from": "src.adf.harness.recovery",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.harness.recovery",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.harness.recovery",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.incident.__init__",
+      "to": "adf.incident.response"
+    },
+    {
+      "from": "src.adf.incident.response",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.incident.response",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.incident.response",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.independent.__init__",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.independent.__init__",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.independent.__init__",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.independent.__init__",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.integration.adapters.audit",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.integration.adapters.audit",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.integration.adapters.audit",
+      "to": "secrets"
+    },
+    {
+      "from": "src.adf.integration.adapters.audit",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.integration.adapters.audit",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.integration.adapters.audit",
+      "to": "adf.integration.adapters.base"
+    },
+    {
+      "from": "src.adf.integration.adapters.base",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.integration.adapters.base",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.integration.adapters.kms",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.integration.adapters.kms",
+      "to": "secrets"
+    },
+    {
+      "from": "src.adf.integration.adapters.kms",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.integration.adapters.kms",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.integration.adapters.kms",
+      "to": "adf.integration.adapters.base"
+    },
+    {
+      "from": "src.adf.integration.adapters.worm",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.integration.adapters.worm",
+      "to": "secrets"
+    },
+    {
+      "from": "src.adf.integration.adapters.worm",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.integration.adapters.worm",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.integration.adapters.worm",
+      "to": "adf.integration.adapters.base"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "tempfile"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.control.evidence_lifecycle"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.evaluation.raw_capture"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.evaluation.raw_store"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.governance.provider_receipt"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.governance.provider_receipt"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.governance.runtime_image"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "adf.governance.witness_server"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "base64"
+    },
+    {
+      "from": "src.adf.integration.evgate",
+      "to": "base64"
+    },
+    {
+      "from": "src.adf.learning.__init__",
+      "to": "adf.learning.experiment"
+    },
+    {
+      "from": "src.adf.learning.__init__",
+      "to": "adf.learning.hypothesis"
+    },
+    {
+      "from": "src.adf.learning.__init__",
+      "to": "adf.learning.lifecycle"
+    },
+    {
+      "from": "src.adf.learning.__init__",
+      "to": "adf.learning.promotion_gate"
+    },
+    {
+      "from": "src.adf.learning.experiment",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.learning.experiment",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.learning.experiment",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.learning.experiment",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.learning.experiment",
+      "to": "adf.learning.hypothesis"
+    },
+    {
+      "from": "src.adf.learning.hypothesis",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.learning.hypothesis",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.learning.hypothesis",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.learning.hypothesis",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.learning.hypothesis",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.learning.lifecycle",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.learning.lifecycle",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.learning.promotion_gate",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.learning.promotion_gate",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.learning.promotion_gate",
+      "to": "adf.evaluation.regression"
+    },
+    {
+      "from": "src.adf.learning.promotion_gate",
+      "to": "adf.governance.improvement_approval"
+    },
+    {
+      "from": "src.adf.learning.promotion_gate",
+      "to": "adf.learning.experiment"
+    },
+    {
+      "from": "src.adf.learning.promotion_gate",
+      "to": "adf.learning.hypothesis"
+    },
+    {
+      "from": "src.adf.learning.strategy",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.learning.strategy",
+      "to": "math"
+    },
+    {
+      "from": "src.adf.learning.strategy",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.mcp.readonly_server",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.mcp.readonly_server",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.mcp.readonly_server",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.mcp.readonly_server",
+      "to": "sys"
+    },
+    {
+      "from": "src.adf.mcp.readonly_server",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.mcp.readonly_server",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.memory.__init__",
+      "to": "adf.memory.models"
+    },
+    {
+      "from": "src.adf.memory.contract",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.memory.contract",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.memory.contract",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.memory.contract",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.memory.contract",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.memory.contract",
+      "to": "adf.memory.models"
+    },
+    {
+      "from": "src.adf.memory.hipcortex",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.memory.hipcortex",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.memory.hipcortex",
+      "to": "adf.memory.contract"
+    },
+    {
+      "from": "src.adf.memory.hipcortex",
+      "to": "adf.memory.models"
+    },
+    {
+      "from": "src.adf.memory.hipcortex_http",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.memory.hipcortex_http",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.memory.hipcortex_http",
+      "to": "urllib.error"
+    },
+    {
+      "from": "src.adf.memory.hipcortex_http",
+      "to": "urllib.parse"
+    },
+    {
+      "from": "src.adf.memory.hipcortex_http",
+      "to": "urllib.request"
+    },
+    {
+      "from": "src.adf.memory.hipcortex_http",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.memory.models",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.memory.models",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.memory.models",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.memory.service",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.memory.service",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.memory.service",
+      "to": "adf.tenants.models"
+    },
+    {
+      "from": "src.adf.models.artifact",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.models.artifact",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.models.artifact",
+      "to": "uuid"
+    },
+    {
+      "from": "src.adf.models.artifact",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.models.evidence",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.models.evidence",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.models.evidence",
+      "to": "uuid"
+    },
+    {
+      "from": "src.adf.models.evidence",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "uuid"
+    },
+    {
+      "from": "src.adf.models.task",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.network.commerce",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.commerce",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.network.commerce",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.network.graph",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.graph",
+      "to": "networkx"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "adf.network.commerce"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "adf.network.models"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "adf.network.negotiation"
+    },
+    {
+      "from": "src.adf.network.logistics",
+      "to": "adf.network.settlement"
+    },
+    {
+      "from": "src.adf.network.models",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.models",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.network.models",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.network.negotiation",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.negotiation",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.network.negotiation",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.network.settlement",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.settlement",
+      "to": "math"
+    },
+    {
+      "from": "src.adf.network.settlement",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.network.settlement",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.network.trust",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.network.trust",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.observability.__init__",
+      "to": "adf.observability.correlation"
+    },
+    {
+      "from": "src.adf.observability.__init__",
+      "to": "adf.observability.logging"
+    },
+    {
+      "from": "src.adf.observability.__init__",
+      "to": "adf.observability.metrics"
+    },
+    {
+      "from": "src.adf.observability.__init__",
+      "to": "adf.observability.redaction"
+    },
+    {
+      "from": "src.adf.observability.__init__",
+      "to": "adf.observability.tracing"
+    },
+    {
+      "from": "src.adf.observability.correlation",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.observability.correlation",
+      "to": "secrets"
+    },
+    {
+      "from": "src.adf.observability.correlation",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "adf.observability.correlation"
+    },
+    {
+      "from": "src.adf.observability.logging",
+      "to": "adf.observability.redaction"
+    },
+    {
+      "from": "src.adf.observability.metrics",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.observability.metrics",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.observability.redaction",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.observability.redaction",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.observability.redaction",
+      "to": "adf.reliability.events"
+    },
+    {
+      "from": "src.adf.observability.tracing",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.observability.tracing",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.observability.tracing",
+      "to": "contextlib"
+    },
+    {
+      "from": "src.adf.observability.tracing",
+      "to": "adf.observability.correlation"
+    },
+    {
+      "from": "src.adf.observability.tracing",
+      "to": "adf.observability.redaction"
+    },
+    {
+      "from": "src.adf.ops.backoff",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.backoff",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.ops.backoff",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.ops.backoff",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.ops.clock",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.clock",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.ops.clock",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "subprocess"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "sys"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "urllib.error"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "urllib.request"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.ops.release",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.ops.retry",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.retry",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.ops.retry",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "base64"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "platform"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "importlib.metadata"
+    },
+    {
+      "from": "src.adf.ops.sbom",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "statistics"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "urllib.error"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "urllib.request"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "concurrent.futures"
+    },
+    {
+      "from": "src.adf.ops.slo",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "os"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "time"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "urllib.error"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "urllib.request"
+    },
+    {
+      "from": "src.adf.ops.telemetry",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.capstone",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.capstone",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.capstone",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.optimization.capstone",
+      "to": "adf.optimization.matching"
+    },
+    {
+      "from": "src.adf.optimization.capstone",
+      "to": "adf.optimization.state"
+    },
+    {
+      "from": "src.adf.optimization.causal",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.causal",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.causal",
+      "to": "adf.outcomes.attribution"
+    },
+    {
+      "from": "src.adf.optimization.matching",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.matching",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.matching",
+      "to": "adf.optimization.state"
+    },
+    {
+      "from": "src.adf.optimization.policy",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.policy",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.policy",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.optimization.reputation",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.reputation",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.state",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.state",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.twin",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.optimization.twin",
+      "to": "math"
+    },
+    {
+      "from": "src.adf.optimization.twin",
+      "to": "random"
+    },
+    {
+      "from": "src.adf.optimization.twin",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.optimization.twin",
+      "to": "adf.optimization.state"
+    },
+    {
+      "from": "src.adf.outcomes.__init__",
+      "to": "adf.outcomes.models"
+    },
+    {
+      "from": "src.adf.outcomes.attribution",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.attribution",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.attribution",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.outcomes.events",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.events",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.outcomes.events",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.outcomes.events",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.finance",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.finance",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.finance",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.outcomes.kpi",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.kpi",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.kpi",
+      "to": "adf.outcomes.models"
+    },
+    {
+      "from": "src.adf.outcomes.measurement",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.measurement",
+      "to": "math"
+    },
+    {
+      "from": "src.adf.outcomes.measurement",
+      "to": "statistics"
+    },
+    {
+      "from": "src.adf.outcomes.measurement",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.measurement",
+      "to": "adf.outcomes.kpi"
+    },
+    {
+      "from": "src.adf.outcomes.models",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.models",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.outcomes.models",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.models",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.outcomes.models",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "adf.outcomes.attribution"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "adf.outcomes.events"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "adf.outcomes.finance"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "adf.outcomes.kpi"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "adf.outcomes.measurement"
+    },
+    {
+      "from": "src.adf.outcomes.report",
+      "to": "adf.outcomes.models"
+    },
+    {
+      "from": "src.adf.pilot.ledger",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.pilot.ledger",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.pilot.ledger",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.pilot.ledger",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.pilot.ledger",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.planning.assumptions",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.planning.assumptions",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.attempts",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.planning.attempts",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.attempts",
+      "to": "adf.planning.delta"
+    },
+    {
+      "from": "src.adf.planning.delta",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.planning.delta",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.planning.delta",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.planning.delta",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.delta",
+      "to": "adf.planning.plan"
+    },
+    {
+      "from": "src.adf.planning.goal",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.graph",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.planning.graph",
+      "to": "networkx"
+    },
+    {
+      "from": "src.adf.planning.inversion",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.planning.inversion",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.loop",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.planning.loop",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.planning.models",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.objectives",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.plan",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.requirements",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.scheduler",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.planning.scheduler",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.planning.scheduler",
+      "to": "networkx"
+    },
+    {
+      "from": "src.adf.planning.scheduler",
+      "to": "adf.planning.graph"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "adf.planning.delta"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "adf.planning.goal"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "adf.planning.plan"
+    },
+    {
+      "from": "src.adf.planning.specification",
+      "to": "adf.planning.requirements"
+    },
+    {
+      "from": "src.adf.planning.validator",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.planning.validator",
+      "to": "adf.planning.delta"
+    },
+    {
+      "from": "src.adf.planning.validator",
+      "to": "adf.planning.graph"
+    },
+    {
+      "from": "src.adf.planning.validator",
+      "to": "adf.planning.plan"
+    },
+    {
+      "from": "src.adf.planning.validator",
+      "to": "adf.planning.requirements"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.backoff"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.cancellation"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.error_budget"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.events"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.health"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.model"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.recovery_metrics"
+    },
+    {
+      "from": "src.adf.reliability.__init__",
+      "to": "adf.reliability.slo"
+    },
+    {
+      "from": "src.adf.reliability.backoff",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.backoff",
+      "to": "random"
+    },
+    {
+      "from": "src.adf.reliability.backoff",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.backoff",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.reliability.cancellation",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.cancellation",
+      "to": "threading"
+    },
+    {
+      "from": "src.adf.reliability.cancellation",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.error_budget",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.error_budget",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.error_budget",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.reliability.error_budget",
+      "to": "adf.reliability.slo"
+    },
+    {
+      "from": "src.adf.reliability.events",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.events",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.reliability.events",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.reliability.events",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.reliability.events",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.reliability.events",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.reliability.health",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.health",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.health",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.reliability.model",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.model",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.model",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.reliability.recovery_metrics",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.recovery_metrics",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.slo",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.reliability.slo",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.reliability.slo",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.reliability.slo",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.reliability.slo",
+      "to": "yaml"
+    },
+    {
+      "from": "src.adf.security.__init__",
+      "to": "adf.security.evidence_signing"
+    },
+    {
+      "from": "src.adf.security.__init__",
+      "to": "adf.security.network_policy"
+    },
+    {
+      "from": "src.adf.security.__init__",
+      "to": "adf.security.sandbox_policy"
+    },
+    {
+      "from": "src.adf.security.__init__",
+      "to": "adf.security.secret_scanner"
+    },
+    {
+      "from": "src.adf.security.__init__",
+      "to": "adf.security.threat_model"
+    },
+    {
+      "from": "src.adf.security.__init__",
+      "to": "adf.security.tool_guard"
+    },
+    {
+      "from": "src.adf.security.evidence_signing",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.security.evidence_signing",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.security.evidence_signing",
+      "to": "hmac"
+    },
+    {
+      "from": "src.adf.security.evidence_signing",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.security.network_policy",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.security.network_policy",
+      "to": "ipaddress"
+    },
+    {
+      "from": "src.adf.security.network_policy",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.security.network_policy",
+      "to": "urllib.parse"
+    },
+    {
+      "from": "src.adf.security.sandbox_policy",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.security.sandbox_policy",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.security.secret_scanner",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.security.secret_scanner",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.security.threat_model",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.security.threat_model",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.security.threat_model",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.security.threat_model",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.security.threat_model",
+      "to": "yaml"
+    },
+    {
+      "from": "src.adf.security.tool_guard",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.security.tool_guard",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.security.tool_guard",
+      "to": "enum"
+    },
+    {
+      "from": "src.adf.tenants.__init__",
+      "to": "adf.tenants.models"
+    },
+    {
+      "from": "src.adf.tenants.factory",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.factory",
+      "to": "collections.abc"
+    },
+    {
+      "from": "src.adf.tenants.factory",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.factory",
+      "to": "adf.tenants.locking"
+    },
+    {
+      "from": "src.adf.tenants.factory",
+      "to": "adf.tenants.operations"
+    },
+    {
+      "from": "src.adf.tenants.factory",
+      "to": "adf.tenants.scheduler"
+    },
+    {
+      "from": "src.adf.tenants.locking",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.locking",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.models",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.models",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.models",
+      "to": "datetime"
+    },
+    {
+      "from": "src.adf.tenants.operations",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.operations",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.project_graph",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.project_graph",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.recovery",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.recovery",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.tenants.recovery",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.recovery",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.tenants.recovery",
+      "to": "adf.tenants.factory"
+    },
+    {
+      "from": "src.adf.tenants.rls",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.rls",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.tenants.rls",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.tenants.rls",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.tenants.scheduler",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.scheduler",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.scoped_store",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.scoped_store",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.tenants.scoped_store",
+      "to": "decimal"
+    },
+    {
+      "from": "src.adf.tenants.scoped_store",
+      "to": "typing"
+    },
+    {
+      "from": "src.adf.tenants.scoped_store",
+      "to": "adf.tenants.models"
+    },
+    {
+      "from": "src.adf.tenants.scoped_store",
+      "to": "adf.tenants.rls"
+    },
+    {
+      "from": "src.adf.tenants.workspace",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.tenants.workspace",
+      "to": "re"
+    },
+    {
+      "from": "src.adf.tenants.workspace",
+      "to": "subprocess"
+    },
+    {
+      "from": "src.adf.tenants.workspace",
+      "to": "dataclasses"
+    },
+    {
+      "from": "src.adf.tenants.workspace",
+      "to": "pathlib"
+    },
+    {
+      "from": "src.adf.verifier.__main__",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.verifier.__main__",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.verifier.__main__",
+      "to": "sys"
+    },
+    {
+      "from": "src.adf.verifier.__main__",
+      "to": "adf.verifier.contract"
+    },
+    {
+      "from": "src.adf.verifier.__main__",
+      "to": "adf.verifier.independent"
+    },
+    {
+      "from": "src.adf.verifier.adapters",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.verifier.adapters",
+      "to": "subprocess"
+    },
+    {
+      "from": "src.adf.verifier.adapters",
+      "to": "sys"
+    },
+    {
+      "from": "src.adf.verifier.adapters",
+      "to": "adf.verifier.contract"
+    },
+    {
+      "from": "src.adf.verifier.adapters",
+      "to": "adf.verifier.independent"
+    },
+    {
+      "from": "src.adf.verifier.contract",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.verifier.contract",
+      "to": "hashlib"
+    },
+    {
+      "from": "src.adf.verifier.contract",
+      "to": "json"
+    },
+    {
+      "from": "src.adf.verifier.contract",
+      "to": "pydantic"
+    },
+    {
+      "from": "src.adf.verifier.independent",
+      "to": "__future__"
+    },
+    {
+      "from": "src.adf.verifier.independent",
+      "to": "networkx"
+    },
+    {
+      "from": "src.adf.verifier.independent",
+      "to": "adf.verifier.contract"
+    }
+  ],
+  "external": [
+    {
+      "name": "pydantic",
+      "declared": true,
+      "spec": "pydantic>=2.7,<3"
+    },
+    {
+      "name": "psycopg",
+      "declared": true,
+      "spec": "psycopg[binary]>=3.2,<4"
+    },
+    {
+      "name": "networkx",
+      "declared": true,
+      "spec": "networkx>=3.3,<4"
+    },
+    {
+      "name": "langgraph",
+      "declared": true,
+      "spec": "langgraph>=1.0,<2"
+    },
+    {
+      "name": "langgraph-checkpoint-sqlite",
+      "declared": true,
+      "spec": "langgraph-checkpoint-sqlite>=3.1,<4"
+    },
+    {
+      "name": "pyyaml",
+      "declared": true,
+      "spec": "pyyaml>=6,<7"
+    }
+  ]
+}
