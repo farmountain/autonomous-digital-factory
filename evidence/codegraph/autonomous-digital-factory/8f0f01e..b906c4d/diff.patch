@@ -1,0 +1,646 @@
+diff --git a/config/autonomy/policy.yaml b/config/autonomy/policy.yaml
+new file mode 100644
+index 0000000..10ed247
+--- /dev/null
++++ b/config/autonomy/policy.yaml
+@@ -0,0 +1,31 @@
++# ADF autonomy policy. Owner decisions are in docs/planning/DECISIONS.md.
++level: L3
++scope: code
++
++auto_merge:
++  enabled: true
++  production_auto_deploy: false
++  require:
++    - controller_accept
++    - tdd_red_exit_nonzero
++    - scope_ok
++    - cost_ok
++    - independent_review_accept
++    - evidence_verify
++    - code_graph_evidence
++    - ci_success
++  protected_paths_require_controller: true
++
++escalate_on:
++  - S1_finding
++  - budget_or_attempt_cap
++  - auth_or_credential_required
++  - destructive_or_billable_action
++  - ambiguous_spec
++  - evidence_hash_mismatch
++
++bootstrap_exceptions:
++  pilot/PILOT-004:
++    reason: "Verified before the code-graph gate existed; PR #2 CI passed; owner instructed setup."
++    evidence: evidence/pilot/PILOT-004.json
++    ci_run: 47101105140
+diff --git a/docs/evidence/11-manifest.sha256 b/docs/evidence/11-manifest.sha256
+index c3aa99e..7c57eeb 100644
+--- a/docs/evidence/11-manifest.sha256
++++ b/docs/evidence/11-manifest.sha256
+@@ -19,6 +19,7 @@ d8cc36cb4c1d8d4dc836b6e6a400c2123d89530ad8801bdcf721d034b16332da  .github/workfl
+ 6074266153ef28ddc7c7d90629e16786cc7dab427f455c778adbb4f6414d4bc6  CLAUDE.md
+ e9e435d4c34c3c9e1c692af868ecf6a86d4dcf4fbd1940efe51e4538b0a22d28  README.md
+ 750de1732b6cb1257b265af585d52dbfde2e89e6bc886727baadf9a77f07a47d  compose.yaml
++ec2ec5d16e37d32c237bfc126f53022b69016bb84ed3a2fac6c04847d3925351  config/autonomy/policy.yaml
+ 9d13ec07971ca577fca4940fe87f02bd2f17a52b7d5bc7462b2fcc402fab3579  config/deployment/release_policy.yaml
+ 1a5aec7cf1b49a8cd4d525bfea6e977e759917a3945e0fe0dc59566395709307  config/governance/budget_policy.yaml
+ d0d76c3b7df97a8d421721b7e4b7783206236cf480848213ff4a8eaa850a5690  config/governance/tenant_policy.yaml
+@@ -53,6 +54,7 @@ a6da73298fbdb005b13342865a37a023df018075fafb1184417a244998a5c4d7  docs/planning/
+ 9bd61db7a21f45d23a96b794900fab75f3bd97a3345557c90a621df27d2fd859  docs/planning/ADF-CHARTER.md
+ 136eb2debe3f7cc32bf9fcf7086a8bf3f6e7fe2105ce2f4effef8a1b318af4ef  docs/planning/CLAUDE-CODE-PROOF.md
+ f524771285b5f7ca6ae5fd9950f074b1e712e5bf1fbae43be7bc5ae92bc5fdba  docs/planning/CODERABBIT-EVALUATION.md
++90236eb3371dbf9c8a93fa874b8911aef48ef67de8f922284eccafbb7c8d296f  docs/planning/DECISIONS.md
+ 9665bd2467fe44c9535d47742000d9fabb9184b26ba75eea76b78bbe65efc455  docs/planning/E2E-GATE.md
+ 8965a04e7542454b715c5f6b29a34ef55b388bb396ca33056911b7e2cdf88d73  docs/planning/GAP-CLOSURE.md
+ 4aa7cc40e621b57a2f87a25c10304bb65972054529123275fff9e937e8ecc3fe  docs/planning/GATE-09-MAPPING.md
+@@ -203,6 +205,7 @@ bde5014da189efca2eea579373384d6c892bde93d0859b51a7cefa79443bdec7  evidence/pilot
+ 461ff1f0d16777ccd12c96000e4a0024ddb36c21ebb233e2be3fe9ae9f482922  evidence/pilot/PILOT-003-worktree/tool_events.jsonl
+ a629a8d6fa84f7c3e46afb2c7563953b2c33839d0f1ce1436e63bd6bb2901398  evidence/pilot/PILOT-003.json
+ 79daef2faaa70a04f23bc8a3d05509443c95fcde63620153598a32f7620513b6  evidence/pilot/PILOT-004-attempt1.json
++541c1c1f9d5e88471223803c2a6e5280a30dde7faf8d77613a62be591fdd360a  evidence/pilot/PILOT-004-promotion.json
+ 95fc0526d9d0a2e376aea79b86bf50381558330007e36d24b0510e088e120837  evidence/pilot/PILOT-004-worktree/hook_denials.jsonl
+ b917cb9762d4297cd9740a0926cca6198643352a679ccf8ad37b168fe35c3d0a  evidence/pilot/PILOT-004-worktree/tool_events.jsonl
+ aefb6cc340cf8ca7883e92513a5a8abac2889342eb26cbada49979e4a562017e  evidence/pilot/PILOT-004.json
+@@ -450,6 +453,8 @@ de63a50ecf1292365835225b2125a9ba708969e1280dbdf02f383ea82818387b  pilot/tasks/PI
+ 6a0ccddd80a9fa40d505a65008035fecd1abe668aae6c78e5359ac4a5081c744  pilot/tasks/PILOT-002.yaml
+ 3d408b3d5d6a666e44ea8001202a3e7fbc161cc1137659cb0ad3ca1561183df8  pilot/tasks/PILOT-003.yaml
+ cf576d0e3ceb338a095cf0c9ce889731e35e6c4657e63ca9cbc7c3c8d5ac0819  pilot/tasks/PILOT-004.yaml
++a48ff0f3194c0f4b322c87298ac9d9070613fbbbf7f355dd94c5f86ae1d25c98  pilot/tasks/PROD-API-001.yaml
++9edbfc3a8067fb4f1499e1b1064f71542f57d1b0b8bfc465bcee1a692fe22951  pilot/tasks/PROD-LEDGER-001.yaml
+ a127731356854b92dfc67283c96ebcf94dc47150b7ec27422df839def870d00a  pyproject.toml
+ 119539915b7867306f0983a4153cd328647fa0e4dfde8a4f7535488066ce5f58  scripts/adf50_live.py
+ 5f47278519ca81a05d6488312a218ed906f10da7f4051b65de8c187c85cca827  scripts/adf50_variance.py
+@@ -457,7 +462,7 @@ ed56de40da9d2da5bd6d31d9081a2fee453d9e3d4e1aa5fc696728dadebb3817  scripts/adf_ce
+ 8812bae7646ceae0c1f847c8d50f816f1cba67c2ff43e942a4e84211cd37623f  scripts/adf_e2e.py
+ b9a94b749b679eb0c7f3512da04a5fce5ad0de5041b201b58b9e05c262a75eec  scripts/adf_gate_a.py
+ 3082fc69ee20a1baedac1ecc0f6f337e12e701bb8d79f2dab591535874f14290  scripts/adf_live_e2e.py
+-7d4e3c7cee17244eed9021411f9d24ae541b4339e82a7f8584418943775da2af  scripts/adf_pilot.py
++b51167077f31b9b9ee7786a06bb27b293285e044bb789b412206137856ce5c3b  scripts/adf_pilot.py
+ 44f1ae468125e13546b84bdeff6c33039334a6160e69ba65e37a07ffb92d985e  scripts/adf_plan_gate_runner.py
+ 387c92f5bc99ae50bedb32a78b5eb8f8e207a5917e5cda5c2d2c909532e2a77b  scripts/adversarial_workshop.py
+ 11c607317485cdfa696a0d4900e1cc361740895fbce57e5c1dbad06fdf50131d  scripts/ag25_rate.py
+@@ -690,6 +695,7 @@ ec5f7d7498c0356a5e246e817433f36885e99e0ce00a782001b17e7aa6bdbdfa  src/adf/observ
+ 3d6464d746fd17a7ec7199641a525746ee5d810b4ba1a155e71f009db79b5df2  src/adf/observability/redaction.py
+ 6d3d9a8f645cbe6fc1d72623a134a609f42576b904d83951fbee1305ed89fa13  src/adf/observability/tracing.py
+ 5f23a0c50354b890bd91a4cee988ad7d19722b402c12d2eeb5ddc45ff38df280  src/adf/ops/__init__.py
++5f221202a01728a621d1ef45878f2dd61e1ad5b03e989b1119f230c73f4bdef4  src/adf/ops/backoff.py
+ beb712c1d5a5cb78ae04d063a8194c2f626d234b7e24766cb90a652b03bbf028  src/adf/ops/clock.py
+ 3c5ea01e11f5d414dbc0835ac2a0915774b73bd23c97718b56f653c5a0264a1d  src/adf/ops/release.py
+ 194381019a984a3d54ab128863c3b49be980c8077c9530914ff4c6ece1405196  src/adf/ops/retry.py
+@@ -711,6 +717,8 @@ cd937fcdc27465dfcbcc419d162e1b08dd555b486b39d5e22279f82c306ee052  src/adf/outcom
+ 84bbd3a0238aae0348ae53749837b76a5950cc6bb5b4c8867ffa77fbf2a05998  src/adf/outcomes/measurement.py
+ 4fe6a7aae14f0dedc53f7be46e12a7e83fb19612ad9a4c4d51cf697c7be59693  src/adf/outcomes/models.py
+ b1a135d39ef0a01841f1e40d4bdaa7c2982d1d915e8f5c38f44570003d105ca7  src/adf/outcomes/report.py
++7b6fa6a3ae271c7a60995c538ddf6258a1cc9c59cf0da650452ab9119fbe7409  src/adf/pilot/__init__.py
++4a675f3ed81c6f0589306a4a75995c22e0e0a580a756eebd32deaad7016f7674  src/adf/pilot/ledger.py
+ c4d210a7cb86cd6027fa811d1ac4984dd2f72248c82f99ac098aad22bb77a347  src/adf/planning/__init__.py
+ 317171a8fbb8f232492e2adedf83bc50333e018cdd9d3315036d0d60bbd8c7e0  src/adf/planning/assumptions.py
+ 74fca17a2620ab40379e67c2461660eb958d7084b1237b32c87ecb01944b6efb  src/adf/planning/attempts.py
+@@ -790,7 +798,9 @@ a0dea2ac54d92ea62c64924e0788cded12b1569d94e665abec4e69878c4b82ea  tests/plan/tes
+ 0174d576eba71ad4eac0aa59ed800b0787e327cc9ac31ac94ad5f96b9e3f004b  tests/plan/test_gap_w7_g14.py
+ ee008dc524dc6ce948286e29406316072d7b415ac76e391e20f24f65664d00bc  tests/plan/test_gap_w7_g4_g5.py
+ 8704dc2f21d0e15ebb1dbd924ac501ea552cf1eb55ddaf6158e148168625a3bd  tests/plan/test_mutation_killers.py
++2890e1fa30e674716540d6acd3a4e38570a578e656067f0abbdd7670f3b7be8d  tests/plan/test_pilot_backoff.py
+ 83b6958a78db5f5dfb8e8e88ee9319254219aa13d2780e1383032165c3b91bf0  tests/plan/test_pilot_clock.py
++75506197182720ccb139d2971c69444ea9b2f35147a20e04527491b8903a04e2  tests/plan/test_pilot_ledger.py
+ c578c3331aa7c174ec8f118194db40ee4178e51216ef7617390ca963212291bf  tests/plan/test_retry.py
+ a1f0ee76b8693f5c3ef896fae8c97d8dd2d1ff6062b301f7a51875378958c651  tests/plan/test_w10_d1.py
+ bfc8c64dd191269f119c7b6d47bdb09d235e51e5d9395c8fbe85d034e43518c7  tests/plan/test_w10_d2.py
+diff --git a/docs/planning/DECISIONS.md b/docs/planning/DECISIONS.md
+new file mode 100644
+index 0000000..3d6d484
+--- /dev/null
++++ b/docs/planning/DECISIONS.md
+@@ -0,0 +1,27 @@
++# Production decisions
++
++Date: 2026-12-04
++Owner instruction: "setup and fulfill the below accordingly" (validation blockers).
++This records what is authorized, what is pending, and what is explicitly not
++authorized. It does not buy a plan, choose a license or authorize cloud spend.
++
++| ID | Decision | Status | Value / note |
++|---|---|---|---|
++| D1 | GitHub plan | PENDING | Private repo currently returns 403 for rulesets. Pro/Team/public choice needed before Phase 1. |
++| D2 | License | PENDING | No license chosen. Legal owner must choose; no distribution change. |
++| D3 | Runtime target | DECIDED | Single-node blue/green first, 12-factor; Kubernetes later. |
++| D4 | Cloud after BytePlus | DEFERRED | Decide after ADR-DEPLOY-001; no provider chosen. |
++| D5 | CodeRabbit | DECIDED | Free CLI only, disabled by default, advisory; no purchase. |
++| D6 | Identity provider | DECIDED | Generic OIDC; Keycloak in CI; production IdP is customer-specific. |
++| D7 | Staging infrastructure | PENDING | No cloud credentials or spend authorized. Phase 3 blocked. |
++| D8 | Production promotion | POLICY | L3 auto-merge for verified code is authorized for this setup. Production auto-deploy is false. Production approval remains false. |
++| D9 | Evidence signing | PENDING | SSH signing key not created/authorized. Evidence remains hash-bound only. |
++| D10 | Pilot budget policy | DECIDED | Per-attempt cap, cumulative 2x approved, maximum 3 attempts. |
++
++## Authorization boundary
++
++- Authorized: Phase 0 repository setup, code-graph baseline, ledger, task cards,
++  policy-authorized merge of an already-verified pilot, Gate A/CI evidence.
++- Not authorized: GitHub plan purchase, license selection, cloud resources or
++  credentials, paid CodeRabbit, production deployment, production approval.
++- Any change to this table needs an explicit owner decision recorded here.
+diff --git a/evidence/pilot/PILOT-004-promotion.json b/evidence/pilot/PILOT-004-promotion.json
+new file mode 100644
+index 0000000..1dbe8fb
+--- /dev/null
++++ b/evidence/pilot/PILOT-004-promotion.json
+@@ -0,0 +1,16 @@
++{
++  "task": "PILOT-004",
++  "artifact_commit": "eea77e910216daabccd972a46f6af4d6b8a100d3",
++  "merge_commit": "f0651e76d402f2d41f23ddf70c8c16be3d3c2274",
++  "merged_into": "main",
++  "approval_policy": "config/autonomy/policy.yaml",
++  "authorization": "owner instruction 2026-12-04: setup and fulfill validation blockers",
++  "exception": "PILOT-004 predates the code_graph_evidence gate; evidence verify all true and PR CI passed",
++  "ci": {
++    "pr_run": 47101105140,
++    "main_run": 47262840816,
++    "main_sha": "5114697137493d9c0d0cc98a54ba6f4d2f6f4e5b"
++  },
++  "tag": "pilot/PILOT-004-passed",
++  "production_approval": false
++}
+\ No newline at end of file
+diff --git a/pilot/tasks/PROD-API-001.yaml b/pilot/tasks/PROD-API-001.yaml
+new file mode 100644
+index 0000000..4499338
+--- /dev/null
++++ b/pilot/tasks/PROD-API-001.yaml
+@@ -0,0 +1,33 @@
++id: PROD-API-001
++title: FastAPI health and readiness probes
++requirement: ADR-DEPLOY-001
++allowed_paths:
++  - src/adf/api/__init__.py
++  - src/adf/api/app.py
++  - tests/plan/test_api_health.py
++  - pyproject.toml
++acceptance:
++  - python -m pytest -q tests/plan/test_api_health.py
++  - ruff check src/adf/api tests/plan/test_api_health.py
++  - ruff format --check src/adf/api tests/plan/test_api_health.py
++budget:
++  max_turns: 15
++  cost_cap_usd: 0.40
++  review_cost_cap_usd: 0.35
++  cumulative_cost_cap_usd: 0.75
++  max_attempts: 3
++  timeout_s: 600
++risk: low
++graph_required: true
++context: |-
++  Add the FastAPI control-plane skeleton. /healthz has no dependencies and
++  returns 200. /readyz checks the injected db_ready callable and returns 200 when
++  true, 503 when false. No database connection is opened in the health path yet;
++  the controller wires the real probe. Keep the app importable as adf.api.app:app.
++interface: |-
++  def create_app(*, db_ready: Callable[[], bool]) -> FastAPI: ...
++  app = create_app(db_ready=lambda: False)
++rules:
++  - Controller installs fastapi/uvicorn/httpx before the pilot; do not pip install.
++  - Test first; observe the import failure, then implement to green.
++  - No network, no new cloud dependency, no scope creep.
+diff --git a/pilot/tasks/PROD-LEDGER-001.yaml b/pilot/tasks/PROD-LEDGER-001.yaml
+new file mode 100644
+index 0000000..2e6a5e3
+--- /dev/null
++++ b/pilot/tasks/PROD-LEDGER-001.yaml
+@@ -0,0 +1,43 @@
++id: PROD-LEDGER-001
++title: Append-only pilot budget ledger
++requirement: D10 budget policy
++allowed_paths:
++  - src/adf/pilot/__init__.py
++  - src/adf/pilot/ledger.py
++  - tests/plan/test_pilot_ledger.py
++acceptance:
++  - python -m pytest -q tests/plan/test_pilot_ledger.py
++  - ruff check src/adf/pilot tests/plan/test_pilot_ledger.py
++  - ruff format --check src/adf/pilot tests/plan/test_pilot_ledger.py
++budget:
++  max_turns: 12
++  cost_cap_usd: 0.35
++  review_cost_cap_usd: 0.35
++  cumulative_cost_cap_usd: 0.70
++  max_attempts: 3
++  timeout_s: 600
++risk: low
++graph_required: true
++context: |-
++  Implement an append-only, hash-chained pilot budget ledger. Each entry records
++  pilot_id, 1-based attempt, cost_usd and note. The hash is sha256(previous hash
++  + canonical JSON payload). Preflight rejects per-attempt, attempt-count and
++  cumulative overflows. verify() detects tampering. No network, no new deps.
++interface: |-
++  class BudgetExceeded(RuntimeError): ...
++  @dataclass(frozen=True)
++  class BudgetLimits:
++      per_attempt: float
++      cumulative: float
++      attempts: int
++  class BudgetLedger:
++      def __init__(self, path: Path) -> None: ...
++      def append(self, pilot_id: str, attempt: int, cost_usd: float, note: str = "") -> None: ...
++      def spent(self, pilot_id: str) -> float: ...
++      def attempts(self, pilot_id: str) -> int: ...
++      def verify(self) -> bool: ...
++      def preflight(self, pilot_id: str, limits: BudgetLimits, next_cap: float) -> None: ...
++rules:
++  - Test first; observe the import failure, then implement to green.
++  - Do not edit scripts/adf_pilot.py; the controller wires it.
++  - No network, no new dependency, no scope creep.
+diff --git a/scripts/adf_pilot.py b/scripts/adf_pilot.py
+index 360e88a..4e6e9e4 100644
+--- a/scripts/adf_pilot.py
++++ b/scripts/adf_pilot.py
+@@ -31,6 +31,7 @@ ROOT = Path(__file__).resolve().parents[1]
+ sys.path.insert(0, str(ROOT / "src"))
+ 
+ from adf.cec.live import ClaudeCodeClient, LiveExecution, SessionError, TaskSpec  # noqa: E402
++from adf.pilot.ledger import BudgetExceeded, BudgetLedger, BudgetLimits  # noqa: E402
+ 
+ REQUIRED = ("id", "title", "requirement", "allowed_paths", "acceptance")
+ HARNESS_PATHS = {"evidence/hook_denials.jsonl", "evidence/tool_events.jsonl"}
+@@ -299,6 +300,16 @@ def main() -> int:
+     )
+     budget = spec.get("budget", {})
+     cost_cap = float(budget.get("cost_cap_usd", 1.0))
++    ledger = BudgetLedger(ROOT / "evidence" / "pilot" / "ledger.jsonl")
++    limits = BudgetLimits(
++        per_attempt=cost_cap,
++        cumulative=float(budget.get("cumulative_cost_cap_usd", cost_cap * 2)),
++        attempts=int(budget.get("max_attempts", 3)),
++    )
++    try:
++        ledger.preflight(str(spec["id"]), limits, cost_cap)
++    except BudgetExceeded as error:
++        raise SystemExit(f"pilot budget refused: {error}") from error
+     client = ClaudeCodeClient(
+         allowed_tools="Read,Write,Edit,Bash,Glob,Grep",
+         permission_mode="acceptEdits",
+@@ -317,6 +328,12 @@ def main() -> int:
+     scope_ok = set(agent_changed).issubset(allowed)
+     cost = result["session"].get("cost_usd") or 0.0
+     cost_ok = cost <= cost_cap
++    ledger.append(
++        str(spec["id"]),
++        ledger.attempts(str(spec["id"])) + 1,
++        float(cost),
++        note=str(result["session"].get("session_id", "")),
++    )
+ 
+     source_path = (
+         next((path for path in spec["allowed_paths"] if path.startswith("src/")), "")
+diff --git a/src/adf/ops/backoff.py b/src/adf/ops/backoff.py
+new file mode 100644
+index 0000000..5bde529
+--- /dev/null
++++ b/src/adf/ops/backoff.py
+@@ -0,0 +1,64 @@
++"""Bounded exponential backoff with injectable jitter and sleep."""
++
++from __future__ import annotations
++
++import time
++from collections.abc import Callable
++from typing import TypeVar
++
++T = TypeVar("T")
++
++
++class Backoff:
++    """Bounded exponential backoff policy with deterministic test seams.
++
++    ``delay`` computes ``base * factor ** (attempt - 1)``, capped at
++    ``max_delay``. An optional ``jitter`` callable receives the capped delay
++    and its result is clamped to ``[0.0, max_delay]``.
++    """
++
++    def __init__(
++        self,
++        base: float = 0.1,
++        factor: float = 2.0,
++        max_delay: float = 5.0,
++        jitter: Callable[[float], float] | None = None,
++    ) -> None:
++        self.base = base
++        self.factor = factor
++        self.max_delay = max_delay
++        self.jitter = jitter
++
++    def delay(self, attempt: int) -> float:
++        """Return the delay before ``attempt`` (1-based)."""
++        if attempt < 1:
++            raise ValueError("attempt must be >= 1")
++        value = self.base * self.factor ** (attempt - 1)
++        capped = min(value, self.max_delay)
++        if self.jitter is None:
++            return capped
++        jittered = self.jitter(capped)
++        return min(max(jittered, 0.0), self.max_delay)
++
++    def run(
++        self,
++        operation: Callable[[], T],
++        *,
++        attempts: int = 3,
++        sleep: Callable[[float], None] = time.sleep,
++    ) -> T:
++        """Run ``operation``, retrying failures and re-raising the last error.
++
++        Catching ``Exception`` is deliberate: this runner is the retry
++        boundary. ``sleep`` is called only between failed attempts.
++        """
++        if attempts < 1:
++            raise ValueError("attempts must be >= 1")
++        for attempt in range(1, attempts + 1):
++            try:
++                return operation()
++            except Exception:
++                if attempt == attempts:
++                    raise
++                sleep(self.delay(attempt))
++        raise AssertionError("unreachable")
+diff --git a/src/adf/pilot/__init__.py b/src/adf/pilot/__init__.py
+new file mode 100644
+index 0000000..916735e
+--- /dev/null
++++ b/src/adf/pilot/__init__.py
+@@ -0,0 +1 @@
++"""Pilot budgeting and evidence helpers."""
+diff --git a/src/adf/pilot/ledger.py b/src/adf/pilot/ledger.py
+new file mode 100644
+index 0000000..0fe6b52
+--- /dev/null
++++ b/src/adf/pilot/ledger.py
+@@ -0,0 +1,83 @@
++"""Append-only hash-chained pilot budget ledger."""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from dataclasses import dataclass
++from pathlib import Path
++
++
++class BudgetExceeded(RuntimeError):
++    """Raised when a pilot would exceed a recorded budget limit."""
++
++
++@dataclass(frozen=True)
++class BudgetLimits:
++    per_attempt: float
++    cumulative: float
++    attempts: int
++
++
++class BudgetLedger:
++    """Append-only, tamper-evident record of pilot spend."""
++
++    def __init__(self, path: Path) -> None:
++        self.path = Path(path)
++
++    def _entries(self) -> list[dict]:
++        if not self.path.is_file():
++            return []
++        return [json.loads(line) for line in self.path.read_text().splitlines() if line]
++
++    def _last_hash(self) -> str:
++        entries = self._entries()
++        return entries[-1]["hash"] if entries else ""
++
++    def spent(self, pilot_id: str) -> float:
++        return sum(
++            float(entry["payload"]["cost_usd"])
++            for entry in self._entries()
++            if entry["payload"]["pilot_id"] == pilot_id
++        )
++
++    def attempts(self, pilot_id: str) -> int:
++        return sum(
++            1 for entry in self._entries() if entry["payload"]["pilot_id"] == pilot_id
++        )
++
++    def append(
++        self, pilot_id: str, attempt: int, cost_usd: float, note: str = ""
++    ) -> None:
++        payload = {
++            "pilot_id": pilot_id,
++            "attempt": attempt,
++            "cost_usd": cost_usd,
++            "note": note,
++        }
++        prev = self._last_hash()
++        body = json.dumps(payload, sort_keys=True, separators=(",", ":"))
++        digest = hashlib.sha256((prev + body).encode()).hexdigest()
++        self.path.parent.mkdir(parents=True, exist_ok=True)
++        with self.path.open("a", encoding="utf-8") as handle:
++            handle.write(
++                json.dumps({"payload": payload, "prev": prev, "hash": digest}) + "\n"
++            )
++
++    def verify(self) -> bool:
++        prev = ""
++        for entry in self._entries():
++            body = json.dumps(entry["payload"], sort_keys=True, separators=(",", ":"))
++            expected = hashlib.sha256((prev + body).encode()).hexdigest()
++            if entry.get("prev") != prev or entry.get("hash") != expected:
++                return False
++            prev = entry["hash"]
++        return True
++
++    def preflight(self, pilot_id: str, limits: BudgetLimits, next_cap: float) -> None:
++        if next_cap > limits.per_attempt:
++            raise BudgetExceeded("per-attempt cap exceeded")
++        if self.attempts(pilot_id) >= limits.attempts:
++            raise BudgetExceeded("attempt cap exceeded")
++        if self.spent(pilot_id) + next_cap > limits.cumulative:
++            raise BudgetExceeded("cumulative cap exceeded")
+diff --git a/tests/plan/test_pilot_backoff.py b/tests/plan/test_pilot_backoff.py
+new file mode 100644
+index 0000000..b63d0f7
+--- /dev/null
++++ b/tests/plan/test_pilot_backoff.py
+@@ -0,0 +1,135 @@
++"""Tests for the bounded exponential backoff policy (R-BACKOFF-1)."""
++
++import pytest
++
++from adf.ops.backoff import Backoff
++
++
++def test_delay_schedule_is_exponential() -> None:
++    backoff = Backoff(base=0.1, factor=2.0, max_delay=5.0)
++
++    assert backoff.delay(1) == pytest.approx(0.1)
++    assert backoff.delay(2) == pytest.approx(0.2)
++    assert backoff.delay(3) == pytest.approx(0.4)
++
++
++def test_delay_is_capped_at_max_delay() -> None:
++    backoff = Backoff(base=1.0, factor=10.0, max_delay=5.0)
++
++    assert backoff.delay(1) == pytest.approx(1.0)
++    assert backoff.delay(2) == pytest.approx(5.0)
++    assert backoff.delay(3) == pytest.approx(5.0)
++
++
++def test_delay_rejects_attempt_below_one() -> None:
++    backoff = Backoff()
++
++    with pytest.raises(ValueError):
++        backoff.delay(0)
++
++    with pytest.raises(ValueError):
++        backoff.delay(-1)
++
++
++def test_jitter_receives_capped_delay_and_is_clamped_high() -> None:
++    seen: list[float] = []
++
++    def jitter(delay: float) -> float:
++        seen.append(delay)
++        return 100.0
++
++    backoff = Backoff(base=10.0, factor=2.0, max_delay=5.0, jitter=jitter)
++
++    assert backoff.delay(1) == pytest.approx(5.0)
++    assert seen == [pytest.approx(5.0)]
++
++
++def test_jitter_is_clamped_low_to_zero() -> None:
++    backoff = Backoff(base=1.0, max_delay=5.0, jitter=lambda _delay: -3.0)
++
++    assert backoff.delay(1) == pytest.approx(0.0)
++
++
++def test_jitter_is_not_applied_when_absent() -> None:
++    backoff = Backoff(base=0.5, factor=2.0, max_delay=5.0)
++
++    assert backoff.delay(2) == pytest.approx(1.0)
++
++
++def test_run_returns_result_without_sleeping_on_success() -> None:
++    sleeps: list[float] = []
++    backoff = Backoff()
++
++    assert backoff.run(lambda: 42, sleep=sleeps.append) == 42
++    assert sleeps == []
++
++
++def test_run_retries_until_success() -> None:
++    sleeps: list[float] = []
++    calls: list[int] = []
++
++    def operation() -> str:
++        calls.append(1)
++        if len(calls) < 3:
++            raise RuntimeError("transient")
++        return "ok"
++
++    result = Backoff(base=0.1).run(operation, attempts=3, sleep=sleeps.append)
++
++    assert result == "ok"
++    assert len(calls) == 3
++    assert sleeps == pytest.approx([0.1, 0.2])
++
++
++def test_run_does_not_sleep_after_last_attempt() -> None:
++    sleeps: list[float] = []
++    calls: list[int] = []
++
++    def operation() -> None:
++        calls.append(1)
++        raise RuntimeError("always")
++
++    with pytest.raises(RuntimeError):
++        Backoff().run(operation, attempts=2, sleep=sleeps.append)
++
++    assert len(calls) == 2
++    assert sleeps == pytest.approx([0.1])
++
++
++def test_run_single_attempt_failure_does_not_sleep() -> None:
++    sleeps: list[float] = []
++    error = RuntimeError("only")
++
++    def operation() -> None:
++        raise error
++
++    with pytest.raises(RuntimeError) as excinfo:
++        Backoff().run(operation, attempts=1, sleep=sleeps.append)
++
++    assert excinfo.value is error
++    assert sleeps == []
++
++
++def test_run_reraises_last_exception_unchanged() -> None:
++    sleeps: list[float] = []
++    errors = [RuntimeError("first"), RuntimeError("second"), RuntimeError("third")]
++    pending = iter(errors)
++
++    def operation() -> None:
++        raise next(pending)
++
++    with pytest.raises(RuntimeError) as excinfo:
++        Backoff().run(operation, attempts=3, sleep=sleeps.append)
++
++    assert excinfo.value is errors[-1]
++    assert sleeps == pytest.approx([0.1, 0.2])
++
++
++def test_run_rejects_attempts_below_one() -> None:
++    backoff = Backoff()
++
++    with pytest.raises(ValueError):
++        backoff.run(lambda: 1, attempts=0)
++
++    with pytest.raises(ValueError):
++        backoff.run(lambda: 1, attempts=-1)
+diff --git a/tests/plan/test_pilot_ledger.py b/tests/plan/test_pilot_ledger.py
+new file mode 100644
+index 0000000..a8a7e23
+--- /dev/null
++++ b/tests/plan/test_pilot_ledger.py
+@@ -0,0 +1,37 @@
++from pathlib import Path
++
++import pytest
++
++from adf.pilot.ledger import BudgetExceeded, BudgetLedger, BudgetLimits
++
++
++def test_preflight_allows_under_cumulative(tmp_path: Path):
++    ledger = BudgetLedger(tmp_path / "ledger.jsonl")
++    ledger.append("P", 1, 0.5)
++    ledger.preflight(
++        "P", BudgetLimits(per_attempt=1.0, cumulative=2.0, attempts=3), 0.5
++    )
++    assert ledger.spent("P") == 0.5
++
++
++def test_preflight_refuses_cumulative_overflow(tmp_path: Path):
++    ledger = BudgetLedger(tmp_path / "ledger.jsonl")
++    ledger.append("P", 1, 1.5)
++    with pytest.raises(BudgetExceeded, match="cumulative"):
++        ledger.preflight("P", BudgetLimits(1.0, 2.0, 3), 0.6)
++
++
++def test_preflight_refuses_attempt_overflow(tmp_path: Path):
++    ledger = BudgetLedger(tmp_path / "ledger.jsonl")
++    for attempt in range(3):
++        ledger.append("P", attempt + 1, 0.1)
++    with pytest.raises(BudgetExceeded, match="attempt"):
++        ledger.preflight("P", BudgetLimits(1.0, 2.0, 3), 0.1)
++
++
++def test_tamper_is_detected(tmp_path: Path):
++    path = tmp_path / "ledger.jsonl"
++    ledger = BudgetLedger(path)
++    ledger.append("P", 1, 0.2)
++    path.write_text(path.read_text().replace("0.2", "0.1"))
++    assert ledger.verify() is False

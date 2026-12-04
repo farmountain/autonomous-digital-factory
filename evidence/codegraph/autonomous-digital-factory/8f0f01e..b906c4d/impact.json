@@ -1,0 +1,27 @@
+{
+  "target": {
+    "id": "Method:src/adf/pilot/ledger.py:BudgetLedger.preflight#3",
+    "name": "preflight",
+    "type": "Method",
+    "filePath": "src/adf/pilot/ledger.py"
+  },
+  "direction": "upstream",
+  "impactedCount": 0,
+  "risk": "LOW",
+  "summary": {
+    "direct": 0,
+    "processes_affected": 0,
+    "modules_affected": 0
+  },
+  "affected_processes": [],
+  "affected_modules": [],
+  "byDepth": {},
+  "changed_symbols": [
+    {
+      "name": "BudgetLedger.preflight",
+      "file": "src/adf/pilot/ledger.py",
+      "kind": "method"
+    }
+  ],
+  "note": "new budget ledger helper; no production caller yet"
+}

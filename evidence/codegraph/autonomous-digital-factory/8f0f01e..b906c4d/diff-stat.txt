@@ -1,0 +1,25 @@
+ config/autonomy/policy.yaml             |  31 ++++++++
+ docs/evidence/11-manifest.sha256        |  12 ++-
+ docs/planning/DECISIONS.md              |  27 +++++++
+ evidence/pilot/PILOT-004-promotion.json |  16 ++++
+ pilot/tasks/PROD-API-001.yaml           |  33 ++++++++
+ pilot/tasks/PROD-LEDGER-001.yaml        |  43 ++++++++++
+ scripts/adf_pilot.py                    |  17 ++++
+ src/adf/ops/backoff.py                  |  64 +++++++++++++++
+ src/adf/pilot/__init__.py               |   1 +
+ src/adf/pilot/ledger.py                 |  83 ++++++++++++++++++++
+ tests/plan/test_pilot_backoff.py        | 135 ++++++++++++++++++++++++++++++++
+ tests/plan/test_pilot_ledger.py         |  37 +++++++++
+ 12 files changed, 498 insertions(+), 1 deletion(-)
+A	config/autonomy/policy.yaml
+M	docs/evidence/11-manifest.sha256
+A	docs/planning/DECISIONS.md
+A	evidence/pilot/PILOT-004-promotion.json
+A	pilot/tasks/PROD-API-001.yaml
+A	pilot/tasks/PROD-LEDGER-001.yaml
+M	scripts/adf_pilot.py
+A	src/adf/ops/backoff.py
+A	src/adf/pilot/__init__.py
+A	src/adf/pilot/ledger.py
+A	tests/plan/test_pilot_backoff.py
+A	tests/plan/test_pilot_ledger.py
