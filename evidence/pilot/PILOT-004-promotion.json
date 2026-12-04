@@ -1,0 +1,16 @@
+{
+  "task": "PILOT-004",
+  "artifact_commit": "eea77e910216daabccd972a46f6af4d6b8a100d3",
+  "merge_commit": "f0651e76d402f2d41f23ddf70c8c16be3d3c2274",
+  "merged_into": "main",
+  "approval_policy": "config/autonomy/policy.yaml",
+  "authorization": "owner instruction 2026-12-04: setup and fulfill validation blockers",
+  "exception": "PILOT-004 predates the code_graph_evidence gate; evidence verify all true and PR CI passed",
+  "ci": {
+    "pr_run": 47101105140,
+    "main_run": 47262840816,
+    "main_sha": "5114697137493d9c0d0cc98a54ba6f4d2f6f4e5b"
+  },
+  "tag": "pilot/PILOT-004-passed",
+  "production_approval": false
+}
