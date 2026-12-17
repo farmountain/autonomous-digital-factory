@@ -58,14 +58,19 @@ class GoalContract:
 
     @staticmethod
     def compute_sha(
+        goal_contract_id: str,
+        version: str,
         intent: str,
         boundaries: tuple[str, ...],
         criteria: tuple[AcceptanceCriterion, ...],
         authorization_scope: tuple[str, ...],
         economic_budget: float,
+        frozen_at: str,
     ) -> str:
         material = json.dumps(
             {
+                "goal_contract_id": goal_contract_id,
+                "version": version,
                 "intent": intent,
                 "boundaries": list(boundaries),
                 "criteria": [
@@ -78,6 +83,7 @@ class GoalContract:
                 ],
                 "authorization_scope": list(authorization_scope),
                 "economic_budget": economic_budget,
+                "frozen_at": frozen_at,
             },
             sort_keys=True,
             separators=(",", ":"),
@@ -91,11 +97,14 @@ class GoalContract:
             return False
         try:
             actual = self.compute_sha(
+                goal_contract_id=self.goal_contract_id,
+                version=self.version,
                 intent=self.intent,
                 boundaries=self.boundaries,
                 criteria=self.acceptance_criteria,
                 authorization_scope=self.authorization_scope,
                 economic_budget=self.economic_budget,
+                frozen_at=self.frozen_at,
             )
         except (TypeError, ValueError):
             return False
