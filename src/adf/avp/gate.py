@@ -7,6 +7,7 @@ strings and self-reported success are never accepted as evidence.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import math
 from collections.abc import Callable
 from datetime import datetime, timezone
@@ -31,7 +32,7 @@ def _verify_evidence(
     if not references:
         return False, (), ("no evidence references supplied",)
     if resolver is None:
-        return False, tuple(ref.evidence_id for ref in references), (
+        return False, tuple(ref.evidence_id for ref in references if isinstance(ref, EvidenceReference)), (
             "independent evidence resolver unavailable",
         )
 
@@ -53,7 +54,7 @@ def _verify_evidence(
             reasons.append(f"evidence unavailable: {reference.evidence_id}")
             continue
         actual = hashlib.sha256(payload).hexdigest()
-        if not hashlib.compare_digest(actual, reference.sha256):
+        if not hmac.compare_digest(actual, reference.sha256):
             reasons.append(f"evidence digest mismatch: {reference.evidence_id}")
             continue
         verified.append(f"{reference.evidence_id}:{actual}")
