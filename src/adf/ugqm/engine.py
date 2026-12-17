@@ -1,17 +1,11 @@
 """Deterministic UGQM Minimal Engine.
 
-Implements the nine-question discipline of UGC v0.1 as pure rules:
-- Intent must be non-empty and specific.
-- At least one measurable mandatory acceptance criterion.
-- Authorization scope declared.
-- Economic budget declared (can be 0 for free local runs).
-- Boundaries listed (can be empty).
-
-Returns QUALIFIED + frozen GoalContract only when all mandatory checks pass.
+Implements the nine-question discipline of UGC v0.1 as pure rules.
 """
 
 from __future__ import annotations
 
+import math
 from datetime import datetime, timezone
 from uuid import uuid4
 
@@ -35,12 +29,19 @@ def qualify_goal(
     """Qualify a goal into a frozen GoalContract or reject it."""
     reasons: list[str] = []
 
-    if not intent or not intent.strip():
-        reasons.append("intent is empty")
-    if economic_budget < 0:
-        reasons.append("economic_budget cannot be negative")
-    if not authorization_scope:
-        reasons.append("authorization_scope is empty")
+    if not isinstance(intent, str) or not intent.strip():
+        reasons.append("intent is empty or invalid")
+    if (
+        isinstance(economic_budget, bool)
+        or not isinstance(economic_budget, (int, float))
+        or not math.isfinite(economic_budget)
+        or economic_budget < 0
+    ):
+        reasons.append("economic_budget must be finite and non-negative")
+    if not authorization_scope or not all(
+        isinstance(item, str) and item.strip() for item in authorization_scope
+    ):
+        reasons.append("authorization_scope is empty or invalid")
 
     criteria: list[AcceptanceCriterion] = []
     for raw in acceptance_criteria:
@@ -53,17 +54,17 @@ def qualify_goal(
                     mandatory=bool(raw.get("mandatory", True)),
                 )
             )
-        except (KeyError, ValueError) as exc:
+        except (KeyError, TypeError, ValueError) as exc:
             reasons.append(f"invalid criterion: {exc}")
 
     if not criteria:
         reasons.append("no acceptance criteria supplied")
     else:
-        for c in criteria:
-            if not c.mandatory:
-                reasons.append(f"criterion {c.id} is not mandatory; all must be")
-            if not c.measurement.strip():
-                reasons.append(f"criterion {c.id} has empty measurement")
+        for criterion in criteria:
+            if not criterion.mandatory:
+                reasons.append(f"criterion {criterion.id} is not mandatory; all must be")
+            if not criterion.measurement.strip():
+                reasons.append(f"criterion {criterion.id} has empty measurement")
 
     if reasons:
         return QualificationResult(
@@ -75,9 +76,10 @@ def qualify_goal(
     criteria_tuple = tuple(criteria)
     boundaries_tuple = tuple(boundaries or ())
     scope_tuple = tuple(authorization_scope)
+    normalized_intent = intent.strip()
 
     sha = GoalContract.compute_sha(
-        intent=intent.strip(),
+        intent=normalized_intent,
         boundaries=boundaries_tuple,
         criteria=criteria_tuple,
         authorization_scope=scope_tuple,
@@ -87,7 +89,7 @@ def qualify_goal(
     contract = GoalContract(
         goal_contract_id=str(uuid4()),
         version=version,
-        intent=intent.strip(),
+        intent=normalized_intent,
         boundaries=boundaries_tuple,
         acceptance_criteria=criteria_tuple,
         authorization_scope=scope_tuple,
