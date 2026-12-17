@@ -2,12 +2,18 @@
 
 import hashlib
 from dataclasses import replace
+from datetime import UTC, datetime
 
 import pytest
 
 from adf.avp import run_avp_gate
 from adf.contracts.goal import GoalContract, QualificationStatus
-from adf.contracts.receipt import EngineStatus, EvidenceReference
+from adf.contracts.receipt import (
+    EngineResult,
+    EngineStatus,
+    EvidenceReference,
+    VerificationReceipt,
+)
 from adf.ugqm import qualify_goal
 
 
@@ -180,6 +186,34 @@ def test_receipt_tampering_is_detected():
     tampered = replace(receipt, sha256="0" * 64)
     assert not tampered.verify_sha()
 
+
+
+def test_goal_contract_version_is_bound_into_digest():
+    original = _contract()
+    tampered = replace(original, version="ugc-v999")
+    assert not tampered.verify_sha()
+
+
+def test_receipt_rejects_duplicate_engine_entries():
+    engines = (
+        EngineResult("goal", EngineStatus.PASS, ()),
+        EngineResult("authorization", EngineStatus.PASS, ()),
+        EngineResult("execution", EngineStatus.PASS, ()),
+        EngineResult("outcome", EngineStatus.PASS, ()),
+        EngineResult("economic", EngineStatus.PASS, ()),
+        EngineResult("goal", EngineStatus.PASS, ()),
+    )
+    with pytest.raises(ValueError):
+        VerificationReceipt(
+            receipt_id="receipt-duplicate",
+            goal_contract_id="goal-001",
+            goal_contract_sha="0" * 64,
+            execution_id="execution-001",
+            code_version="synthetic-v1",
+            engines=engines,
+            conjunctive_pass=True,
+            issued_at=datetime.now(UTC).isoformat(),
+        )
 
 def test_goal_contract_rejects_invalid_budget_at_construction():
     with pytest.raises(ValueError):
