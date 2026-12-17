@@ -56,6 +56,7 @@ def _run(contract=None, *, actions=None, cost=0.5, resolver=True):
 
     def evidence_resolver(ref):
         return payloads.get(ref.evidence_id)
+
     return run_avp_gate(
         contract=contract,
         execution_id="execution-001",
@@ -128,6 +129,7 @@ def test_missing_independent_evidence_resolver_is_unknown():
 
 def test_untyped_evidence_is_not_accepted():
     contract = _contract()
+
     def resolver(_reference):
         return b"untrusted executor text"
 
@@ -177,11 +179,11 @@ def test_evidence_digest_mismatch_is_fail_not_unknown():
     assert outcome.status is EngineStatus.FAIL
     assert not receipt.conjunctive_pass
 
+
 def test_receipt_tampering_is_detected():
     receipt = _run()
     tampered = replace(receipt, sha256="0" * 64)
     assert not tampered.verify_sha()
-
 
 
 def test_goal_contract_version_is_bound_into_digest():
