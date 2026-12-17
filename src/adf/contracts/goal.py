@@ -8,10 +8,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
-from enum import StrEnum
-from uuid import uuid4
 
 
 class QualificationStatus(StrEnum):
@@ -51,6 +50,13 @@ class GoalContract:
             raise ValueError("at least one acceptance criterion is required")
         if not all(c.mandatory for c in self.acceptance_criteria):
             raise ValueError("all criteria in a frozen contract must be mandatory")
+        if (
+            isinstance(self.economic_budget, bool)
+            or not isinstance(self.economic_budget, (int, float))
+            or not math.isfinite(self.economic_budget)
+            or self.economic_budget < 0
+        ):
+            raise ValueError("economic_budget must be finite and non-negative")
 
     @staticmethod
     def compute_sha(
@@ -73,8 +79,25 @@ class GoalContract:
             },
             sort_keys=True,
             separators=(",", ":"),
+            allow_nan=False,
         )
         return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
+    def verify_sha(self) -> bool:
+        """Recompute the frozen contract digest instead of trusting its stored claim."""
+        if not re.fullmatch(r"[0-9a-f]{64}", self.sha256):
+            return False
+        try:
+            actual = self.compute_sha(
+                intent=self.intent,
+                boundaries=self.boundaries,
+                criteria=self.acceptance_criteria,
+                authorization_scope=self.authorization_scope,
+                economic_budget=self.economic_budget,
+            )
+        except (TypeError, ValueError):
+            return False
+        return hashlib.compare_digest(actual, self.sha256)
 
 
 @dataclass(frozen=True)
