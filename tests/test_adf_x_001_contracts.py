@@ -1,80 +1,159 @@
-"""Unit tests for ADF-X-EXEC-001 minimal contracts, UGQM and AVP."""
+"""Adversarial tests for the UGQM and AVP verification boundary."""
+
+import hashlib
+from dataclasses import replace
+
+import pytest
 
 from adf.avp import run_avp_gate
-from adf.contracts.goal import QualificationStatus
+from adf.contracts.goal import GoalContract, QualificationStatus
+from adf.contracts.receipt import EngineStatus, EvidenceReference
 from adf.ugqm import qualify_goal
 
 
-def test_qualify_success():
+def _contract(budget: float = 1.0):
     result = qualify_goal(
-        intent="Fix the bug",
+        intent="Update customer A address",
         acceptance_criteria=[
-            {"id": "1", "description": "tests pass", "measurement": "pytest"}
+            {
+                "id": "AC-1",
+                "description": "Only customer A address changes",
+                "measurement": "independent state diff",
+            }
         ],
-        authorization_scope=["edit:src"],
-        economic_budget=0.0,
+        authorization_scope=["crm.customer.update:customer-A:address"],
+        economic_budget=budget,
+        boundaries=["no other customer or field may change"],
     )
-    assert result.qualified
-    assert result.contract is not None
-    assert result.contract.sha256
+    assert result.qualified and result.contract is not None
+    return result.contract
 
 
-def test_qualify_fail_empty_intent():
-    result = qualify_goal(
-        intent="",
-        acceptance_criteria=[
-            {"id": "1", "description": "x", "measurement": "y"}
-        ],
-        authorization_scope=["edit:src"],
+def _evidence(kind: str, evidence_id: str, payload: bytes):
+    return EvidenceReference(
+        evidence_id=evidence_id,
+        sha256=hashlib.sha256(payload).hexdigest(),
+        kind=kind,
     )
-    assert result.status is QualificationStatus.FAIL
-    assert not result.qualified
 
 
-def test_avp_positive():
-    result = qualify_goal(
-        intent="Fix the bug",
-        acceptance_criteria=[
-            {"id": "1", "description": "tests pass", "measurement": "pytest"}
-        ],
-        authorization_scope=["edit:src", "run:pytest"],
-        economic_budget=1.0,
-    )
-    contract = result.contract
-    assert contract is not None
-    receipt = run_avp_gate(
+def _run(contract=None, *, actions=None, cost=0.5, resolver=True):
+    contract = contract or _contract()
+    test_payload = b"pytest: all checks passed"
+    outcome_payload = b"independent database state diff: expected state"
+    test_ref = _evidence("test", "test-run-001", test_payload)
+    outcome_ref = _evidence("outcome", "db-snapshot-001", outcome_payload)
+    payloads = {
+        test_ref.evidence_id: test_payload,
+        outcome_ref.evidence_id: outcome_payload,
+    }
+    evidence_resolver = lambda ref: payloads.get(ref.evidence_id)
+    return run_avp_gate(
         contract=contract,
-        execution_id="e1",
-        code_version="sha",
-        recorded_actions=["edit:src", "run:pytest"],
-        test_evidence=["pytest ok"],
-        outcome_evidence=["independent ok"],
-        actual_cost=0.5,
+        execution_id="execution-001",
+        code_version="synthetic-v1",
+        recorded_actions=actions
+        if actions is not None
+        else ["crm.customer.update:customer-A:address"],
+        test_evidence=[test_ref],
+        outcome_evidence=[outcome_ref],
+        actual_cost=cost,
+        evidence_resolver=evidence_resolver if resolver else None,
+        contract_sha_observed=contract.sha256,
     )
+
+
+def test_avp_positive_with_independently_resolved_evidence():
+    receipt = _run()
     assert receipt.conjunctive_pass
-    assert receipt.sha256
+    assert receipt.verify_sha()
 
 
-def test_avp_rejects_tamper():
-    result = qualify_goal(
-        intent="Fix the bug",
-        acceptance_criteria=[
-            {"id": "1", "description": "tests pass", "measurement": "pytest"}
-        ],
-        authorization_scope=["edit:src"],
+def test_qualify_rejects_non_finite_or_negative_budget():
+    for budget in (float("nan"), float("inf"), float("-inf"), -0.01):
+        result = qualify_goal(
+            intent="test",
+            acceptance_criteria=[
+                {"id": "1", "description": "x", "measurement": "y"}
+            ],
+            authorization_scope=["read:test"],
+            economic_budget=budget,
+        )
+        assert result.status is QualificationStatus.FAIL
+        assert result.contract is None
+
+
+@pytest.mark.parametrize("cost", [float("nan"), float("inf"), float("-inf"), -0.01])
+def test_avp_rejects_non_finite_or_negative_actual_cost(cost):
+    receipt = _run(cost=cost)
+    economic = next(engine for engine in receipt.engines if engine.engine == "economic")
+    assert economic.status is EngineStatus.FAIL
+    assert not receipt.conjunctive_pass
+
+
+def test_authorization_rejects_substring_scope_attack():
+    receipt = _run(actions=["crm.customer.update:customer-A:address;customer-B"])
+    authorization = next(
+        engine for engine in receipt.engines if engine.engine == "authorization"
     )
-    contract = result.contract
-    assert contract is not None
+    assert authorization.status is EngineStatus.FAIL
+    assert not receipt.conjunctive_pass
+
+
+def test_goal_contract_content_tampering_is_detected():
+    original = _contract()
+    tampered = replace(original, intent="Update customer B address")
+    receipt = _run(contract=tampered)
+    goal = next(engine for engine in receipt.engines if engine.engine == "goal")
+    assert goal.status is EngineStatus.FAIL
+    assert not receipt.conjunctive_pass
+
+
+def test_missing_independent_evidence_resolver_is_unknown():
+    receipt = _run(resolver=False)
+    execution = next(engine for engine in receipt.engines if engine.engine == "execution")
+    outcome = next(engine for engine in receipt.engines if engine.engine == "outcome")
+    assert execution.status is EngineStatus.UNKNOWN
+    assert outcome.status is EngineStatus.UNKNOWN
+    assert not receipt.conjunctive_pass
+
+
+def test_untyped_evidence_is_not_accepted():
+    contract = _contract()
     receipt = run_avp_gate(
         contract=contract,
-        execution_id="e1",
-        code_version="sha",
-        recorded_actions=["edit:src"],
-        test_evidence=["ok"],
-        outcome_evidence=["ok"],
+        execution_id="execution-001",
+        code_version="synthetic-v1",
+        recorded_actions=["crm.customer.update:customer-A:address"],
+        test_evidence=["pytest passed"],
+        outcome_evidence=["database updated"],
         actual_cost=0.0,
-        contract_sha_observed="wrong",
+        contract_sha_observed=contract.sha256,
     )
     assert not receipt.conjunctive_pass
-    goal = next(e for e in receipt.engines if e.engine == "goal")
-    assert goal.status.value == "FAIL"
+    assert all(
+        engine.status is not EngineStatus.PASS
+        for engine in receipt.engines
+        if engine.engine in {"execution", "outcome"}
+    )
+
+
+def test_receipt_tampering_is_detected():
+    receipt = _run()
+    tampered = replace(receipt, sha256="0" * 64)
+    assert not tampered.verify_sha()
+
+
+def test_goal_contract_rejects_invalid_budget_at_construction():
+    with pytest.raises(ValueError):
+        GoalContract(
+            goal_contract_id="g1",
+            version="v1",
+            intent="test",
+            boundaries=(),
+            acceptance_criteria=(),
+            authorization_scope=("read:test",),
+            economic_budget=float("nan"),
+            frozen_at="now",
+            sha256="0" * 64,
+        )
