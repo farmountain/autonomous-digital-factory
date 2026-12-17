@@ -119,7 +119,4 @@ class QualificationResult:
 
     @property
     def qualified(self) -> bool:
-        return (
-            self.status is QualificationStatus.QUALIFIED
-            and self.contract is not None
-        )
+        return self.status is QualificationStatus.QUALIFIED and self.contract is not None
