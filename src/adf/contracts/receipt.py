@@ -1,23 +1,34 @@
-"""VerificationReceipt — independent AVP output.
-
-Issued only after all five engines return PASS. Conjunctive: any FAIL or
-INCONCLUSIVE makes the whole receipt invalid for delivery.
-"""
+"""VerificationReceipt — independent AVP output."""
 
 from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from enum import StrEnum
-from uuid import uuid4
 
 
 class EngineStatus(StrEnum):
     PASS = "PASS"
     FAIL = "FAIL"
-    INCONCLUSIVE = "INCONCLUSIVE"
+    UNKNOWN = "UNKNOWN"
+    INCONCLUSIVE = "INCONCLUSIVE"  # retained for compatibility
+
+
+@dataclass(frozen=True)
+class EvidenceReference:
+    """Reference to evidence resolved independently by the verifier."""
+
+    evidence_id: str
+    sha256: str
+    kind: str
+
+    def __post_init__(self) -> None:
+        if not self.evidence_id or not self.kind:
+            raise ValueError("evidence_id and kind are required")
+        if not re.fullmatch(r"[0-9a-f]{64}", self.sha256):
+            raise ValueError("evidence sha256 must be a lowercase SHA-256 hex digest")
 
 
 @dataclass(frozen=True)
@@ -49,14 +60,13 @@ class VerificationReceipt:
         if not self.receipt_id or not self.goal_contract_id:
             raise ValueError("receipt_id and goal_contract_id are required")
         expected = {"goal", "authorization", "execution", "outcome", "economic"}
-        actual = {e.engine for e in self.engines}
-        if actual != expected:
-            raise ValueError(f"receipt must contain exactly the five engines: {expected}")
-        # recompute conjunctive if not set consistently
+        names = [engine.engine for engine in self.engines]
+        if len(names) != 5 or len(set(names)) != 5 or set(names) != expected:
+            raise ValueError("receipt must contain exactly five unique AVP engines")
         object.__setattr__(
             self,
             "conjunctive_pass",
-            all(e.status is EngineStatus.PASS for e in self.engines),
+            all(engine.status is EngineStatus.PASS for engine in self.engines),
         )
 
     def compute_sha(self) -> str:
@@ -69,24 +79,30 @@ class VerificationReceipt:
                 "code_version": self.code_version,
                 "engines": [
                     {
-                        "engine": e.engine,
-                        "status": e.status.value,
-                        "evidence": list(e.evidence),
-                        "reasons": list(e.reasons),
+                        "engine": engine.engine,
+                        "status": engine.status.value,
+                        "evidence": list(engine.evidence),
+                        "reasons": list(engine.reasons),
                     }
-                    for e in self.engines
+                    for engine in self.engines
                 ],
                 "issued_at": self.issued_at,
                 "issued_by": self.issued_by,
             },
             sort_keys=True,
             separators=(",", ":"),
+            allow_nan=False,
         )
         return hashlib.sha256(material.encode("utf-8")).hexdigest()
 
+    def verify_sha(self) -> bool:
+        """Verify the receipt against its recomputed canonical digest."""
+        return bool(re.fullmatch(r"[0-9a-f]{64}", self.sha256)) and hashlib.compare_digest(
+            self.compute_sha(), self.sha256
+        )
+
     def with_sha(self) -> VerificationReceipt:
         """Return a copy with sha256 filled."""
-        sha = self.compute_sha()
         return VerificationReceipt(
             receipt_id=self.receipt_id,
             goal_contract_id=self.goal_contract_id,
@@ -97,5 +113,5 @@ class VerificationReceipt:
             conjunctive_pass=self.conjunctive_pass,
             issued_at=self.issued_at,
             issued_by=self.issued_by,
-            sha256=sha,
+            sha256=self.compute_sha(),
         )
