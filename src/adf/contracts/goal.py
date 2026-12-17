@@ -1,0 +1,88 @@
+"""GoalContract — frozen output of UGQM Minimal Engine (UGC v0.1 aligned).
+
+A GoalContract is immutable after freeze. SHA-256 binds intent, criteria and
+authorization so any later mutation is detectable.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from enum import StrEnum
+from uuid import uuid4
+
+
+class QualificationStatus(StrEnum):
+    QUALIFIED = "QUALIFIED"
+    FAIL = "FAIL"
+    INCONCLUSIVE = "INCONCLUSIVE"
+
+
+@dataclass(frozen=True)
+class AcceptanceCriterion:
+    id: str
+    description: str
+    measurement: str
+    mandatory: bool = True
+
+    def __post_init__(self) -> None:
+        if not self.id or not self.description or not self.measurement:
+            raise ValueError("criterion requires id, description and measurement")
+
+
+@dataclass(frozen=True)
+class GoalContract:
+    goal_contract_id: str
+    version: str
+    intent: str
+    boundaries: tuple[str, ...]
+    acceptance_criteria: tuple[AcceptanceCriterion, ...]
+    authorization_scope: tuple[str, ...]
+    economic_budget: float
+    frozen_at: str
+    sha256: str
+
+    def __post_init__(self) -> None:
+        if not self.goal_contract_id or not self.intent:
+            raise ValueError("goal_contract_id and intent are required")
+        if not self.acceptance_criteria:
+            raise ValueError("at least one acceptance criterion is required")
+        if not all(c.mandatory for c in self.acceptance_criteria):
+            raise ValueError("all criteria in a frozen contract must be mandatory")
+
+    @staticmethod
+    def compute_sha(
+        intent: str,
+        boundaries: tuple[str, ...],
+        criteria: tuple[AcceptanceCriterion, ...],
+        authorization_scope: tuple[str, ...],
+        economic_budget: float,
+    ) -> str:
+        material = json.dumps(
+            {
+                "intent": intent,
+                "boundaries": list(boundaries),
+                "criteria": [
+                    {"id": c.id, "description": c.description, "measurement": c.measurement}
+                    for c in criteria
+                ],
+                "authorization_scope": list(authorization_scope),
+                "economic_budget": economic_budget,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+        return hashlib.sha256(material.encode("utf-8")).hexdigest()
+
+
+@dataclass(frozen=True)
+class QualificationResult:
+    status: QualificationStatus
+    contract: GoalContract | None
+    reasons: tuple[str, ...] = field(default_factory=tuple)
+
+    @property
+    def qualified(self) -> bool:
+        return self.status is QualificationStatus.QUALIFIED and self.contract is not None
