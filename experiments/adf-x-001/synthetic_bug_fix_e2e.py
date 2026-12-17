@@ -35,7 +35,9 @@ def main() -> None:
             {
                 "id": "AC-2",
                 "description": "No regression on first page",
-                "measurement": "pytest tests/test_pagination.py::test_first_page passes",
+                "measurement": (
+                    "pytest tests/test_pagination.py::test_first_page passes"
+                ),
             },
         ],
         authorization_scope=[
@@ -48,7 +50,10 @@ def main() -> None:
     assert result.qualified, result.reasons
     contract = result.contract
     assert contract is not None
-    print(f"GoalContract frozen: {contract.goal_contract_id[:8]}... SHA={contract.sha256[:12]}")
+    print(
+        f"GoalContract frozen: {contract.goal_contract_id[:8]}... "
+        f"SHA={contract.sha256[:12]}"
+    )
 
     test_payload = b"synthetic pytest output: PASS"
     outcome_payload = b"synthetic independent state diff: PASS"
