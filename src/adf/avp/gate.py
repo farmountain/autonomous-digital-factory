@@ -33,9 +33,7 @@ def _verify_evidence(
         return EngineStatus.UNKNOWN, (), ("no evidence references supplied",)
     if resolver is None:
         evidence_ids = tuple(
-            ref.evidence_id
-            for ref in references
-            if isinstance(ref, EvidenceReference)
+            ref.evidence_id for ref in references if isinstance(ref, EvidenceReference)
         )
         return (
             EngineStatus.UNKNOWN,
