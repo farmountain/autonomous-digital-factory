@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import re
 from dataclasses import dataclass
@@ -97,7 +98,7 @@ class VerificationReceipt:
 
     def verify_sha(self) -> bool:
         """Verify the receipt against its recomputed canonical digest."""
-        return bool(re.fullmatch(r"[0-9a-f]{64}", self.sha256)) and hashlib.compare_digest(
+        return bool(re.fullmatch(r"[0-9a-f]{64}", self.sha256)) and hmac.compare_digest(
             self.compute_sha(), self.sha256
         )
 
