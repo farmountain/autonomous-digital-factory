@@ -69,7 +69,11 @@ class GoalContract:
                 "intent": intent,
                 "boundaries": list(boundaries),
                 "criteria": [
-                    {"id": c.id, "description": c.description, "measurement": c.measurement}
+                    {
+                        "id": c.id,
+                        "description": c.description,
+                        "measurement": c.measurement,
+                    }
                     for c in criteria
                 ],
                 "authorization_scope": list(authorization_scope),
@@ -106,4 +110,7 @@ class QualificationResult:
 
     @property
     def qualified(self) -> bool:
-        return self.status is QualificationStatus.QUALIFIED and self.contract is not None
+        return (
+            self.status is QualificationStatus.QUALIFIED
+            and self.contract is not None
+        )
