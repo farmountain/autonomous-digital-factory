@@ -133,6 +133,7 @@ def test_untyped_evidence_is_not_accepted():
         test_evidence=["pytest passed"],
         outcome_evidence=["database updated"],
         actual_cost=0.0,
+        evidence_resolver=lambda _ref: b"untrusted executor text",
         contract_sha_observed=contract.sha256,
     )
     assert not receipt.conjunctive_pass
@@ -142,6 +143,34 @@ def test_untyped_evidence_is_not_accepted():
         if engine.engine in {"execution", "outcome"}
     )
 
+
+
+def test_evidence_digest_mismatch_is_fail_not_unknown():
+    contract = _contract()
+    payload = b"independent output"
+    reference = EvidenceReference(
+        evidence_id="tampered-output",
+        sha256="0" * 64,
+        kind="outcome",
+    )
+
+    def resolver(_reference):
+        return payload
+
+    receipt = run_avp_gate(
+        contract=contract,
+        execution_id="execution-002",
+        code_version="synthetic-v1",
+        recorded_actions=["crm.customer.update:customer-A:address"],
+        test_evidence=[],
+        outcome_evidence=[reference],
+        actual_cost=0.0,
+        evidence_resolver=resolver,
+        contract_sha_observed=contract.sha256,
+    )
+    outcome = next(engine for engine in receipt.engines if engine.engine == "outcome")
+    assert outcome.status is EngineStatus.FAIL
+    assert not receipt.conjunctive_pass
 
 def test_receipt_tampering_is_detected():
     receipt = _run()
