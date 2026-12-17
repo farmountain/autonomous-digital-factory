@@ -125,6 +125,9 @@ def test_missing_independent_evidence_resolver_is_unknown():
 
 def test_untyped_evidence_is_not_accepted():
     contract = _contract()
+    def resolver(_reference):
+        return b"untrusted executor text"
+
     receipt = run_avp_gate(
         contract=contract,
         execution_id="execution-001",
@@ -133,7 +136,7 @@ def test_untyped_evidence_is_not_accepted():
         test_evidence=["pytest passed"],
         outcome_evidence=["database updated"],
         actual_cost=0.0,
-        evidence_resolver=lambda _ref: b"untrusted executor text",
+        evidence_resolver=resolver,
         contract_sha_observed=contract.sha256,
     )
     assert not receipt.conjunctive_pass
