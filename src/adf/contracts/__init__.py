@@ -1,11 +1,16 @@
-"""Canonical data contracts for ADF-X (GoalContract, ExecutionRecord, VerificationReceipt).
+"""Canonical data contracts for ADF-X."""
 
-These are the frozen cross-system objects. Executor cannot mutate a frozen GoalContract.
-VerificationReceipt is issued only by independent AVP gate.
-"""
-
-from adf.contracts.goal import GoalContract, AcceptanceCriterion, QualificationResult
-from adf.contracts.receipt import VerificationReceipt, EngineResult, EngineStatus
+from adf.contracts.goal import (
+    AcceptanceCriterion,
+    GoalContract,
+    QualificationResult,
+)
+from adf.contracts.receipt import (
+    EngineResult,
+    EngineStatus,
+    EvidenceReference,
+    VerificationReceipt,
+)
 
 __all__ = [
     "GoalContract",
@@ -14,4 +19,5 @@ __all__ = [
     "VerificationReceipt",
     "EngineResult",
     "EngineStatus",
+    "EvidenceReference",
 ]
