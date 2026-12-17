@@ -80,23 +80,28 @@ def qualify_goal(
     scope_tuple = tuple(authorization_scope)
     normalized_intent = intent.strip()
 
+    goal_contract_id = str(uuid4())
+    frozen_at = datetime.now(UTC).isoformat()
     sha = GoalContract.compute_sha(
+        goal_contract_id=goal_contract_id,
+        version=version,
         intent=normalized_intent,
         boundaries=boundaries_tuple,
         criteria=criteria_tuple,
         authorization_scope=scope_tuple,
         economic_budget=economic_budget,
+        frozen_at=frozen_at,
     )
 
     contract = GoalContract(
-        goal_contract_id=str(uuid4()),
+        goal_contract_id=goal_contract_id,
         version=version,
         intent=normalized_intent,
         boundaries=boundaries_tuple,
         acceptance_criteria=criteria_tuple,
         authorization_scope=scope_tuple,
         economic_budget=economic_budget,
-        frozen_at=datetime.now(UTC).isoformat(),
+        frozen_at=frozen_at,
         sha256=sha,
     )
 
