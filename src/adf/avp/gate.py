@@ -10,7 +10,7 @@ import hashlib
 import hmac
 import math
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from adf.contracts.goal import GoalContract
@@ -32,9 +32,12 @@ def _verify_evidence(
     if not references:
         return False, (), ("no evidence references supplied",)
     if resolver is None:
-        return False, tuple(ref.evidence_id for ref in references if isinstance(ref, EvidenceReference)), (
-            "independent evidence resolver unavailable",
+        evidence_ids = tuple(
+            ref.evidence_id
+            for ref in references
+            if isinstance(ref, EvidenceReference)
         )
+        return False, evidence_ids, ("independent evidence resolver unavailable",)
 
     verified: list[str] = []
     reasons: list[str] = []
@@ -106,7 +109,9 @@ def run_avp_gate(
         EngineResult(
             engine="authorization",
             status=EngineStatus.FAIL if auth_reasons else EngineStatus.PASS,
-            evidence=tuple(action for action in recorded_actions if isinstance(action, str)),
+            evidence=tuple(
+                action for action in recorded_actions if isinstance(action, str)
+            ),
             reasons=tuple(auth_reasons),
         )
     )
@@ -149,7 +154,8 @@ def run_avp_gate(
         econ_reasons.append("actual cost must be finite and non-negative")
     elif not math.isfinite(budget) or actual_cost > budget:
         econ_reasons.append(
-            f"actual cost {actual_cost} exceeds or cannot be compared to budget {budget}"
+            f"actual cost {actual_cost} exceeds or cannot be compared "
+            f"to budget {budget}"
         )
     engines.append(
         EngineResult(
@@ -168,6 +174,6 @@ def run_avp_gate(
         code_version=code_version,
         engines=tuple(engines),
         conjunctive_pass=False,
-        issued_at=datetime.now(timezone.utc).isoformat(),
+        issued_at=datetime.now(UTC).isoformat(),
     )
     return receipt.with_sha()
