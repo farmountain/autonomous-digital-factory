@@ -1,16 +1,14 @@
-"""GoalContract — frozen output of UGQM Minimal Engine (UGC v0.1 aligned).
-
-A GoalContract is immutable after freeze. SHA-256 binds intent, criteria and
-authorization so any later mutation is detectable.
-"""
+"""GoalContract — frozen output of UGQM Minimal Engine (UGC v0.1 aligned)."""
 
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import math
 import re
 from dataclasses import dataclass, field
+from enum import StrEnum
 
 
 class QualificationStatus(StrEnum):
@@ -97,7 +95,7 @@ class GoalContract:
             )
         except (TypeError, ValueError):
             return False
-        return hashlib.compare_digest(actual, self.sha256)
+        return hmac.compare_digest(actual, self.sha256)
 
 
 @dataclass(frozen=True)
