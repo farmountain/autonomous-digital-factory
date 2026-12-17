@@ -47,7 +47,8 @@ def _run(contract=None, *, actions=None, cost=0.5, resolver=True):
         test_ref.evidence_id: test_payload,
         outcome_ref.evidence_id: outcome_payload,
     }
-    evidence_resolver = lambda ref: payloads.get(ref.evidence_id)
+    def evidence_resolver(ref):
+        return payloads.get(ref.evidence_id)
     return run_avp_gate(
         contract=contract,
         execution_id="execution-001",
@@ -111,8 +112,12 @@ def test_goal_contract_content_tampering_is_detected():
 
 def test_missing_independent_evidence_resolver_is_unknown():
     receipt = _run(resolver=False)
-    execution = next(engine for engine in receipt.engines if engine.engine == "execution")
-    outcome = next(engine for engine in receipt.engines if engine.engine == "outcome")
+    execution = next(
+        engine for engine in receipt.engines if engine.engine == "execution"
+    )
+    outcome = next(
+        engine for engine in receipt.engines if engine.engine == "outcome"
+    )
     assert execution.status is EngineStatus.UNKNOWN
     assert outcome.status is EngineStatus.UNKNOWN
     assert not receipt.conjunctive_pass
