@@ -213,6 +213,7 @@ def test_receipt_rejects_duplicate_engine_entries():
             issued_at=datetime.now(UTC).isoformat(),
         )
 
+
 def test_goal_contract_rejects_invalid_budget_at_construction():
     with pytest.raises(ValueError):
         GoalContract(
