@@ -53,6 +53,7 @@ def _run(contract=None, *, actions=None, cost=0.5, resolver=True):
         test_ref.evidence_id: test_payload,
         outcome_ref.evidence_id: outcome_payload,
     }
+
     def evidence_resolver(ref):
         return payloads.get(ref.evidence_id)
     return run_avp_gate(
@@ -80,9 +81,7 @@ def test_qualify_rejects_non_finite_or_negative_budget():
     for budget in (float("nan"), float("inf"), float("-inf"), -0.01):
         result = qualify_goal(
             intent="test",
-            acceptance_criteria=[
-                {"id": "1", "description": "x", "measurement": "y"}
-            ],
+            acceptance_criteria=[{"id": "1", "description": "x", "measurement": "y"}],
             authorization_scope=["read:test"],
             economic_budget=budget,
         )
@@ -121,9 +120,7 @@ def test_missing_independent_evidence_resolver_is_unknown():
     execution = next(
         engine for engine in receipt.engines if engine.engine == "execution"
     )
-    outcome = next(
-        engine for engine in receipt.engines if engine.engine == "outcome"
-    )
+    outcome = next(engine for engine in receipt.engines if engine.engine == "outcome")
     assert execution.status is EngineStatus.UNKNOWN
     assert outcome.status is EngineStatus.UNKNOWN
     assert not receipt.conjunctive_pass
@@ -151,7 +148,6 @@ def test_untyped_evidence_is_not_accepted():
         for engine in receipt.engines
         if engine.engine in {"execution", "outcome"}
     )
-
 
 
 def test_evidence_digest_mismatch_is_fail_not_unknown():
