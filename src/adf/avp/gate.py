@@ -28,41 +28,55 @@ def _verify_evidence(
     references: list[EvidenceReference],
     resolver: EvidenceResolver | None,
     expected_kind: str,
-) -> tuple[bool, tuple[str, ...], tuple[str, ...]]:
+) -> tuple[EngineStatus, tuple[str, ...], tuple[str, ...]]:
     if not references:
-        return False, (), ("no evidence references supplied",)
+        return EngineStatus.UNKNOWN, (), ("no evidence references supplied",)
     if resolver is None:
         evidence_ids = tuple(
             ref.evidence_id
             for ref in references
             if isinstance(ref, EvidenceReference)
         )
-        return False, evidence_ids, ("independent evidence resolver unavailable",)
+        return (
+            EngineStatus.UNKNOWN,
+            evidence_ids,
+            ("independent evidence resolver unavailable",),
+        )
 
     verified: list[str] = []
     reasons: list[str] = []
+    status = EngineStatus.PASS
     for reference in references:
         if not isinstance(reference, EvidenceReference):
+            status = EngineStatus.FAIL
             reasons.append("untyped evidence reference rejected")
             continue
         if reference.kind != expected_kind:
+            status = EngineStatus.FAIL
             reasons.append(f"evidence kind mismatch: {reference.evidence_id}")
             continue
         try:
             payload = resolver(reference)
         except Exception as exc:  # resolver boundary: failure is UNKNOWN, not PASS
+            if status is EngineStatus.PASS:
+                status = EngineStatus.UNKNOWN
             reasons.append(f"evidence resolution failed: {type(exc).__name__}")
             continue
         if not isinstance(payload, bytes):
+            if status is EngineStatus.PASS:
+                status = EngineStatus.UNKNOWN
             reasons.append(f"evidence unavailable: {reference.evidence_id}")
             continue
         actual = hashlib.sha256(payload).hexdigest()
         if not hmac.compare_digest(actual, reference.sha256):
+            status = EngineStatus.FAIL
             reasons.append(f"evidence digest mismatch: {reference.evidence_id}")
             continue
         verified.append(f"{reference.evidence_id}:{actual}")
 
-    return not reasons and bool(verified), tuple(verified), tuple(reasons)
+    if status is EngineStatus.PASS and not verified:
+        status = EngineStatus.UNKNOWN
+    return status, tuple(verified), tuple(reasons)
 
 
 def run_avp_gate(
@@ -117,26 +131,26 @@ def run_avp_gate(
     )
 
     # 3. Execution evidence: independently resolve and hash-check test artifacts.
-    tests_ok, test_ids, test_reasons = _verify_evidence(
+    test_status, test_ids, test_reasons = _verify_evidence(
         test_evidence, evidence_resolver, "test"
     )
     engines.append(
         EngineResult(
             engine="execution",
-            status=EngineStatus.PASS if tests_ok else EngineStatus.UNKNOWN,
+            status=test_status,
             evidence=test_ids,
             reasons=test_reasons,
         )
     )
 
     # 4. Outcome evidence: independently resolve and hash-check outcome artifacts.
-    outcome_ok, outcome_ids, outcome_reasons = _verify_evidence(
+    outcome_status, outcome_ids, outcome_reasons = _verify_evidence(
         outcome_evidence, evidence_resolver, "outcome"
     )
     engines.append(
         EngineResult(
             engine="outcome",
-            status=EngineStatus.PASS if outcome_ok else EngineStatus.UNKNOWN,
+            status=outcome_status,
             evidence=outcome_ids,
             reasons=outcome_reasons,
         )
