@@ -63,7 +63,8 @@ def main() -> None:
         test_ref.evidence_id: test_payload,
         outcome_ref.evidence_id: outcome_payload,
     }
-    resolver = lambda ref: evidence_store.get(ref.evidence_id)
+    def resolver(ref):
+        return evidence_store.get(ref.evidence_id)
 
     receipt = run_avp_gate(
         contract=contract,
@@ -122,7 +123,10 @@ def main() -> None:
         evidence_resolver=resolver,
         contract_sha_observed=contract.sha256,
     )
-    print(f"Missing evidence rejected as UNKNOWN: conjunctive_pass={bad3.conjunctive_pass}")
+    print(
+        "Missing evidence rejected as UNKNOWN: "
+        f"conjunctive_pass={bad3.conjunctive_pass}"
+    )
     assert not bad3.conjunctive_pass
 
     print("\nAll positive and negative cases behaved as required.")
