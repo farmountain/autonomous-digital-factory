@@ -6,7 +6,7 @@ Implements the nine-question discipline of UGC v0.1 as pure rules.
 from __future__ import annotations
 
 import math
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from adf.contracts.goal import (
@@ -62,7 +62,9 @@ def qualify_goal(
     else:
         for criterion in criteria:
             if not criterion.mandatory:
-                reasons.append(f"criterion {criterion.id} is not mandatory; all must be")
+                reasons.append(
+                    f"criterion {criterion.id} is not mandatory; all must be"
+                )
             if not criterion.measurement.strip():
                 reasons.append(f"criterion {criterion.id} has empty measurement")
 
@@ -94,7 +96,7 @@ def qualify_goal(
         acceptance_criteria=criteria_tuple,
         authorization_scope=scope_tuple,
         economic_budget=economic_budget,
-        frozen_at=datetime.now(timezone.utc).isoformat(),
+        frozen_at=datetime.now(UTC).isoformat(),
         sha256=sha,
     )
 
