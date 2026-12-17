@@ -63,6 +63,7 @@ def main() -> None:
         test_ref.evidence_id: test_payload,
         outcome_ref.evidence_id: outcome_payload,
     }
+
     def resolver(ref):
         return evidence_store.get(ref.evidence_id)
 
